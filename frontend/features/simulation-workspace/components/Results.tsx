@@ -3,9 +3,6 @@ import { CARD } from "@/shared/components/ui";
 import { VerdictBadge } from "@/shared/components/VerdictBadge";
 import type { Analysis } from "@/shared/lib/engine";
 import { explain, measures } from "../model/explain";
-import { MetricCard } from "./MetricCard";
-
-const TONES = ["rose", "blue", "emerald", "neutral"] as const;
 
 /** Verdict de stabilité et grandeurs mesurées sur le réglage courant. */
 export default function Results({ a }: { a: Analysis }) {
@@ -13,16 +10,25 @@ export default function Results({ a }: { a: Analysis }) {
   return (
     <section aria-label="Analyse" className={CARD}>
       <SectionTitle title="Analyse" />
-      <p className="mb-4 text-sm leading-6" aria-live="polite">
+      <p className="mb-3 text-sm leading-6 text-ink-2" aria-live="polite">
         <VerdictBadge verdict={a.stability.verdict} /> {explain(a)}
       </p>
-      <dl className="grid grid-cols-2 gap-2">
-        {time.map(([name, value], i) => <MetricCard key={name} label={name} value={value} tone={TONES[i]} />)}
-      </dl>
-      <h3 className="mt-4 mb-2 text-xs text-ink-2">{robustTitle}</h3>
-      <dl className="grid grid-cols-2 gap-2">
-        {robust.map(([name, value]) => <MetricCard key={name} label={name} value={value} />)}
-      </dl>
+      <Values items={time} />
+      <h3 className="mt-4 mb-1 text-xs text-ink-2">{robustTitle}</h3>
+      <Values items={robust} />
     </section>
+  );
+}
+
+function Values({ items }: { items: [name: string, value: string][] }) {
+  return (
+    <dl className="divide-y divide-line">
+      {items.map(([name, value]) => (
+        <div key={name} className="flex items-baseline justify-between gap-3 py-2">
+          <dt className="text-sm text-ink-2">{name}</dt>
+          <dd className="text-base font-semibold whitespace-nowrap tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

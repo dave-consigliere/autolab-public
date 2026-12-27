@@ -8,7 +8,7 @@ Deux espaces partagent le même moteur de calcul, exécuté dans le navigateur.
 
 ## Laboratoire principal (`/`)
 
-- **Partir d'une simulation recommandée**, ou choisir un procédé : 1er ordre, 2nd ordre, intégrateur ou fonction de transfert d'ordre N, avec un retard pur. L'ordre N s'écrit `(s+1)(s^2+2s+5)` ou `1, 2, 5`.
+- **Partir d'un exemple**, ou choisir un procédé : 1er ordre, 2nd ordre, intégrateur ou fonction de transfert d'ordre N, avec un retard pur. L'ordre N s'écrit `(s+1)(s^2+2s+5)` ou `1, 2, 5`.
 - **Le réguler** avec un PID à dérivée filtrée, une limite de commande, un anti-emballement et une perturbation.
 - **Voir toutes les analyses du même système** : réponse temporelle, commande, Bode, Nyquist, Black avec abaque et lieu d'Evans. Survoler un diagramme fréquentiel montre la même pulsation sur les autres.
 - **Régler depuis le lieu d'Evans** : un clic sur une branche applique le gain correspondant.
@@ -19,7 +19,10 @@ Deux espaces partagent le même moteur de calcul, exécuté dans le navigateur.
 
 ![Capture d'écran de l'atelier de blocs](docs/blocs.png)
 
-- **Construire un schéma** avec des échelons, perturbations, sommateurs, gains, PID, procédés, fonctions de transfert et sorties. Le schéma est gardé dans le navigateur.
+- **Poser** : glisser un bloc, à la souris ou au doigt, ou cliquer dessus pour l'ajouter à la suite du bloc choisi, déjà relié. Lâché sur une liaison, il s'y insère.
+- **Relier** : tirer depuis la sortie d'un bloc et lâcher n'importe où sur le suivant. Dans le vide, la liste des blocs s'ouvre. Un retour sur un sommateur prend l'entrée « − ».
+- **Supprimer** : corbeille au-dessus du bloc, croix sur la liaison ou touche Suppr. `Ctrl+Z` annule, `Ctrl+Y` rétablit, `Ctrl+D` duplique.
+- **Ranger** le schéma d'un clic. Il est gardé dans le navigateur.
 - **Simuler ce qui est câblé** : boucles imbriquées, branches et systèmes en série, jusqu'à l'ordre 20.
 - **Lire** les pôles du schéma, sa stabilité, et pour chaque sortie son transfert et ses mesures.
 - **Être averti** d'un PID qui n'est pas bouclé, d'un bloc ignoré ou d'une boucle algébrique.

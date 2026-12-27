@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import ModelingPage from "@/features/modelisation/components/ModelingPage";
-import Footer from "@/shared/components/Footer";
 
 export const metadata: Metadata = {
   title: "Modélisation par blocs | AutoLab Pro",
@@ -8,10 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Modelisation() {
-  return (
-    <>
-      <ModelingPage />
-      <Footer />
-    </>
-  );
+  return <ModelingPage />;
 }

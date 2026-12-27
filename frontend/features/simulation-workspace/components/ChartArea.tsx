@@ -16,9 +16,10 @@ export function TimePanel({ runs, view, cursor, onCursor }: {
   cursor: number | null;
   onCursor: (t: number | null) => void;
 }) {
+  const { a } = runs[0];
   return (
-    <ChartPanel title="Réponse à un échelon" file="reponse" className="max-lg:shadow-md"
-      heights={view === "time" ? "h-56 sm:h-72 lg:h-[28rem]" : "h-52 sm:h-72 lg:h-[22rem]"}>
+    <ChartPanel title="Réponse à un échelon" file="reponse"
+      heights={view === "time" ? a.time.u ? "h-56 sm:h-72 lg:h-[calc(100dvh-29.5rem)] lg:min-h-72" : "h-56 sm:h-72 lg:h-[calc(100dvh-15rem)] lg:min-h-72 lg:max-h-[44rem]" : "h-52 sm:h-72 lg:h-[22rem]"}>
       <TimeChart runs={runs} signal="y" cursor={cursor} onCursor={onCursor} />
     </ChartPanel>
   );

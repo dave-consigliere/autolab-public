@@ -12,7 +12,7 @@ const ModelingWorkspace = dynamic(() => import("./ModelingWorkspace"), {
 export default function ModelingPage() {
   return (
     <>
-      <AppHeader space="blocks" title="Modélisation par blocs" subtitle="Ce que vous câblez est ce qui est simulé" />
+      <AppHeader space="blocks" />
       <ModelingWorkspace />
     </>
   );

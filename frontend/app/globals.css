@@ -58,3 +58,110 @@ body {
   background: var(--page);
   color: var(--ink);
 }
+
+/* ---------------------------------------------------------------- Atelier de blocs */
+
+.react-flow {
+  --xy-background-color: var(--page);
+  --xy-background-pattern-color: var(--line);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--accent-soft);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-border-color: var(--line);
+  --xy-attribution-background-color: transparent;
+}
+
+/* `--tint` est la couleur de la famille du bloc. */
+.block-face {
+  background: color-mix(in oklab, var(--tint) 7%, var(--surface));
+  border-color: color-mix(in oklab, var(--tint) 50%, var(--surface));
+  transition: box-shadow 120ms, border-color 120ms;
+}
+.react-flow__node:hover .block-face:not(.block-selected) {
+  border-color: var(--tint);
+  box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--tint) 55%, transparent);
+}
+.block-selected.block-face {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 24%, transparent);
+}
+.block-target.block-face {
+  border-style: dashed;
+  border-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Connecteurs : un point de 16 px, avec une zone de prise de 36 px. */
+.react-flow__handle.port {
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--surface);
+  background: var(--ink-2);
+  transition: scale 120ms, background 120ms;
+}
+.react-flow__handle.port::before {
+  content: "";
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+}
+.react-flow__handle.port-free {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.react-flow__handle.port-out {
+  background: var(--accent);
+}
+.react-flow__handle.port:hover,
+.react-flow__handle.port-active,
+.react-flow__handle.connectingto {
+  scale: 1.4;
+  background: var(--accent);
+}
+
+.wire .react-flow__edge-path {
+  stroke: var(--ink-2);
+  stroke-width: 2.5;
+}
+.react-flow__edge:hover .react-flow__edge-path,
+.react-flow__edge:focus-visible .react-flow__edge-path,
+.wire-selected .react-flow__edge-path {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+.wire-drop .react-flow__edge-path {
+  stroke: var(--accent);
+  stroke-width: 6;
+}
+.wire-remove {
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+}
+.wire-remove circle {
+  fill: var(--surface);
+  stroke: var(--bad);
+  stroke-width: 2;
+}
+.wire-remove path {
+  stroke: var(--bad);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.wire-selected .wire-remove {
+  opacity: 1;
+  pointer-events: all;
+}
+/* Au doigt, un premier appui choisit la liaison et montre la croix : elle ne se supprime pas par surprise. */
+@media (hover: hover) {
+  .react-flow__edge:hover .wire-remove {
+    opacity: 1;
+    pointer-events: all;
+  }
+}
+.wire-remove:hover circle {
+  fill: var(--bad);
+}
+.wire-remove:hover path {
+  stroke: var(--surface);
+}

@@ -37,7 +37,7 @@ const initial = compute(DEFAULT_FORM);
 
 export function useSimulationWorkspace() {
   const [form, setForm] = useState<Form>(DEFAULT_FORM);
-  const [view, setView] = useState<View>("all");
+  const [view, setView] = useState<View>("time");
   const deferred = useDeferredValue(form);
   const state = useMemo(() => compute(deferred), [deferred]);
   // Pendant une saisie invalide, on garde le dernier résultat valable, grisé.
