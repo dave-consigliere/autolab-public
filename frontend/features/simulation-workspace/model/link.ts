@@ -5,17 +5,19 @@ const PREFIX = "#reglage?";
 const KINDS: PlantKind[] = ["first", "second", "integrator", "general"];
 
 /** Adresse du laboratoire avec un réglage donné. Seules les valeurs modifiées y figurent. */
-export function labLink(form: Partial<Form>, view: View = "time"): string {
+export function labLink(form: Partial<Form>, view: View = "time", tune = false): string {
   const q = new URLSearchParams();
   for (const [key, value] of Object.entries(form)) {
     if (value !== DEFAULT_FORM[key as keyof Form]) q.set(key, String(value));
   }
   if (view !== "time") q.set("vue", view);
+  // Ouvre le réglage automatique à l'arrivée.
+  if (tune) q.set("regler", "1");
   return `/${PREFIX}${q}`;
 }
 
 /** Relit un lien. Une valeur inconnue ou du mauvais type est ignorée. */
-export function readLabLink(hash: string): { form: Form; view: View } | null {
+export function readLabLink(hash: string): { form: Form; view: View; tune: boolean } | null {
   if (!hash.startsWith(PREFIX)) return null;
   const q = new URLSearchParams(hash.slice(PREFIX.length));
   const form: Record<string, unknown> = { ...DEFAULT_FORM };
@@ -29,5 +31,5 @@ export function readLabLink(hash: string): { form: Form; view: View } | null {
     else if (key !== "kind" || KINDS.includes(text as PlantKind)) form[key] = text.slice(0, 200);
   }
   const view = VIEWS.find(([id]) => id === q.get("vue"))?.[0] ?? "time";
-  return { form: form as unknown as Form, view };
+  return { form: form as unknown as Form, view, tune: q.get("regler") === "1" };
 }

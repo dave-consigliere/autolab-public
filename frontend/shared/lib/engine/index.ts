@@ -16,6 +16,8 @@ export { pidTransfer } from "./loop";
 export { characteristic, dcGain } from "./loop";
 export { closedLoopStability, polesStability } from "./loop";
 export { routh } from "./routh";
+export * from "./identify";
+export * from "./tune";
 export { formatNumber, formatPoly, parsePoly } from "./parse";
 
 export interface Analysis {

@@ -27,7 +27,7 @@ const line = (r: Run, x: number[], y: number[]): Series => ({
 /** Le courant est dessiné en dernier, au-dessus des essais figés. */
 const layered = <T,>(items: T[]): T[] => [...items].reverse();
 
-function Row({ color, name, children }: { color?: string; name: string; children: ReactNode }) {
+export function Row({ color, name, children }: { color?: string; name: string; children: ReactNode }) {
   return (
     <div className="flex items-center gap-2">
       {color && <span className="h-0.5 w-3 shrink-0 rounded" style={{ background: color }} />}

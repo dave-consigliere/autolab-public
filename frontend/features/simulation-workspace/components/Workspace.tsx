@@ -1,6 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
+import Link from "next/link";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import type { Run } from "@/features/charts/components/charts";
 import { downloadCsv } from "@/features/charts/exporters/download";
@@ -15,6 +16,7 @@ import { labLink, readLabLink } from "../model/link";
 import { Preset, PRESETS, VIEWS } from "../model/presets";
 import { downloadReport } from "../model/simulationReport";
 import { DetailPanels, TimePanel } from "./ChartArea";
+import { AutoTune } from "./AutoTune";
 import Controls from "./Controls";
 import { PrintReport } from "./PrintReport";
 import Results from "./Results";
@@ -27,7 +29,11 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
   const ws = useSimulationWorkspace(start);
   const [toast, setToast] = useState<string | null>(null);
   const [report, setReport] = useState(false);
-  useLabLink(ws.applyPreset, setToast);
+  const [tuner, setTuner] = useState<"open" | "reveal" | null>(null);
+  useLabLink(({ tune, ...p }) => {
+    ws.applyPreset(p);
+    if (tune && !guide) setTuner("reveal");
+  }, setToast);
   const [t, setT] = useState<number | null>(null);
   const { analysis: a, view, frozen, error } = ws;
   if (!a) return null;
@@ -47,6 +53,7 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
           }} />
         ))}
       </Menu>
+      {!guide && <Link href="/mesures" className={TOOL} aria-label="Mesures" title="Partir de mesures réelles (CSV)"><Icon name="measures" /><span className="hidden sm:inline lg:hidden xl:inline">Mesures</span></Link>}
       <button type="button" className={TOOL} onClick={ws.freeze} disabled={Boolean(error) || frozen.length >= MAX_FROZEN}
         title={`Garde cette courbe pour la comparer (${MAX_FROZEN} au maximum)`}><Icon name="freeze" />Geler</button>
       <Menu label="Historique" icon="history" compact align="right">
@@ -91,7 +98,14 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
       {/* Sur mobile : vues, courbe épinglée, réglages puis analyse. */}
       <main className="mx-auto grid max-w-[1800px] grid-cols-[minmax(0,1fr)] items-start gap-3 p-3 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-4 lg:p-4 xl:grid-cols-[18rem_minmax(0,1fr)_18rem]">
         <aside aria-label="Réglages" className="order-3 min-w-0 lg:sticky lg:top-18 lg:order-none lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto xl:row-span-1">
-          <Controls form={ws.form} patch={ws.patch} duration={a.scenario.duration} />
+          <Controls form={ws.form} patch={ws.patch} duration={a.scenario.duration} tuner={guide ? undefined : {
+            open: () => setTuner("open"),
+            panel: tuner && <AutoTune form={ws.form} a={a} reveal={tuner === "reveal"} onClose={() => setTuner(null)} onApply={(p) => {
+              // L'ancien réglage reste affiché à côté du nouveau.
+              if (ws.form.loop && !error && frozen.length < MAX_FROZEN) ws.freeze();
+              ws.patch(p);
+            }} />,
+          }} />
         </aside>
 
         <div className="contents min-w-0 lg:grid lg:gap-3">
@@ -137,7 +151,7 @@ function exportCsv({ time: { t, y, u }, frequency: f }: Analysis, temporal: bool
 }
 
 /** Ouvre un réglage reçu par lien, et efface les messages au bout de quelques secondes. */
-function useLabLink(apply: WorkspaceState["applyPreset"], notify: (text: string | null) => void) {
+function useLabLink(apply: (got: NonNullable<ReturnType<typeof readLabLink>>) => void, notify: (text: string | null) => void) {
   const latest = useRef(apply);
   useEffect(() => {
     latest.current = apply;

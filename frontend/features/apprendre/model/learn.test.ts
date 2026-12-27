@@ -130,11 +130,12 @@ describe("lien vers le laboratoire", () => {
   it("redonne le même réglage", () => {
     for (const s of SYSTEMS) {
       const form = systemForm(s, defaults(s));
-      expect(readLabLink(labLink(form, "bode").slice(1))).toEqual({ form: { ...DEFAULT_FORM, ...form }, view: "bode" });
+      expect(readLabLink(labLink(form, "bode").slice(1))).toEqual({ form: { ...DEFAULT_FORM, ...form }, view: "bode", tune: false });
     }
   });
   it("ignore les valeurs douteuses", () => {
-    expect(readLabLink("#reglage?K=abc&kind=pirate&zeta=&vue=xyz&loop=oui")).toEqual({ form: DEFAULT_FORM, view: "time" });
+    expect(readLabLink("#reglage?K=abc&kind=pirate&zeta=&vue=xyz&loop=oui")).toEqual({ form: DEFAULT_FORM, view: "time", tune: false });
+    expect(readLabLink("#reglage?regler=1")?.tune).toBe(true);
     expect(readLabLink("#schema=xx")).toBeNull();
   });
 });
