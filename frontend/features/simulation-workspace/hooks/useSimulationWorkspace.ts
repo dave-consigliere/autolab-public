@@ -33,20 +33,18 @@ function compute(form: Form): State {
   }
 }
 
-const initial = compute(DEFAULT_FORM);
-
-export function useSimulationWorkspace() {
-  const [form, setForm] = useState<Form>(DEFAULT_FORM);
-  const [view, setView] = useState<View>("time");
+export function useSimulationWorkspace(start?: Preset) {
+  const [form, setForm] = useState<Form>(start?.form ?? DEFAULT_FORM);
+  const [view, setView] = useState<View>(start?.view ?? "time");
   const deferred = useDeferredValue(form);
   const state = useMemo(() => compute(deferred), [deferred]);
   // Pendant une saisie invalide, on garde le dernier résultat valable, grisé.
-  const [last, setLast] = useState<Analysis | null>(initial.ok ? initial.a : null);
+  const [last, setLast] = useState<Analysis | null>(state.ok ? state.a : null);
   if (state.ok && last !== state.a) setLast(state.a);
 
   const [frozen, setFrozen] = useState<(Run & { slot: number })[]>([]);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
-  const lastSaved = useRef(JSON.stringify(DEFAULT_FORM));
+  const lastSaved = useRef(JSON.stringify(form));
   const nextId = useRef(1);
 
   useEffect(() => {
@@ -72,7 +70,7 @@ export function useSimulationWorkspace() {
     analysis: state.ok ? state.a : last,
     error: state.ok ? null : state.error,
     patch: (p: Partial<Form>) => setForm((f) => ({ ...f, ...p })),
-    applyPreset: (p: Preset) => {
+    applyPreset: (p: Pick<Preset, "form" | "view">) => {
       setForm(p.form);
       setView(p.view);
     },

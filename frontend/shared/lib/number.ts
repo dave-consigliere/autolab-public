@@ -1,0 +1,6 @@
+/** Lit un nombre écrit avec une virgule ou un point. Rend null si le texte n'en est pas un. */
+export function readNumber(text: string): number | null {
+  const clean = text.trim().replace(",", ".").replace("−", "-");
+  const v = Number(clean);
+  return clean === "" || !Number.isFinite(v) ? null : v;
+}

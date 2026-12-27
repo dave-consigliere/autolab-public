@@ -109,14 +109,18 @@ class Parser {
   }
 }
 
+/** Chiffres en exposant. */
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 const sup = (n: number) => (n < 2 ? "" : String(n).replace(/\d/g, (d) => SUP[Number(d)]));
 
 export function formatNumber(v: number, digits = 4): string {
   if (!Number.isFinite(v)) return v > 0 ? "∞" : v < 0 ? "−∞" : "–";
   const a = Math.abs(v);
-  const s = a !== 0 && (a >= 1e6 || a < 1e-4) ? v.toExponential(2) : String(Number(v.toPrecision(digits)));
-  return s.replace("-", "−").replace(".", ",").replace("e+", "e");
+  const plain = (x: number) => String(Number(x.toPrecision(digits))).replace("-", "−").replace(".", ",");
+  if (a === 0 || (a < 1e6 && a >= 1e-4)) return plain(v);
+  const [mantissa, exponent] = v.toExponential(2).split("e").map(Number);
+  const power = `10${exponent < 0 ? "⁻" : ""}${String(Math.abs(exponent)).replace(/\d/g, (d) => SUP[Number(d)])}`;
+  return Math.abs(mantissa) === 1 ? (v < 0 ? "−" : "") + power : `${plain(mantissa)}·${power}`;
 }
 
 export function formatPoly(p: Poly): string {

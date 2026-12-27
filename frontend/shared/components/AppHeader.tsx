@@ -7,23 +7,26 @@ import { Icon } from "./Icon";
 import { FOCUS, TOOL } from "./ui";
 
 const SPACES = [
-  { id: "lab", href: "/", title: "Laboratoire" },
-  { id: "blocks", href: "/modelisation", title: "Atelier de blocs" },
+  { id: "lab", href: "/", title: "Laboratoire", short: "Labo" },
+  { id: "blocks", href: "/modelisation", title: "Atelier de blocs", short: "Atelier" },
+  { id: "learn", href: "/apprendre", title: "Apprendre", short: "Apprendre" },
 ] as const;
 
 /** Titre du produit et passage direct d'un espace à l'autre. */
 export function AppHeader({ space, children }: { space: (typeof SPACES)[number]["id"]; children?: ReactNode }) {
+  const Title = space === "learn" ? "p" : "h1";
   return (
     <header className="sticky top-0 z-50 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-3 backdrop-blur-xl lg:gap-6 lg:px-4">
       <div className="flex items-center gap-2.5">
         <div aria-hidden className="logo grid h-8 w-8 place-items-center rounded-[10px] text-white"><Icon name="second-order" className="h-5 w-5" /></div>
-        <h1 className="text-base font-semibold tracking-tight max-sm:sr-only">AutoLab Pro</h1>
+        {/* Les pages « Apprendre » ont leur propre titre. */}
+        <Title className="text-base font-semibold tracking-tight max-md:sr-only">AutoLab Pro</Title>
       </div>
       <nav aria-label="Espaces de travail" className="segmented">
         {SPACES.map((s) => (
           <Link key={s.id} href={s.href} aria-current={s.id === space ? "page" : undefined}
-            className={clsx("px-3 py-1.5", FOCUS)}>
-            {s.title}
+            className={clsx("px-2 py-1.5 whitespace-nowrap sm:px-3", FOCUS)}>
+            <span className="sm:hidden">{s.short}</span><span className="max-sm:hidden">{s.title}</span>
           </Link>
         ))}
       </nav>

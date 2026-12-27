@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx";
 import { useId, useState } from "react";
+import { readNumber } from "@/shared/lib/number";
 
 export interface NumberInputProps {
   label: string;
@@ -20,8 +21,8 @@ export function NumberInput({ label, value, onChange, unit, above, atLeast, atMo
   const [draft, setDraft] = useState<string | null>(null);
 
   const parse = (text: string): number | null => {
-    const v = Number(text.trim().replace(",", ".").replace("−", "-"));
-    if (text.trim() === "" || !Number.isFinite(v)) return null;
+    const v = readNumber(text);
+    if (v === null) return null;
     if (above !== undefined && v <= above) return null;
     if (atLeast !== undefined && v < atLeast) return null;
     if (atMost !== undefined && v > atMost) return null;

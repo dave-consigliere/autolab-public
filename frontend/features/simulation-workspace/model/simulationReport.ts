@@ -29,8 +29,8 @@ export function buildReport(a: Analysis, frozen: Run[], date = new Date()): stri
     "## Système étudié", "", ...system, "",
     "## Résultats", "",
     `**${VERDICTS[a.stability.verdict]}.** ${explain(a)}`, "",
-    ...table(["Réponse temporelle", "Valeur"], time), "",
-    ...table([robustTitle, "Valeur"], robust), "",
+    ...table(["Réponse temporelle", "Valeur"], time.map((r) => r.slice(0, 2))), "",
+    ...table([robustTitle, "Valeur"], robust.map((r) => r.slice(0, 2))), "",
   ];
   if (frozen.length > 0) {
     const runs = [{ label: "Réglage courant", a }, ...frozen];
