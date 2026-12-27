@@ -4,7 +4,7 @@ export type Matrix = number[][];
 export const zeros = (n: number, m: number): Matrix =>
   Array.from({ length: n }, () => new Array<number>(m).fill(0));
 
-function matmul(a: Matrix, b: Matrix): Matrix {
+export function matmul(a: Matrix, b: Matrix): Matrix {
   const out = zeros(a.length, b[0].length);
   for (let i = 0; i < a.length; i++)
     for (let k = 0; k < b.length; k++) {

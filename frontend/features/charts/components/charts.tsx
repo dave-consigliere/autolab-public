@@ -37,6 +37,15 @@ export function Row({ color, name, children }: { color?: string; name: string; c
   );
 }
 
+/** Entrée de légende. */
+export function LineKey({ color, width, dash, children }: { color: string; width: number; dash?: string; children: string }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <svg width="20" height="6" aria-hidden><line x1="0" x2="20" y1="3" y2="3" stroke={color} strokeWidth={width} strokeDasharray={dash} /></svg>{children}
+    </span>
+  );
+}
+
 // ---------------------------------------------------------------- Temporel
 
 export function TimeChart({ runs, signal, cursor, onCursor }: ChartProps & {

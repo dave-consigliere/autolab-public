@@ -11,7 +11,8 @@ export function Formula({ children }: { children: string }) {
 
 /** Une phrase où les passages entre `$` sont des formules. */
 export function RichText({ children }: { children: string }) {
-  return children.split("$").map((part, i) => (i % 2 ? <Formula key={i}>{part}</Formula> : part));
+  // Espace insécable avant la ponctuation haute, pour qu'elle ne passe jamais seule à la ligne.
+  return children.replace(/ ([:;?!])/g, "\u00a0$1").split("$").map((part, i) => (i % 2 ? <Formula key={i}>{part}</Formula> : part));
 }
 
 export function parseFormula(src: string): ReactNode {

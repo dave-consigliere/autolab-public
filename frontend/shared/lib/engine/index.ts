@@ -18,6 +18,7 @@ export { closedLoopStability, polesStability } from "./loop";
 export { routh } from "./routh";
 export * from "./identify";
 export * from "./tune";
+export * from "./sampled";
 export { formatNumber, formatPoly, parsePoly } from "./parse";
 
 export interface Analysis {
