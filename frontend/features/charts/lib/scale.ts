@@ -37,6 +37,23 @@ export function extent(values: Iterable<number>, pad = 0.06, include: number[] =
   return [lo - m, hi + m];
 }
 
+/** Un signal tenu constant entre deux instants, dessiné en escalier. */
+export function staircase(t: number[], v: number[]): { x: number[]; y: number[] } {
+  const out = { x: [] as number[], y: [] as number[] };
+  v.forEach((value, i) => {
+    const jump = i > 0 && value !== v[i - 1];
+    if (jump) {
+      out.x.push(t[i]);
+      out.y.push(v[i - 1]);
+    }
+    if (i === 0 || jump || i === v.length - 1) {
+      out.x.push(t[i]);
+      out.y.push(value);
+    }
+  });
+  return out;
+}
+
 /** Indice de la valeur la plus proche dans un tableau croissant. */
 export function nearestIndex(xs: number[], x: number): number {
   let lo = 0;

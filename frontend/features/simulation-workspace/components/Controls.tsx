@@ -1,6 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
+import Link from "next/link";
 import { ReactNode } from "react";
 import { Form, PlantKind } from "@/features/simulation-workspace/model/form";
 import Field from "@/shared/components/Field";
@@ -8,18 +9,18 @@ import { PolyInput } from "@/shared/components/PolyInput";
 import { SectionTitle } from "@/shared/components/SectionTitle";
 import { Choice } from "@/shared/components/Choice";
 import { Icon } from "@/shared/components/Icon";
-import { BUTTON, CARD } from "@/shared/components/ui";
+import { BUTTON, CARD, FOCUS } from "@/shared/components/ui";
 
 const KINDS: [PlantKind, string][] = [
   ["first", "1er ordre"], ["second", "2nd ordre"], ["integrator", "Intégrateur"], ["general", "Ordre N"],
 ];
 
-/** `tuner` : panneau de réglage automatique ouvert, bouton pour l'ouvrir, ou rien pendant un TP. */
+/** `tuner` : panneau de réglage automatique ouvert, bouton pour l'ouvrir, et passage au numérique. Absent pendant un TP. */
 export default function Controls({ form: f, patch, duration, tuner }: {
   form: Form;
   patch: (p: Partial<Form>) => void;
   duration: number;
-  tuner?: { panel: ReactNode; open: () => void };
+  tuner?: { panel: ReactNode; open: () => void; digital: string };
 }) {
   const num = (key: "K" | "tau" | "zeta" | "wn" | "delay" | "kp" | "ki" | "kd" | "tf" | "umin" | "umax" | "distTime" | "distAmp") =>
     ({ value: f[key], onChange: (v: number) => patch({ [key]: v }) });
@@ -61,6 +62,11 @@ export default function Controls({ form: f, patch, duration, tuner }: {
             <Field label="Intégral Ki" {...num("ki")} min={0} max={10} step={0.1} />
             <Field label="Dérivé Kd" {...num("kd")} min={0} max={5} step={0.05} />
             {f.kd !== 0 && <Field label="Filtre de la dérivée Tf" {...num("tf")} min={0.01} max={0.5} step={0.01} unit="s" above={0} />}
+            {tuner && (
+              <Link href={tuner.digital} className={clsx("group flex items-center gap-2 rounded-lg py-1 text-sm font-medium text-accent", FOCUS)}>
+                <Icon name="chip" />Passer au numérique<Icon name="chevron" className="ml-auto h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            )}
             <Check label="Limiter la commande" checked={f.saturate} onChange={(saturate) => patch({ saturate })}>
               <Field label="Commande minimale" {...num("umin")} min={-10} max={10} step={0.1} slider={false} />
               <Field label="Commande maximale" {...num("umax")} min={-10} max={10} step={0.1} slider={false} />

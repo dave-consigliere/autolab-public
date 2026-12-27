@@ -36,6 +36,16 @@ Dans le laboratoire, un clic sur une mesure montre son calcul, et « Pourquoi ? 
 
 Dans le laboratoire, **Régler automatiquement** propose un PI ou un PID (doux, équilibré ou rapide), le compare au réglage en cours et montre le calcul des gains.
 
+## Passer au numérique (`/numerique`)
+
+![Capture d'écran d'un PID échantillonné comparé au PID continu](docs/numerique.png)
+
+Dans le laboratoire, **Passer au numérique** reprend le PID réglé et le fait tourner comme sur une carte.
+
+- **Échantillonnage** : la période se règle au curseur, avec une valeur conseillée et la limite de stabilité. Le PID s'écrit avec Tustin, Euler arrière ou Euler avant, et un calcul lent peut être simulé.
+- **Comparaison** : réponses continue et numérique superposées, marge de phase perdue, pôles dans le plan z.
+- **Programme Arduino** : complet, avec le réglage et la période choisis. Il envoie ses mesures dans un format que la page Mesures relit.
+
 ## Modélisation par blocs (`/modelisation`)
 
 ![Capture d'écran de l'atelier de blocs](docs/blocs.png)
@@ -67,6 +77,7 @@ Avec un retard ou une saturation, la réponse est calculée pas à pas. La stabi
 | --- | --- |
 | `frontend/shared/lib/engine` | Moteur de calcul en TypeScript, y compris les schémas-blocs (`diagram.ts`) |
 | `frontend/features/simulation-workspace` | Laboratoire principal |
+| `frontend/features/numerique` | Commande numérique et programme Arduino |
 | `frontend/features/mesures` | Import de mesures et identification |
 | `frontend/features/apprendre` | TP, exercices et systèmes réels |
 | `frontend/features/modelisation` | Atelier de blocs (React Flow) |
@@ -105,8 +116,9 @@ cd frontend && npm test && npm run lint
 cd backend && pip install -r requirements-dev.txt && pytest
 ```
 
-Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`. Ce fichier est produit par python-control et par une intégration numérique indépendante :
+Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`, et à `sampled.fixtures.json` pour la commande numérique. Ces fichiers sont produits par python-control et par une intégration numérique indépendante :
 
 ```bash
 cd backend && python generate_fixtures.py
+python generate_sampled_fixtures.py  # commande numérique
 ```

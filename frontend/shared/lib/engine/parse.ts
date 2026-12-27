@@ -123,7 +123,7 @@ export function formatNumber(v: number, digits = 4): string {
   return Math.abs(mantissa) === 1 ? (v < 0 ? "−" : "") + power : `${plain(mantissa)}·${power}`;
 }
 
-export function formatPoly(p: Poly): string {
+export function formatPoly(p: Poly, variable = "s"): string {
   if (isZero(p)) return "0";
   const n = p.length - 1;
   let out = "";
@@ -133,7 +133,7 @@ export function formatPoly(p: Poly): string {
     const mag = Math.abs(c);
     const coef = mag === 1 && power > 0 ? "" : formatNumber(mag);
     const sep = out ? (c < 0 ? " − " : " + ") : c < 0 ? "−" : "";
-    out += sep + coef + (power > 0 ? (coef ? " " : "") + "s" + sup(power) : "");
+    out += sep + coef + (power > 0 ? (coef ? " " : "") + variable + sup(power) : "");
   });
   return out;
 }
