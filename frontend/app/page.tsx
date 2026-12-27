@@ -1,313 +1,669 @@
 "use client";
 
-import { useState } from 'react';
-import axios from 'axios';
-import SimulationChart from '../components/SimulationChart';
-import BodeChart from '../components/BodeChart';
-import NyquistChart from '../components/NyquistChart';
-import BlackChart from '../components/BlackChart';
+import { useEffect, useRef, useState } from 'react';
 import SliderControl from '../components/SliderControl';
-import Footer from '../components/Footer';
 import { clsx } from 'clsx';
+import { isFreqMode } from '@/features/simulation-workspace/model/modeDefinitions';
+import { renderChartForSimulationResult } from '@/features/charts/adapters/chartAdapters';
+import { useSimulationWorkspace } from '@/features/simulation-workspace/hooks/useSimulationWorkspace';
+import { MetricCard } from '@/features/simulation-workspace/components/MetricCard';
+import { SectionTitle } from '@/features/simulation-workspace/components/SectionTitle';
 
 export default function Home() {
-  // --- ÉTATS ---
-  const [systemType, setSystemType] = useState<'first' | 'second' | 'general' | 'pid' | 'bode' | 'nyquist' | 'black'>('first');
-  
-  // Paramètres
-  const [gain, setGain] = useState<number>(2);
-  const [tau, setTau] = useState<number>(1.5);
-  const [duration, setDuration] = useState<number>(10);
-  const [omega, setOmega] = useState<number>(5);
-  const [zeta, setZeta] = useState<number>(0.4);
-  const [kp, setKp] = useState<number>(2.0);
-  const [ki, setKi] = useState<number>(1.0);
-  const [kd, setKd] = useState<number>(0.0);
-  const [distTime, setDistTime] = useState<number>(5.0);
-  const [distAmp, setDistAmp] = useState<number>(-1.0);
+  const {
+    systemType,
+    selectTimeDomainMode,
+    selectFrequencyMode,
+    gain,
+    setGain,
+    tau,
+    setTau,
+    duration,
+    setDuration,
+    omega,
+    setOmega,
+    zeta,
+    setZeta,
+    kp,
+    setKp,
+    ki,
+    setKi,
+    kd,
+    setKd,
+    distTime,
+    setDistTime,
+    distAmp,
+    setDistAmp,
+    numStr,
+    setNumStr,
+    denStr,
+    setDenStr,
+    result,
+    loading,
+    simulationError,
+    comparisons,
+    handleSimulate,
+    handleFreeze,
+    handleClearComparisons,
+    handleExportCSV,
+  } = useSimulationWorkspace();
+  const step2Complete = Boolean(result);
+  const [liveMessage, setLiveMessage] = useState("Espace de travail prêt.");
+  const previousLoading = useRef(false);
+  const previousResult = useRef<any>(null);
+  const previousComparisonsLength = useRef(0);
+  const freezeDisabled = !result || isFreqMode(systemType);
+  const exportDisabled = !result;
+  const clearDisabled = comparisons.length === 0;
 
-  // Paramètres Ordre Général (Texte)
-  const [numStr, setNumStr] = useState<string>("1");
-  const [denStr, setDenStr] = useState<string>("1, 2, 5");
-
-  const [result, setResult] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const [comparisons, setComparisons] = useState<Array<any>>([]);
-
-  // --- LOGIQUE SIMULATION ---
-  const handleSimulate = async () => {
-    setLoading(true);
-    try {
-      let url = '';
-      let payload = {};
-      const safe = (val: number) => isNaN(val) ? 0 : val;
-
-      if (systemType === 'first') { 
-        url = 'https://autolab-api.onrender.com/simulate/first-order'; 
-        payload = { K: safe(gain), tau: safe(tau), duration: safe(duration) }; 
-      }
-      else if (systemType === 'second') { 
-        url = 'https://autolab-api.onrender.com/simulate/second-order'; 
-        payload = { K: safe(gain), omega_n: safe(omega), zeta: safe(zeta), duration: safe(duration) }; 
-      }
-      else if (systemType === 'general') {
-        url = 'https://autolab-api.onrender.com/simulate/general';
-        const numArr = numStr.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
-        const denArr = denStr.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
-        if (numArr.length === 0 || denArr.length === 0) { alert("Coefficients invalides"); setLoading(false); return; }
-        payload = { num: numArr, den: denArr, duration: safe(duration) };
-      }
-      else if (systemType === 'pid') { 
-        url = 'https://autolab-api.onrender.com/simulate/pid'; 
-        payload = { process_K: safe(gain), process_tau: safe(tau), Kp: safe(kp), Ki: safe(ki), Kd: safe(kd), duration: safe(duration), dist_time: safe(distTime), dist_amp: safe(distAmp) }; 
-      }
-      else { 
-        url = 'https://autolab-api.onrender.com/simulate/frequency'; 
-        payload = { K: safe(gain), omega_n: safe(omega), zeta: safe(zeta) }; 
-      }
-
-      const response = await axios.post(url, payload);
-      setResult(response.data);
-    } catch (error) { console.error(error); alert("Erreur Backend !"); } finally { setLoading(false); }
-  };
-
-  const handleFreeze = () => {
-    if (!result) return;
-    if (isFreqMode) return; 
-    let label = "Mémoire";
-    if (systemType === 'first') label = `1er (K=${gain})`;
-    if (systemType === 'second') label = `2nd (ζ=${zeta})`;
-    if (systemType === 'general') label = `Ordre N`;
-    if (systemType === 'pid') label = `PID (Kp=${kp})`;
-    setComparisons([...comparisons, { time: result.time, amplitude: result.amplitude, label: label }]);
-  };
-
-  const handleClearComparisons = () => setComparisons([]);
-
-  const handleExportCSV = () => {
-    if (!result) return;
-    let csvContent = "data:text/csv;charset=utf-8,";
-    let filename = "autolab_data.csv";
-    if (isFreqMode) {
-        csvContent += "Frequence (rad/s),Gain (dB),Phase (deg),Reel,Imaginaire\n";
-        result.omega.forEach((w: number, index: number) => {
-            csvContent += `${w},${result.magnitude[index]},${result.phase[index]},${result.real[index]},${result.imag[index]}\n`;
-        });
-    } else {
-        csvContent += "Temps (s),Amplitude\n";
-        result.time.forEach((t: number, index: number) => {
-            csvContent += `${t},${result.amplitude[index]}\n`;
-        });
+  useEffect(() => {
+    if (simulationError) {
+      setLiveMessage(`Erreur de simulation. ${simulationError}`);
+      return;
     }
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", filename);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+    if (loading && !previousLoading.current) {
+      setLiveMessage('Simulation en cours...');
+    }
+    if (!loading && previousLoading.current && result) {
+      setLiveMessage(
+        "Simulation terminée. Les résultats sont disponibles dans le graphique et le panneau d’analyse."
+      );
+    }
+    previousLoading.current = loading;
+  }, [loading, result, simulationError]);
 
-  const isFreqMode = ['bode', 'nyquist', 'black'].includes(systemType);
+  useEffect(() => {
+    if (result && previousResult.current !== result) {
+      setLiveMessage(
+        "Simulation active mise à jour. Les actions d’exportation et de gel sont disponibles."
+      );
+    }
+    previousResult.current = result;
+  }, [result]);
 
-  // RENDU
-  const MetricCard = ({ label, value, unit, color }: any) => (
-    <div className={`flex flex-col items-center justify-center p-3 rounded-xl bg-white border border-${color}-100 shadow-sm transition-transform hover:scale-105`}>
-        <span className={`text-[10px] font-bold text-${color}-500 uppercase tracking-widest mb-1`}>{label}</span>
-        <span className={`text-xl font-black text-${color}-600`}>{value} <span className="text-xs font-medium text-slate-400">{unit}</span></span>
-    </div>
-  );
-
-  const SectionTitle = ({ title, icon }: { title: string, icon: string }) => (
-    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
-      <span className="text-base">{icon}</span> {title}
-    </h3>
-  );
+  useEffect(() => {
+    if (comparisons.length > previousComparisonsLength.current) {
+      setLiveMessage("Instantané de comparaison ajouté à l’historique.");
+    } else if (
+      previousComparisonsLength.current > 0 &&
+      comparisons.length === 0 &&
+      !isFreqMode(systemType)
+    ) {
+      setLiveMessage("Historique des comparaisons réinitialisé pour cette session.");
+    }
+    previousComparisonsLength.current = comparisons.length;
+  }, [comparisons.length, systemType]);
 
   return (
-    <main className="min-h-screen bg-slate-50 font-sans text-slate-800 pb-12">
-      
-      {/* --- HEADER NAVIGATION --- */}
-      <nav className="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 px-6 py-3 shadow-sm">
-        <div className="max-w-[1400px] mx-auto flex justify-between items-center">
-            
-            {/* Logo & Titre */}
-            <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-gradient-to-br from-indigo-600 to-violet-600 rounded-xl flex items-center justify-center text-white font-bold shadow-lg">A</div>
-                <h1 className="text-lg font-bold text-slate-800">AutoLab <span className="text-indigo-600 text-[10px] align-top bg-indigo-50 px-1.5 py-0.5 rounded-full border border-indigo-100">Pro</span></h1>
+    <main
+      className="min-h-screen bg-slate-100/80 font-sans text-slate-800"
+      aria-label="Espace de travail principal AutoLab Pro"
+    >
+      <header
+        className="sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 backdrop-blur"
+        aria-label="En-tête de l’espace de travail"
+      >
+        <div className="mx-auto flex max-w-[1680px] flex-col gap-2 px-4 py-3 sm:h-16 sm:flex-row sm:items-center sm:justify-between sm:py-0 md:px-6 lg:px-8">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-xs font-semibold text-white">
+              AL
             </div>
-
-            {/* --- NOUVEAU : VERSION CLASSE & SIGNATURE --- */}
-            <div className="flex items-center gap-5">
-                <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-full shadow-sm transition-all hover:border-indigo-200 hover:bg-indigo-50/30">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <span className="text-[10px] font-bold text-slate-600 tracking-widest font-mono">V1.0.0</span>
-                </div>
-                <div className="hidden md:block w-px h-4 bg-slate-200"></div>
-                <span className="text-xs font-bold text-slate-400">Mr David</span>
+            <div className="leading-tight">
+              <h1 className="text-base font-semibold tracking-tight text-slate-900">
+                Espace de travail AutoLab Pro
+              </h1>
+              <p className="text-xs text-slate-500">
+                Plateforme de simulation en ingénierie
+              </p>
             </div>
-            
+          </div>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+              Système opérationnel
+            </span>
+            <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
+              v1.0.0
+            </span>
+          </div>
         </div>
-      </nav>
+      </header>
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {liveMessage}
+      </div>
 
-      <div className="max-w-[1400px] mx-auto p-4 md:p-6 lg:p-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* GAUCHE */}
-          <div className="lg:col-span-3 lg:sticky lg:top-24 flex flex-col gap-6 max-h-[calc(100vh-120px)] overflow-y-auto pr-2 custom-scrollbar">
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
-              <SectionTitle title="Système" icon="🎛️" />
-              <div className="grid grid-cols-2 gap-2 mb-2">
-                  {['first', 'second', 'general', 'pid'].map(m => (
-                      <button key={m} onClick={() => { setSystemType(m as any); setResult(null); setComparisons([]); }}
-                          className={clsx("py-2 text-[10px] font-bold rounded-lg transition-all border capitalize", 
-                          systemType === m ? "bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm" : "bg-white border-slate-100 text-slate-500 hover:bg-slate-50 hover:border-slate-300")}>
-                          {m === 'first' ? '1er Ordre' : m === 'second' ? '2nd Ordre' : m === 'general' ? 'Ordre N' : 'PID'}
-                      </button>
-                  ))}
-              </div>
-              <h3 className="text-[9px] font-bold text-slate-300 uppercase mt-4 mb-2">Fréquentiel</h3>
-              <div className="grid grid-cols-3 gap-2">
-                 <button onClick={() => { setSystemType('bode'); setResult(null); }} className={clsx("py-2 text-[10px] font-bold rounded-lg border", systemType === 'bode' ? "bg-violet-50 border-violet-200 text-violet-700" : "bg-white border-slate-100 text-slate-500")}>Bode</button>
-                 <button onClick={() => { setSystemType('nyquist'); setResult(null); }} className={clsx("py-2 text-[10px] font-bold rounded-lg border", systemType === 'nyquist' ? "bg-violet-50 border-violet-200 text-violet-700" : "bg-white border-slate-100 text-slate-500")}>Nyquist</button>
-                 <button onClick={() => { setSystemType('black'); setResult(null); }} className={clsx("py-2 text-[10px] font-bold rounded-lg border", systemType === 'black' ? "bg-violet-50 border-violet-200 text-violet-700" : "bg-white border-slate-100 text-slate-500")}>Black</button>
-              </div>
-            </div>
+      <div className="mx-auto grid max-w-[1680px] grid-cols-1 gap-4 px-4 py-5 md:grid-cols-2 md:gap-5 md:px-6 md:py-6 lg:grid-cols-12 lg:gap-6 lg:px-8">
+        <aside
+          className="order-2 h-fit max-h-[calc(100vh-8rem)] overflow-y-auto pr-1 md:col-span-1 lg:order-1 lg:col-span-3 lg:sticky lg:top-24"
+          aria-label="Panneau de contrôle"
+        >
+          <div className="space-y-4">
+            <section
+              className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm"
+              aria-label="Étapes du flux de travail"
+            >
+              <SectionTitle title="Flux de travail" icon="■" />
+              <ol className="space-y-2 text-xs">
+                <li className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="font-medium text-slate-700">
+                    Étape 1 → Sélectionner le système
+                  </span>
+                  <span className="text-slate-500">{systemType ? 'Actif' : 'En attente'}</span>
+                </li>
+                <li className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="font-medium text-slate-700">
+                    Étape 2 → Configurer les paramètres
+                  </span>
+                  <span className="text-slate-500">{step2Complete ? 'Configurée' : 'Prête'}</span>
+                </li>
+                <li className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="font-medium text-slate-700">
+                    Étape 3 → Lancer la simulation
+                  </span>
+                  <span className="text-slate-500">{result ? 'Terminée' : 'En attente'}</span>
+                </li>
+                <li className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="font-medium text-slate-700">
+                    Étape 4 → Comparer et exporter
+                  </span>
+                  <span className="text-slate-500">
+                    {result ? 'Disponible' : 'Verrouillée avant exécution'}
+                  </span>
+                </li>
+              </ol>
+            </section>
 
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex-1">
-               <SectionTitle title="Paramètres" icon="🎚️" />
-               <div className="space-y-1">
-                  
-                  {(systemType === 'first' || systemType === 'pid') && (
-                    <>
-                     <SliderControl label="Gain (K)" value={gain} onChange={setGain} min={0.1} max={10} step={0.1} />
-                     <SliderControl label="Tau (τ)" value={tau} onChange={setTau} min={0.1} max={10} step={0.1} unit="s" />
-                    </>
-                  )}
-
-                  {(systemType === 'second' || isFreqMode) && (
-                    <>
-                        <SliderControl label="Gain (K)" value={gain} onChange={setGain} min={0.1} max={10} step={0.1} />
-                        <SliderControl label="Amortissement (ζ)" value={zeta} onChange={setZeta} min={0.01} max={2} step={0.05} />
-                        <SliderControl label="Fréquence (ωn)" value={omega} onChange={setOmega} min={1} max={20} step={0.5} unit="rad/s" />
-                    </>
-                  )}
-
-                  {systemType === 'general' && (
-                    <div className="space-y-4">
-                        <div>
-                            <label className="text-xs font-bold text-slate-700 block mb-1">Numérateur</label>
-                            <input type="text" value={numStr} onChange={(e)=>setNumStr(e.target.value)} 
-                                className="w-full p-2 text-sm border border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-indigo-50/30 font-mono" placeholder="Ex: 1, 2" />
-                        </div>
-                        <div>
-                            <label className="text-xs font-bold text-slate-700 block mb-1">Dénominateur</label>
-                            <input type="text" value={denStr} onChange={(e)=>setDenStr(e.target.value)} 
-                                className="w-full p-2 text-sm border border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-indigo-50/30 font-mono" placeholder="Ex: 1, 3, 2" />
-                        </div>
-                    </div>
-                  )}
-
-                  {systemType === 'pid' && (
-                    <div className="mt-6 pt-4 border-t border-slate-100">
-                        <div className="mb-4">
-                            <label className="text-xs font-bold text-indigo-600 mb-3 flex items-center gap-1">🧠 PID</label>
-                            <SliderControl label="Kp" value={kp} onChange={setKp} min={0} max={20} step={0.1} />
-                            <SliderControl label="Ki" value={ki} onChange={setKi} min={0} max={10} step={0.1} />
-                            <SliderControl label="Kd" value={kd} onChange={setKd} min={0} max={5} step={0.01} />
-                        </div>
-                        <div className="bg-amber-50/50 p-3 rounded-xl border border-amber-100 mt-2">
-                            <label className="text-[10px] font-bold text-amber-600 mb-2 block uppercase tracking-wider">⚡ Perturbation</label>
-                            <div className="grid grid-cols-2 gap-3">
-                                <input type="number" value={isNaN(distTime)?'':distTime} onChange={(e)=>setDistTime(parseFloat(e.target.value))} className="w-full p-1.5 text-xs font-bold border border-amber-200/50 rounded-lg text-center bg-white"/>
-                                <input type="number" step="0.1" value={isNaN(distAmp)?'':distAmp} onChange={(e)=>setDistAmp(parseFloat(e.target.value))} className="w-full p-1.5 text-xs font-bold border border-amber-200/50 rounded-lg text-center bg-white"/>
-                            </div>
-                        </div>
-                    </div>
-                  )}
-                  
-                  {!isFreqMode && <div className="pt-6 mt-2 border-t border-slate-50"><SliderControl label="Durée" value={duration} onChange={setDuration} min={5} max={50} step={1} unit="s" /></div>}
-
-                  <button onClick={handleSimulate} disabled={loading} 
-                    className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 mt-4 flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 active:translate-y-0">
-                    {loading ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : <span>LANCER LE CALCUL 🚀</span>}
+            <section
+              className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm"
+              aria-label="Sélection du mode système"
+            >
+              <SectionTitle title="Étape 1 · Sélectionner le système" icon="■" />
+              <div className="mb-3 grid grid-cols-2 gap-2">
+                {['first', 'second', 'general', 'pid'].map((m) => (
+                  <button
+                    key={m}
+                    onClick={() =>
+                      selectTimeDomainMode(
+                        m as 'first' | 'second' | 'general' | 'pid'
+                      )
+                    }
+                    className={clsx(
+                      'rounded-lg border py-2.5 text-xs font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+                      systemType === m
+                        ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    )}
+                  >
+                    {m === 'first'
+                      ? '1er Ordre'
+                      : m === 'second'
+                        ? '2nd Ordre'
+                        : m === 'general'
+                          ? 'Ordre N'
+                          : 'PID'}
                   </button>
-               </div>
+                ))}
+              </div>
+              <h3 className="mb-2 mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                Modes fréquentiels
+              </h3>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  onClick={() => {
+                    selectFrequencyMode('bode');
+                  }}
+                  className={clsx(
+                    'rounded-lg border py-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+                    systemType === 'bode'
+                      ? 'border-violet-300 bg-violet-50 text-violet-700'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  )}
+                >
+                  Bode
+                </button>
+                <button
+                  onClick={() => {
+                    selectFrequencyMode('nyquist');
+                  }}
+                  className={clsx(
+                    'rounded-lg border py-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+                    systemType === 'nyquist'
+                      ? 'border-violet-300 bg-violet-50 text-violet-700'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  )}
+                >
+                  Nyquist
+                </button>
+                <button
+                  onClick={() => {
+                    selectFrequencyMode('black');
+                  }}
+                  className={clsx(
+                    'rounded-lg border py-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+                    systemType === 'black'
+                      ? 'border-violet-300 bg-violet-50 text-violet-700'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  )}
+                >
+                  Black
+                </button>
+              </div>
+            </section>
+
+            <section
+              className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm"
+              aria-label="Paramètres du procédé"
+            >
+              <SectionTitle title="Étape 2 · Configurer les paramètres (procédé)" icon="■" />
+              {(systemType === 'first' || systemType === 'pid') && (
+                <>
+                  <SliderControl
+                    label="Gain (K)"
+                    value={gain}
+                    onChange={setGain}
+                    min={0.1}
+                    max={10}
+                    step={0.1}
+                  />
+                  <SliderControl
+                    label="Tau (τ)"
+                    value={tau}
+                    onChange={setTau}
+                    min={0.1}
+                    max={10}
+                    step={0.1}
+                    unit="s"
+                  />
+                </>
+              )}
+
+              {(systemType === 'second' || isFreqMode(systemType)) && (
+                <>
+                  <SliderControl
+                    label="Gain (K)"
+                    value={gain}
+                    onChange={setGain}
+                    min={0.1}
+                    max={10}
+                    step={0.1}
+                  />
+                  <SliderControl
+                    label="Amortissement (ζ)"
+                    value={zeta}
+                    onChange={setZeta}
+                    min={0.01}
+                    max={2}
+                    step={0.05}
+                  />
+                  <SliderControl
+                    label="Fréquence (ωn)"
+                    value={omega}
+                    onChange={setOmega}
+                    min={1}
+                    max={20}
+                    step={0.5}
+                    unit="rad/s"
+                  />
+                </>
+              )}
+
+              {systemType === 'general' && (
+                <fieldset className="space-y-4">
+                  <legend className="sr-only">
+                    Paramètres de la fonction de transfert générale
+                  </legend>
+                  <div>
+                    <label htmlFor="general-numerator" className="mb-1 block text-xs font-bold text-slate-700">
+                      Numérateur
+                    </label>
+                    <input
+                      id="general-numerator"
+                      type="text"
+                      value={numStr}
+                      onChange={(e) => setNumStr(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 bg-slate-50 p-2 text-sm font-mono text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                      placeholder="Ex: 1, 2"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="general-denominator" className="mb-1 block text-xs font-bold text-slate-700">
+                      Dénominateur
+                    </label>
+                    <input
+                      id="general-denominator"
+                      type="text"
+                      value={denStr}
+                      onChange={(e) => setDenStr(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 bg-slate-50 p-2 text-sm font-mono text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                      placeholder="Ex: 1, 3, 2"
+                    />
+                  </div>
+                </fieldset>
+              )}
+            </section>
+
+            {systemType === 'pid' && (
+              <section
+                className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm"
+                aria-label="Paramètres du régulateur PID"
+              >
+                <SectionTitle title="Étape 2 · Configurer les paramètres (régulateur)" icon="■" />
+                <SliderControl
+                  label="Kp"
+                  value={kp}
+                  onChange={setKp}
+                  min={0}
+                  max={20}
+                  step={0.1}
+                />
+                <SliderControl
+                  label="Ki"
+                  value={ki}
+                  onChange={setKi}
+                  min={0}
+                  max={10}
+                  step={0.1}
+                />
+                <SliderControl
+                  label="Kd"
+                  value={kd}
+                  onChange={setKd}
+                  min={0}
+                  max={5}
+                  step={0.01}
+                />
+              </section>
+            )}
+
+            {systemType === 'pid' && (
+              <section
+                className="rounded-2xl border border-amber-200/90 bg-amber-50/50 p-5 shadow-sm"
+                aria-label="Paramètres de perturbation"
+              >
+                <SectionTitle title="Étape 2 · Configurer les paramètres (perturbation)" icon="■" />
+                <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <legend className="sr-only">Réglages de perturbation</legend>
+                  <input
+                    aria-label="Temps de perturbation"
+                    type="number"
+                    value={isNaN(distTime) ? '' : distTime}
+                    onChange={(e) => setDistTime(parseFloat(e.target.value))}
+                    className="w-full rounded-lg border border-amber-300 bg-white p-2 text-center text-sm font-semibold text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                  />
+                  <input
+                    aria-label="Amplitude de perturbation"
+                    type="number"
+                    step="0.1"
+                    value={isNaN(distAmp) ? '' : distAmp}
+                    onChange={(e) => setDistAmp(parseFloat(e.target.value))}
+                    className="w-full rounded-lg border border-amber-300 bg-white p-2 text-center text-sm font-semibold text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                  />
+                </fieldset>
+              </section>
+            )}
+
+            {!isFreqMode(systemType) && (
+              <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm" aria-label="Horizon de simulation">
+                <SectionTitle title="Étape 2 · Horizon de simulation" icon="■" />
+                <SliderControl
+                  label="Durée"
+                  value={duration}
+                  onChange={setDuration}
+                  min={5}
+                  max={50}
+                  step={1}
+                  unit="s"
+                />
+              </section>
+            )}
+
+            <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm" aria-label="Actions de simulation">
+              <SectionTitle title="Étapes 3 et 4 · Lancer, comparer, exporter" icon="■" />
+              <div className="space-y-2.5">
+                {simulationError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-3 text-xs leading-relaxed text-rose-800"
+                  >
+                    <p>{simulationError}</p>
+                    <p className="mt-1 text-rose-700">
+                      Vos paramètres sont conservés. Vous pouvez relancer en toute sécurité.
+                    </p>
+                    <div className="mt-2">
+                      <button
+                        onClick={handleSimulate}
+                        disabled={loading}
+                        className="inline-flex items-center justify-center rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 shadow-sm hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-rose-50 disabled:cursor-not-allowed disabled:border-rose-200 disabled:text-rose-400"
+                      >
+                        {loading ? 'Nouvelle tentative...' : 'Relancer la simulation'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <button
+                  onClick={handleSimulate}
+                  disabled={loading}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-700 bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:border-indigo-400 disabled:bg-indigo-400 disabled:text-indigo-100"
+                >
+                  {loading ? (
+                    <>
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                      <span>Simulation en cours...</span>
+                    </>
+                  ) : (
+                    <span>Lancer la simulation</span>
+                  )}
+                </button>
+                <p className="text-xs leading-relaxed text-slate-600">
+                  Lancez une simulation pour activer l’analyse graphique, les KPI, l’exportation et les actions de comparaison.
+                </p>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button
+                    onClick={handleFreeze}
+                    disabled={freezeDisabled}
+                    aria-describedby="freeze-action-help"
+                    className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+                  >
+                    Geler
+                  </button>
+                  <button
+                    onClick={handleExportCSV}
+                    disabled={exportDisabled}
+                    aria-describedby="export-action-help"
+                    className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+                  >
+                    Exporter CSV
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-1 text-[11px] leading-relaxed text-slate-600 sm:grid-cols-2 sm:gap-2">
+                  <p id="freeze-action-help">
+                    {!result
+                      ? "Gel indisponible tant qu’aucun résultat de simulation n’est disponible."
+                      : isFreqMode(systemType)
+                        ? 'Gel indisponible en modes fréquentiels.'
+                      : "Geler le résultat courant pour l’historique des comparaisons."}
+                  </p>
+                  <p id="export-action-help">
+                    {exportDisabled
+                      ? "Exportation indisponible tant qu’aucun résultat de simulation n’est disponible."
+                      : 'Exporter le résultat de la simulation active.'}
+                  </p>
+                </div>
+                {!isFreqMode(systemType) && (
+                  <>
+                    <button
+                      onClick={handleClearComparisons}
+                      disabled={clearDisabled}
+                      aria-describedby="clear-action-help"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+                    >
+                      Effacer les comparaisons
+                    </button>
+                    <p id="clear-action-help" className="text-[11px] leading-relaxed text-slate-600">
+                      {clearDisabled
+                        ? 'Effacement indisponible : aucune comparaison gelée dans la session courante.'
+                        : "Effacer réinitialise l’historique des comparaisons de cette session."}
+                    </p>
+                  </>
+                )}
+              </div>
+            </section>
+          </div>
+        </aside>
+
+        <section
+          className="order-1 space-y-4 md:col-span-2 lg:order-2 lg:col-span-6"
+          aria-label="Zone de visualisation"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-5 py-3.5 shadow-sm">
+            <div className="flex items-center gap-2">
+              <span
+                className={clsx(
+                  'h-2.5 w-2.5 rounded-full',
+                  result ? 'bg-emerald-500' : 'bg-slate-300'
+                )}
+              ></span>
+              <span className="text-xs font-semibold tracking-tight text-slate-800" aria-live="polite" aria-atomic="true">
+                {result ? 'Simulation active' : 'Prêt à simuler'}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+              <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-medium tracking-tight">
+                Mode : {systemType.toUpperCase()}
+              </span>
+              {!isFreqMode(systemType) && (
+                <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-medium tracking-tight">
+                  Comparaisons : {comparisons.length}
+                </span>
+              )}
             </div>
           </div>
 
-          {/* DROITE */}
-          <div className="lg:col-span-9 flex flex-col gap-6">
-            
-            {result && result.metrics && (systemType === 'second' || systemType === 'general') && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-fade-in-up">
-                    <MetricCard label="Dépassement" value={result.metrics.overshoot} unit="%" color="rose" />
-                    <MetricCard label="Temps Montée" value={result.metrics.tm} unit="s" color="blue" />
-                    <MetricCard label="Temps Réponse" value={result.metrics.tr_5} unit="s" color="emerald" />
-                </div>
-            )}
-
-            <div className="bg-white p-1 rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
-                <div className="bg-slate-50/50 p-6 rounded-[20px] h-[600px] relative flex flex-col">
-                    <div className="absolute top-6 right-8 flex items-center gap-2 z-10 bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-100">
-                        <span className={`w-2 h-2 rounded-full ${result ? 'bg-emerald-500' : 'bg-slate-300'} ${result ? 'animate-pulse' : ''}`}></span>
-                        <span className="text-[10px] font-bold text-slate-500 uppercase">{result ? 'LIVE' : 'STANDBY'}</span>
-                    </div>
-                    <div className="flex-1 w-full h-full relative">
-                        {result ? (
-                            (() => {
-                                switch(systemType) {
-                                    case 'bode': return <BodeChart omega={result.omega} magnitude={result.magnitude} phase={result.phase} />;
-                                    case 'nyquist': return <NyquistChart real={result.real} imag={result.imag} />;
-                                    case 'black': return <BlackChart phase={result.phase} magnitude={result.magnitude} />;
-                                    default: return <SimulationChart timeData={result.time} amplitudeData={result.amplitude} comparisons={comparisons} title={systemType === 'pid' ? "Régulation" : (systemType === 'general' ? "Système Ordre N" : "Réponse Temporelle")} />;
-                                }
-                            })()
-                        ) : (
-                             <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-300 select-none"><p className="text-lg font-bold text-slate-400">Prêt à simuler</p></div>
-                        )}
-                    </div>
-                </div>
+          <div className="rounded-3xl border border-slate-200/90 bg-white p-2.5 sm:p-3 shadow-sm">
+            <div className="relative h-[420px] rounded-[22px] border border-slate-200/70 bg-slate-50/70 p-4 sm:h-[520px] sm:p-5 lg:h-[640px] lg:p-6">
+              <div className="h-full w-full relative">
+                {result ? (
+                  renderChartForSimulationResult(systemType, result, comparisons)
+                ) : (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <p className="text-xl font-semibold tracking-tight text-slate-800">
+                      Espace d’ingénierie prêt
+                    </p>
+                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600">
+                      Première exécution recommandée : choisissez{' '}
+                      <span className="font-semibold">1er ordre</span>, définissez des paramètres de procédé de
+                      référence, puis lancez une simulation afin d’établir votre réponse de référence.
+                    </p>
+                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-500">
+                      Parcours recommandé : lancez un cas de base, gelez-le, ajustez les paramètres, relancez,
+                      puis comparez le comportement transitoire avant d’exporter la courbe active.
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
-
-            {/* TOOLBAR */}
-            {result && (
-                <div className="bg-slate-900 text-white p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-center shadow-2xl shadow-slate-400/20 gap-4">
-                    <div className="flex items-center gap-4">
-                        {!isFreqMode ? (
-                            <div className="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
-                                <span className="text-[10px] text-slate-400 block uppercase font-bold tracking-wider mb-0.5">Mémoire</span>
-                                <div className="flex items-baseline gap-1">
-                                    <span className="text-2xl font-bold text-white">{comparisons.length}</span>
-                                    <span className="text-xs text-slate-500">courbes</span>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="flex items-center gap-2 text-slate-300 text-sm"><span>📈 Mode Fréquentiel</span></div>
-                        )}
-                    </div>
-                    <div className="flex gap-3 w-full sm:w-auto">
-                        <button onClick={handleExportCSV} className="flex-1 sm:flex-none px-5 py-3 text-xs font-bold text-emerald-300 hover:text-emerald-100 hover:bg-slate-800 rounded-xl transition-colors border border-slate-700 hover:border-emerald-500 flex items-center justify-center gap-2">
-                            EXCEL .CSV
-                        </button>
-                        {!isFreqMode && comparisons.length > 0 && (
-                            <button onClick={handleClearComparisons} className="px-4 py-3 text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors">VIDER</button>
-                        )}
-                        {!isFreqMode && (
-                            <button onClick={handleFreeze} className="flex-1 sm:flex-none px-8 py-3 bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-400 hover:to-blue-500 text-white font-bold rounded-xl shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2">
-                                <span>❄️ FIGER</span>
-                            </button>
-                        )}
-                    </div>
-                </div>
-            )}
           </div>
+        </section>
 
-        </div>
-        <div className="mt-12"><Footer /></div>
+        <aside className="order-3 space-y-4 md:col-span-1 lg:col-span-3" aria-label="Panneau d'analyse">
+          <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm" aria-label="Indicateurs KPI">
+            <SectionTitle title="Analyse" icon="■" />
+            {result && result.metrics && (systemType === 'second' || systemType === 'general') ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1">
+                <MetricCard
+                  label="Dépassement"
+                  value={result.metrics.overshoot}
+                  unit="%"
+                  color="rose"
+                />
+                <MetricCard
+                  label="Temps de montée"
+                  value={result.metrics.tm}
+                  unit="s"
+                  color="blue"
+                />
+                <MetricCard
+                  label="Temps d'établissement"
+                  value={result.metrics.tr_5}
+                  unit="s"
+                  color="emerald"
+                />
+                <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+                  <p>
+                    <span className="font-semibold text-slate-800">Dépassement :</span>{' '}
+                    indicateur de stabilité transitoire lors de la réponse initiale.
+                  </p>
+                  <p>
+                    <span className="font-semibold text-slate-800">Temps de montée :</span>{' '}
+                    rapidité de la réponse du système entre la consigne et la cible.
+                  </p>
+                  <p>
+                    <span className="font-semibold text-slate-800">Temps d’établissement :</span>{' '}
+                    stabilisation au voisinage du point de fonctionnement final.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm leading-relaxed text-slate-600">
+                Lancez une simulation temporelle compatible pour afficher les indicateurs KPI.
+              </p>
+            )}
+          </section>
+
+          <section
+            className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm"
+            aria-label="Synthèse d’exécution"
+          >
+            <SectionTitle title="Synthèse d’exécution" icon="■" />
+            <div className="space-y-2.5 text-sm text-slate-600">
+              <p>
+                Mode actuel :{' '}
+                <span className="font-semibold text-slate-800">
+                  {systemType.toUpperCase()}
+                </span>
+              </p>
+              <p>
+                État de l’espace de travail :{' '}
+                <span className="font-semibold text-slate-800">
+                  {result ? 'Résultat disponible' : "En attente d’exécution"}
+                </span>
+              </p>
+              <p>
+                Comparaisons gelées :{' '}
+                <span className="font-semibold text-slate-800">
+                  {comparisons.length}
+                </span>
+              </p>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm" aria-label="Historique des comparaisons">
+            <SectionTitle title="Historique des comparaisons" icon="■" />
+            {!isFreqMode(systemType) && comparisons.length > 0 ? (
+              <ul
+                className="max-h-72 space-y-2 overflow-y-auto pr-1"
+                aria-label="Instantanés de comparaison gelés"
+              >
+                {comparisons.slice(-5).reverse().map((comp, index) => (
+                  <li
+                    key={`${comp.label}-${index}`}
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700"
+                    aria-label={`Instantané ${comparisons.length - index}, ${comp.label}`}
+                  >
+                    <p className="font-semibold tracking-tight text-slate-800">
+                      Instantané {comparisons.length - index}
+                    </p>
+                    <p className="mt-1 text-slate-700">{comp.label}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm leading-relaxed text-slate-600">
+                Gelez un résultat après chaque exécution afin de construire un historique d’analyse sur cette session.
+              </p>
+            )}
+          </section>
+        </aside>
       </div>
     </main>
   );
