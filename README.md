@@ -46,6 +46,17 @@ Dans le laboratoire, **Passer au numérique** reprend le PID réglé et le fait 
 - **Comparaison** : réponses continue et numérique superposées, marge de phase perdue, pôles dans le plan z.
 - **Programme Arduino** : complet, avec le réglage et la période choisis. Il envoie ses mesures dans un format que la page Mesures relit.
 
+## Espace d'état (`/etat`)
+
+![Capture d'écran d'un pendule inversé stabilisé par retour d'état](docs/etat.png)
+
+Dans le laboratoire, **Passer en espace d'état** écrit le système choisi sous forme de matrices.
+
+- **Modèle** : A, B, C et D se saisissent comme dans le cours, jusqu'à 6 états, ou se collent depuis un tableur ou MATLAB (`[0 1; -4 -0.4]`). Stabilité, commandabilité et observabilité se mettent à jour à chaque chiffre, et un mode qui échappe à la commande est nommé.
+- **Commande** : les pôles se déplacent à la souris ou au doigt. La commande optimale (LQR) et l'action intégrale sont à un clic.
+- **Observateur** : états réels et estimés superposés, avec la marge de phase qui reste.
+- **Calcul** : toutes les étapes, avec les valeurs saisies. L'adresse de la page contient le réglage complet.
+
 ## Modélisation par blocs (`/modelisation`)
 
 ![Capture d'écran de l'atelier de blocs](docs/blocs.png)
@@ -78,6 +89,7 @@ Avec un retard ou une saturation, la réponse est calculée pas à pas. La stabi
 | `frontend/shared/lib/engine` | Moteur de calcul en TypeScript, y compris les schémas-blocs (`diagram.ts`) |
 | `frontend/features/simulation-workspace` | Laboratoire principal |
 | `frontend/features/numerique` | Commande numérique et programme Arduino |
+| `frontend/features/etat` | Espace d'état : retour d'état, LQR et observateur |
 | `frontend/features/mesures` | Import de mesures et identification |
 | `frontend/features/apprendre` | TP, exercices et systèmes réels |
 | `frontend/features/modelisation` | Atelier de blocs (React Flow) |
@@ -116,9 +128,10 @@ cd frontend && npm test && npm run lint
 cd backend && pip install -r requirements-dev.txt && pytest
 ```
 
-Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`, et à `sampled.fixtures.json` pour la commande numérique. Ces fichiers sont produits par python-control et par une intégration numérique indépendante :
+Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`, à `sampled.fixtures.json` pour la commande numérique et à `state.fixtures.json` pour l'espace d'état. Ces fichiers sont produits par python-control et par une intégration numérique indépendante :
 
 ```bash
 cd backend && python generate_fixtures.py
 python generate_sampled_fixtures.py  # commande numérique
+python generate_state_fixtures.py    # espace d'état
 ```

@@ -18,7 +18,7 @@ export interface Series {
 export interface Marker {
   x: number;
   y: number;
-  shape: "dot" | "cross" | "ring" | "square";
+  shape: "dot" | "cross" | "ring" | "square" | "handle";
   color: string;
   label?: string;
 }
@@ -45,6 +45,8 @@ export interface PlotProps {
   cursor?: { x?: number; points: { x: number; y: number; color: string }[]; rows: ReactNode } | null;
   onHover?: (p: { x: number; y: number; toPixels: (x: number, y: number) => [number, number] } | null) => void;
   onPick?: () => void;
+  /** On y déplace un point : le doigt ne fait plus défiler la page. */
+  draggable?: boolean;
 }
 
 const M = { left: 52, right: 14, top: 10, bottom: 38 };
@@ -130,7 +132,7 @@ export default function Plot(p: PlotProps) {
       {size.w > 0 && (
         <svg
           xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${size.w} ${size.h}`} role="img" aria-label={p.label}
-          className={`absolute inset-0 h-full w-full ${p.onPick ? "cursor-pointer" : ""}`} style={{ touchAction: "pan-y" }}
+          className={`absolute inset-0 h-full w-full ${p.onPick ? "cursor-pointer" : ""}`} style={{ touchAction: p.draggable ? "none" : "pan-y" }}
           onPointerMove={move} onPointerDown={move} onPointerLeave={() => {
             setActive(false);
             p.onHover?.(null);
@@ -195,6 +197,7 @@ export default function Plot(p: PlotProps) {
                 {m.shape === "cross" && <path d={`M${a - 5} ${b - 5}l10 10m0 -10l-10 10`} />}
                 {m.shape === "ring" && <circle cx={a} cy={b} r={5} />}
                 {m.shape === "dot" && <circle cx={a} cy={b} r={4.5} fill={m.color} stroke="var(--surface)" />}
+                {m.shape === "handle" && <><circle cx={a} cy={b} r={11} fill={m.color} stroke="none" opacity={0.18} /><circle cx={a} cy={b} r={6} fill={m.color} stroke="var(--surface)" /></>}
                 {m.shape === "square" && <rect x={a - 4.5} y={b - 4.5} width={9} height={9} fill={m.color} stroke="var(--surface)" />}
                 {m.label && <text x={a + (near ? -8 : 8)} y={b - 7} textAnchor={near ? "end" : "start"} stroke="none" fill="var(--ink)" fontSize={11}>{m.label}</text>}
               </g>

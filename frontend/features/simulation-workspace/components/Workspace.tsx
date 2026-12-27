@@ -100,6 +100,7 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
         <aside aria-label="Réglages" className="order-3 min-w-0 lg:sticky lg:top-18 lg:order-none lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto xl:row-span-1">
           <Controls form={ws.form} patch={ws.patch} duration={a.scenario.duration} tuner={guide ? undefined : {
             digital: `/numerique${labLink(ws.form).slice(1)}`,
+            state: `/etat${labLink(ws.form).slice(1)}`,
             open: () => setTuner("open"),
             panel: tuner && <AutoTune form={ws.form} a={a} reveal={tuner === "reveal"} onClose={() => setTuner(null)} onApply={(p) => {
               // L'ancien réglage reste affiché à côté du nouveau.
