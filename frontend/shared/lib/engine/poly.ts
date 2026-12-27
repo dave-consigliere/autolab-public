@@ -152,7 +152,7 @@ function quadratic(a: number, b: number, c: number): Complex[] {
 }
 
 /** Rend exactement conjuguées les racines d'un polynôme réel. */
-function pairConjugates(z: Complex[]): Complex[] {
+export function pairConjugates(z: Complex[]): Complex[] {
   const rest = [...z].sort((a, b) => Math.abs(b.im) - Math.abs(a.im));
   const out: Complex[] = [];
   while (rest.length) {

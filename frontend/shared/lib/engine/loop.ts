@@ -67,8 +67,10 @@ export interface Stability {
 
 const onAxis = (p: Complex): boolean => Math.abs(p.re) <= 1e-7 * Math.max(cabs(p), 1e-9);
 
-export function polesStability(den: Poly): Stability {
-  const poles = roots(den);
+export const polesStability = (den: Poly): Stability => stabilityOf(roots(den));
+
+/** Verdict tiré des pôles eux-mêmes. */
+export function stabilityOf(poles: Complex[]): Stability {
   const unstable = poles.filter((p) => p.re > 0 && !onAxis(p)).length;
   const axis = poles.filter(onAxis);
   const repeated = axis.some((p, i) =>

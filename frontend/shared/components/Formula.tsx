@@ -3,7 +3,7 @@ import { MathText } from "./MathText";
 
 /**
  * Formule écrite en notation courte : `{a|b}` pour une fraction, `x^{2}` pour un exposant,
- * `K_{p}` pour un indice et `√{x}` pour une racine. Les groupes s'imbriquent.
+ * `K_{p}` pour un indice, `√{x}` pour une racine et `⟦a&b;c&d⟧` pour une matrice. Les groupes s'imbriquent.
  */
 export function Formula({ children }: { children: string }) {
   return <span className="font-math whitespace-nowrap">{parseFormula(children)}</span>;
@@ -56,6 +56,21 @@ export function parseFormula(src: string): ReactNode {
         }
         else out.push(<Fragment key={key}>{first}</Fragment>);
         i++;
+      } else if (c === "⟦") {
+        flush();
+        const cells: ReactNode[] = [];
+        let columns = 0;
+        do {
+          i++;
+          cells.push(until("&;⟧"));
+          if (src[i] !== "&") columns ||= cells.length;
+        } while (i < src.length && src[i] !== "⟧");
+        i++;
+        out.push(
+          <span key={out.length} className="matrix mx-0.5 inline-grid gap-x-3 align-middle leading-snug" style={{ gridTemplateColumns: `repeat(${columns}, auto)` }}>
+            {cells.map((cell, k) => <span key={k} className="text-center">{cell}</span>)}
+          </span>,
+        );
       } else {
         text += c;
         i++;

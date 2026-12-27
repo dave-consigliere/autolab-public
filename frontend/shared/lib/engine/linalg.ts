@@ -14,6 +14,28 @@ export function matmul(a: Matrix, b: Matrix): Matrix {
   return out;
 }
 
+export const transpose = (a: Matrix): Matrix => a[0].map((_, j) => a.map((row) => row[j]));
+
+export const matvec = (a: Matrix, v: number[]): number[] => a.map((row) => row.reduce((s, x, j) => s + x * v[j], 0));
+
+/** Résout A·X = B par élimination avec pivot, ou rend null si A est singulière. */
+export function solve(a: Matrix, b: Matrix): Matrix | null {
+  const n = a.length;
+  const m = a.map((row, i) => [...row, ...b[i]]);
+  const size = Math.max(...a.flat().map(Math.abs));
+  for (let k = 0; k < n; k++) {
+    let p = k;
+    for (let i = k + 1; i < n; i++) if (Math.abs(m[i][k]) > Math.abs(m[p][k])) p = i;
+    if (!(Math.abs(m[p][k]) > 1e-14 * size)) return null;
+    [m[k], m[p]] = [m[p], m[k]];
+    for (let i = 0; i < n; i++) {
+      const f = m[i][k] / m[k][k];
+      if (i !== k && f !== 0) for (let j = k; j < m[k].length; j++) m[i][j] -= f * m[k][j];
+    }
+  }
+  return m.map((row, i) => row.slice(n).map((v) => v / row[i]));
+}
+
 /** exp(A) par série de Taylor avec mise à l'échelle et élévations au carré. */
 export function expm(a: Matrix): Matrix {
   const n = a.length;

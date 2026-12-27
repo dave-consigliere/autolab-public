@@ -14,11 +14,12 @@ export * from "./diagram";
 export { degree, isZero } from "./poly";
 export { pidTransfer } from "./loop";
 export { characteristic, dcGain } from "./loop";
-export { closedLoopStability, polesStability } from "./loop";
+export { closedLoopStability, polesStability, stabilityOf } from "./loop";
 export { routh } from "./routh";
 export * from "./identify";
 export * from "./tune";
 export * from "./sampled";
+export * from "./state";
 export { formatNumber, formatPoly, parsePoly } from "./parse";
 
 export interface Analysis {
