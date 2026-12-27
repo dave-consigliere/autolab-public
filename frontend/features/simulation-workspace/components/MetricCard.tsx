@@ -1,38 +1,12 @@
-export function MetricCard({ label, value, unit, color }: any) {
-  const colorStyles: Record<string, { border: string; label: string; value: string }> = {
-    rose: {
-      border: 'border-rose-200',
-      label: 'text-rose-700',
-      value: 'text-rose-800',
-    },
-    blue: {
-      border: 'border-blue-200',
-      label: 'text-blue-700',
-      value: 'text-blue-800',
-    },
-    emerald: {
-      border: 'border-emerald-200',
-      label: 'text-emerald-700',
-      value: 'text-emerald-800',
-    },
-  };
-  const resolved = colorStyles[color] ?? {
-    border: 'border-slate-200',
-    label: 'text-slate-600',
-    value: 'text-slate-800',
-  };
+import { clsx } from "clsx";
 
+const TONES = { rose: "text-bad", blue: "text-accent", emerald: "text-good", neutral: "text-ink" };
+
+export function MetricCard({ label, value, tone = "neutral" }: { label: string; value: string; tone?: keyof typeof TONES }) {
   return (
-    <div className={`rounded-xl border bg-white px-4 py-3 shadow-sm ${resolved.border}`}>
-      <p className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${resolved.label}`}>
-        {label}
-      </p>
-      <p className={`mt-2 text-2xl font-semibold leading-none ${resolved.value}`}>
-        {value}{' '}
-        <span className="text-sm font-medium text-slate-500">
-          {unit}
-        </span>
-      </p>
+    <div className="rounded-xl border border-line px-3.5 py-3">
+      <dt className="text-xs text-ink-2">{label}</dt>
+      <dd className={clsx("mt-1 text-xl leading-tight font-semibold tabular-nums", TONES[tone])}>{value}</dd>
     </div>
   );
 }

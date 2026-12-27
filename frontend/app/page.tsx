@@ -1,10 +1,10 @@
-import Footer from "@/components/Footer";
-import Lab from "@/components/Lab";
+import Footer from "@/shared/components/Footer";
+import Workspace from "@/features/simulation-workspace/components/Workspace";
 
 export default function Home() {
   return (
     <>
-      <Lab />
+      <Workspace />
       <Footer />
     </>
   );

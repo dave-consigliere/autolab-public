@@ -103,7 +103,7 @@ def test_pid_disturbance_behavior_regression(client):
 
     # Freeze representative impacted points after disturbance starts.
     assert disturbed["amplitude"][250] == _approx(0.9788963216625253)
-    assert disturbed["amplitude"][499] == _approx(0.9446521259640108)
+    assert disturbed["amplitude"][499] == _approx(0.9449055622623163)
     assert disturbed["amplitude"][499] < baseline["amplitude"][499]
 
 

@@ -1,60 +1,60 @@
-'use client';
+"use client";
 
-import { Handle, Position, type NodeProps } from 'reactflow';
-import type { ModelingNodeData } from '../model/blockTypes';
-import { clsx } from 'clsx';
+import { Handle, NodeProps, Position } from "@xyflow/react";
+import { clsx } from "clsx";
+import { Fraction } from "@/shared/components/Fraction";
+import { formatNumber, formatPoly } from "@/shared/lib/engine";
+import { BlockNodeType, handleId } from "../hooks/useModelingWorkspace";
+import { BlockDefinition, DEFINITIONS, Params } from "../model/blockDefinitions";
+import { blockTransfer } from "../model/diagramModel";
 
-function badgeStyles(badge?: string) {
-  if (!badge) return 'border-slate-200 bg-slate-50 text-slate-600';
-  if (badge === 'Source') return 'border-indigo-200 bg-indigo-50 text-indigo-700';
-  if (badge === 'Procédé') return 'border-emerald-200 bg-emerald-50 text-emerald-700';
-  if (badge === 'Commande') return 'border-violet-200 bg-violet-50 text-violet-700';
-  if (badge === 'Perturbation') return 'border-amber-200 bg-amber-50 text-amber-800';
-  if (badge === 'Mesure') return 'border-slate-200 bg-white text-slate-700';
-  return 'border-slate-200 bg-slate-50 text-slate-600';
-}
+export const BADGE_COLORS: Record<BlockDefinition["badge"], string> = {
+  Source: "text-accent", Opérateur: "text-ink-2", Commande: "text-warn", Procédé: "text-good", Mesure: "text-ink-2",
+};
+const HANDLE = "!h-3 !w-3 !border-2 !border-surface !bg-ink-2";
+const frame = (selected?: boolean) => (selected ? "border-accent ring-2 ring-accent/40" : "border-line");
 
-export function BlockNode({ data, selected }: NodeProps<ModelingNodeData>) {
+export function BlockNode({ data: { kind, params, name }, selected }: NodeProps<BlockNodeType>) {
+  if (kind === "sum") return <SumNode signs={String(params.signs)} selected={selected} />;
+  const d = DEFINITIONS[kind];
   return (
-    <div
-      className={clsx(
-        'min-w-[210px] max-w-[240px] rounded-2xl border bg-white px-4 py-3 shadow-sm',
-        selected ? 'border-indigo-300 ring-2 ring-indigo-200' : 'border-slate-200'
-      )}
-      aria-label={`Bloc ${data.label}`}
-    >
-      <Handle
-        type="target"
-        position={Position.Left}
-        className="!h-2.5 !w-2.5 !border-2 !border-white !bg-slate-700"
-      />
-      <Handle
-        type="source"
-        position={Position.Right}
-        className="!h-2.5 !w-2.5 !border-2 !border-white !bg-slate-700"
-      />
-
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold tracking-tight text-slate-900">
-            {data.label}
-          </p>
-          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-600">
-            {data.description}
-          </p>
-        </div>
-        {data.badge && (
-          <span
-            className={clsx(
-              'shrink-0 rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em]',
-              badgeStyles(data.badge)
-            )}
-          >
-            {data.badge}
-          </span>
-        )}
-      </div>
+    <div className={clsx("flex h-full w-full flex-col justify-center rounded-2xl border bg-surface px-3.5 text-ink shadow-sm", frame(selected))}>
+      {d.inputs === 1 && <Handle type="target" id={handleId(0)} position={Position.Left} className={HANDLE} />}
+      {d.output && <Handle type="source" position={Position.Right} className={HANDLE} />}
+      <p className="truncate text-sm font-semibold tracking-tight">{name ?? d.label}</p>
+      <div className="mt-0.5 truncate font-mono text-xs leading-snug text-ink-2">{summary(kind, params)}</div>
     </div>
   );
 }
 
+function summary(kind: BlockDefinition["kind"], p: Params) {
+  const n = (key: string) => formatNumber(Number(p[key]));
+  if (kind === "scope") return "y(t)";
+  if (kind === "step-input") return `amplitude ${n("amplitude")}`;
+  if (kind === "disturbance") return `${n("amplitude")} à ${n("time")} s`;
+  if (kind === "gain") return `× ${n("K")}`;
+  if (kind === "pid") return `${n("Kp")} / ${n("Ki")} / ${n("Kd")}`;
+  const h = blockTransfer(kind, p);
+  return typeof h === "string" ? <span className="text-bad">à corriger</span> : <Fraction num={formatPoly(h.num)} den={formatPoly(h.den)} />;
+}
+
+/** Entrées à gauche, en bas puis en haut : le retour d'une boucle arrive par le dessous. */
+const SIDES = [
+  { position: Position.Left, sign: "left-2 top-1/2 -translate-y-1/2" },
+  { position: Position.Bottom, sign: "bottom-2 left-1/2 -translate-x-1/2" },
+  { position: Position.Top, sign: "top-2 left-1/2 -translate-x-1/2" },
+];
+
+function SumNode({ signs, selected }: { signs: string; selected?: boolean }) {
+  return (
+    <div aria-label="Sommateur" className={clsx("relative h-full w-full rounded-full border-2 bg-surface text-ink shadow-sm", frame(selected))}>
+      {[...signs].map((s, i) => (
+        <span key={i}>
+          <Handle type="target" id={handleId(i)} position={SIDES[i].position} className={HANDLE} />
+          <span className={clsx("pointer-events-none absolute font-mono text-sm leading-none font-bold", SIDES[i].sign)}>{s === "-" ? "−" : "+"}</span>
+        </span>
+      ))}
+      <Handle type="source" position={Position.Right} className={HANDLE} />
+    </div>
+  );
+}

@@ -4,15 +4,27 @@ Laboratoire virtuel d'automatique, en français et sans code. On règle un syst�
 
 ![Capture d'écran d'AutoLab Pro](docs/capture.png)
 
-## Ce que l'on peut faire
+Deux espaces partagent le même moteur de calcul, exécuté dans le navigateur.
 
-- **Choisir un procédé** : 1er ordre, 2nd ordre, intégrateur ou fonction de transfert d'ordre N, avec un retard pur. L'ordre N s'écrit `(s+1)(s^2+2s+5)` ou `1, 2, 5`.
+## Laboratoire principal (`/`)
+
+- **Partir d'une simulation recommandée**, ou choisir un procédé : 1er ordre, 2nd ordre, intégrateur ou fonction de transfert d'ordre N, avec un retard pur. L'ordre N s'écrit `(s+1)(s^2+2s+5)` ou `1, 2, 5`.
 - **Le réguler** avec un PID à dérivée filtrée, une limite de commande, un anti-emballement et une perturbation.
-- **Voir toutes les analyses du même système** : réponse temporelle, commande, Bode, Nyquist, Black avec abaque et lieu d'Evans.
-- **Suivre une pulsation** : survoler Bode, Nyquist ou Black montre le même point sur les trois diagrammes.
+- **Voir toutes les analyses du même système** : réponse temporelle, commande, Bode, Nyquist, Black avec abaque et lieu d'Evans. Survoler un diagramme fréquentiel montre la même pulsation sur les autres.
 - **Régler depuis le lieu d'Evans** : un clic sur une branche applique le gain correspondant.
-- **Lire les résultats** : stabilité, dépassement, temps de montée et de réponse, erreur statique, marges de gain, de phase, de retard et distance au point −1.
-- **Comparer** jusqu'à trois essais figés, et exporter en PNG ou en CSV.
+- **Lire les résultats** : stabilité, dépassement, temps de montée et d'établissement, erreur statique, marges de gain, de phase, de retard et distance au point −1.
+- **Garder une trace** : trois courbes gelées, un historique cliquable, un rapport Markdown, des exports PNG et CSV.
+
+## Modélisation par blocs (`/modelisation`)
+
+![Capture d'écran de l'atelier de blocs](docs/blocs.png)
+
+- **Construire un schéma** avec des échelons, perturbations, sommateurs, gains, PID, procédés, fonctions de transfert et sorties. Le schéma est gardé dans le navigateur.
+- **Simuler ce qui est câblé** : boucles imbriquées, branches et systèmes en série, jusqu'à l'ordre 20.
+- **Lire** les pôles du schéma, sa stabilité, et pour chaque sortie son transfert et ses mesures.
+- **Être averti** d'un PID qui n'est pas bouclé, d'un bloc ignoré ou d'une boucle algébrique.
+
+Le retard pur et la saturation ne sont disponibles que dans le laboratoire principal.
 
 ## Conventions de calcul
 
@@ -27,9 +39,11 @@ Laboratoire virtuel d'automatique, en français et sans code. On règle un syst�
 
 | Dossier | Rôle |
 | --- | --- |
-| `frontend/lib/engine` | Moteur de calcul en TypeScript, exécuté dans le navigateur |
-| `frontend/components` | Interface et graphiques SVG (Next.js, React, Tailwind) |
-| `backend` | API FastAPI et python-control, facultative pour le site. Elle produit les valeurs de référence des tests |
+| `frontend/shared/lib/engine` | Moteur de calcul en TypeScript, y compris les schémas-blocs (`diagram.ts`) |
+| `frontend/features/simulation-workspace` | Laboratoire principal |
+| `frontend/features/modelisation` | Atelier de blocs (React Flow) |
+| `frontend/features/charts` | Graphiques SVG et exports |
+| `backend/app` | API FastAPI et python-control, facultative pour le site : routes, schémas, services, calcul, validation |
 
 ## Installation
 
@@ -51,8 +65,7 @@ API facultative, depuis la racine du projet :
 python -m venv venv
 source venv/bin/activate          # Windows : venv\Scripts\activate
 pip install -r backend/requirements.txt
-cd backend
-uvicorn main:app --reload         # http://localhost:8000/docs
+uvicorn backend.main:app --reload         # http://localhost:8000/docs
 ```
 
 Sous Windows, `START.bat` lance ensuite les deux.
@@ -64,7 +77,7 @@ cd frontend && npm test && npm run lint
 cd backend && pip install -r requirements-dev.txt && pytest
 ```
 
-Les tests du moteur le comparent à la théorie et à `frontend/lib/engine/fixtures.json`. Ce fichier est produit par python-control et par une intégration numérique indépendante :
+Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`. Ce fichier est produit par python-control et par une intégration numérique indépendante :
 
 ```bash
 cd backend && python generate_fixtures.py

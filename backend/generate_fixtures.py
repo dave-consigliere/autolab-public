@@ -2,7 +2,7 @@
 
     python generate_fixtures.py
 
-Écrit frontend/lib/engine/fixtures.json, lu par les tests du moteur TypeScript.
+Écrit frontend/shared/lib/engine/fixtures.json, lu par les tests du moteur TypeScript.
 """
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ from pathlib import Path
 import control as ct
 import numpy as np
 
-OUT = Path(__file__).parent.parent / "frontend/lib/engine/fixtures.json"
+OUT = Path(__file__).parent.parent / "frontend/shared/lib/engine/fixtures.json"
 
 
 def pid_tf(kp, ki, kd, tf):
@@ -202,10 +202,48 @@ def delay_cases():
     return cases
 
 
+def diagram_cases():
+    """Schémas aléatoires résolus dans l'espace d'état : u = M·y + r, y = C·x + D·u."""
+    rng = np.random.default_rng(7)
+    library = [([2.0], [1.5, 1.0]), ([3.0], [1.0, 0.8, 4.0]), ([1.0], [1.0, 0.0]), ([0.7], [1.0]),
+               ([1.0, 2.0], [0.2, 1.0]), ([2.0, 1.0], [0.05, 1.0, 0.0])]
+    cases = []
+    while len(cases) < 24:
+        n = int(rng.integers(2, 7))
+        chosen = [library[k] for k in rng.integers(0, len(library), n)]
+        # Une chaîne, plus des liaisons au hasard : retours, branches et rebouclages croisés.
+        M = np.diag(np.ones(n - 1), -1)
+        for _ in range(int(rng.integers(1, 4))):
+            M[rng.integers(0, n), rng.integers(0, n)] = rng.choice([-1, 1])
+        systems = [ct.ss(ct.tf(*h)) for h in chosen]
+        A, B, C, D = (np.zeros((0, 0)),) * 4
+        for g in systems:
+            A, B, C, D = (np.block([[X, np.zeros((X.shape[0], Y.shape[1]))], [np.zeros((Y.shape[0], X.shape[1])), Y]])
+                          for X, Y in ((A, g.A), (B, g.B), (C, g.C), (D, g.D)))
+        E = np.zeros((n, 1))
+        E[0] = 1
+        loop = np.eye(n) - D @ M
+        if abs(np.linalg.det(loop)) < 1e-3 or len(A) == 0:
+            continue
+        S = np.linalg.inv(loop)
+        closed = ct.ss(A + B @ M @ S @ C, B @ (E + M @ S @ D @ E), S @ C, S @ D @ E)
+        poles = np.linalg.eigvals(closed.A)
+        if poles.real.max() > 1.5:
+            continue
+        t = np.linspace(0, 8, 9)
+        fine = np.linspace(0, 8, 8001)
+        y = np.asarray(ct.step_response(closed, fine).outputs).reshape(n, -1)[:, ::1000]
+        links = [[int(j), int(i), int(M[i, j])] for i in range(n) for j in range(n) if M[i, j]]
+        cases.append({"name": f"schema {len(cases) + 1}, {n} blocs", "blocks": [{"num": a, "den": b} for a, b in chosen],
+                      "links": links, "t": t.tolist(), "y": y.tolist(),
+                      "poles": [[float(p.real), float(p.imag)] for p in poles]})
+    return cases
+
+
 if __name__ == "__main__":
     data = {
         "linear": linear_cases(), "closed": closed_cases(),
-        "stepwise": stepwise_cases(), "delay": delay_cases(),
+        "stepwise": stepwise_cases(), "delay": delay_cases(), "diagrams": diagram_cases(),
     }
     text = json.dumps(data, separators=(",", ":"))
     text = json.dumps(json.loads(text, parse_float=lambda v: float(f"{float(v):.10g}")), separators=(",", ":"))

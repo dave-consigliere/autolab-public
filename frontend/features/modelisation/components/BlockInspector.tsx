@@ -1,172 +1,68 @@
-'use client';
+"use client";
 
-import type { Node } from 'reactflow';
-import type { ModelingNodeData } from '../model/blockTypes';
-import { clsx } from 'clsx';
+import { clsx } from "clsx";
+import { NumberInput } from "@/shared/components/NumberInput";
+import { PolyInput } from "@/shared/components/PolyInput";
+import { SectionTitle } from "@/shared/components/SectionTitle";
+import { BUTTON, CARD } from "@/shared/components/ui";
+import type { BlockNodeType } from "../hooks/useModelingWorkspace";
+import { DEFINITIONS, Params } from "../model/blockDefinitions";
 
-type Props = {
-  selectedNode: Node<ModelingNodeData> | null;
-  onUpdateParams: (nextParams: Record<string, unknown>) => void;
-  onRemoveSelected: () => void;
-};
-
-function NumberField({
-  label,
-  value,
-  step,
-  min,
-  unit,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  step?: number;
-  min?: number;
-  unit?: string;
-  onChange: (v: number) => void;
+export function BlockInspector({ node, selectionSize, onUpdate, onRemove }: {
+  node: BlockNodeType | null;
+  selectionSize: number;
+  onUpdate: (id: string, patch: Params) => void;
+  onRemove: () => void;
 }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-slate-700">
-        {label}{' '}
-        {unit ? <span className="font-medium text-slate-500">({unit})</span> : null}
-      </span>
-      <input
-        type="number"
-        value={Number.isFinite(value) ? value : ''}
-        step={step}
-        min={min}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
-      />
-    </label>
-  );
-}
-
-export function BlockInspector({
-  selectedNode,
-  onUpdateParams,
-  onRemoveSelected,
-}: Props) {
-  if (!selectedNode) {
+  const remove = selectionSize > 0 && <button type="button" onClick={onRemove} className={clsx(BUTTON, "hover:border-bad hover:text-bad")}>Supprimer</button>;
+  if (!node) {
     return (
-      <div className="space-y-3">
-        <div>
-          <p className="text-sm font-semibold tracking-tight text-slate-900">
-            Configuration
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            Sélectionnez un bloc sur le canevas pour modifier ses paramètres.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
-          <p className="font-semibold text-slate-800">Bonnes pratiques</p>
-          <ul className="mt-2 list-disc space-y-1 pl-4">
-            <li>Gardez une chaîne simple pour la Phase 1.</li>
-            <li>Le PID s’utilise juste après l’entrée.</li>
-            <li>La « Sortie / Scope » termine toujours la chaîne.</li>
+      <section className={CARD}>
+        <SectionTitle title="Configuration" rightSlot={remove} />
+        {selectionSize > 0 ? (
+          <p className="text-sm leading-relaxed text-ink-2">{selectionSize > 1 ? `${selectionSize} éléments sélectionnés.` : "Une liaison sélectionnée."}</p>
+        ) : (
+          <ul className="grid gap-2 text-sm leading-relaxed text-ink-2">
+            <li>Cliquez sur un bloc pour régler ses paramètres.</li>
+            <li>Tirez un trait d&apos;un connecteur de droite vers une entrée pour relier deux blocs.</li>
+            <li>Pour fermer une boucle, ramenez la sortie sur l&apos;entrée « − » d&apos;un sommateur.</li>
           </ul>
-        </div>
-      </div>
+        )}
+      </section>
     );
   }
 
-  const kind = selectedNode.data.kind;
-  const params: any = selectedNode.data.params ?? {};
-
+  const { kind, params } = node.data;
+  const { fields, description } = DEFINITIONS[kind];
+  const signs = String(params.signs ?? "");
   return (
-    <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold tracking-tight text-slate-900">
-            {selectedNode.data.label}
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            {selectedNode.data.description}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onRemoveSelected}
-          className={clsx(
-            'shrink-0 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 shadow-sm',
-            'hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white'
-          )}
-        >
-          Supprimer
-        </button>
+    <section className={CARD}>
+      <SectionTitle title="Configuration" rightSlot={remove} />
+      <h3 className="text-sm font-semibold tracking-tight">{node.data.name}</h3>
+      <p className="mt-1 mb-4 text-xs leading-relaxed text-ink-2">{description}</p>
+      {/* La clé vide les saisies en cours quand on change de bloc. */}
+      <div key={node.id} className="grid gap-3">
+        {fields.filter((f) => f.key !== "Tf" || params.Kd !== 0).map((f) => f.text ? (
+          <PolyInput key={f.key} label={f.label} value={String(params[f.key])} onChange={(v) => onUpdate(node.id, { [f.key]: v })} />
+        ) : (
+          <NumberInput key={f.key} label={f.label} unit={f.unit} above={f.above} atLeast={f.atLeast}
+            value={Number(params[f.key])} onChange={(v) => onUpdate(node.id, { [f.key]: v })} />
+        ))}
+        {kind === "sum" && (
+          <>
+            {[...signs].map((s, i) => (
+              <div key={i} className="flex items-center justify-between gap-2 text-sm">
+                Entrée {["de gauche", "du bas", "du haut"][i]}
+                <button type="button" className={clsx(BUTTON, "w-24")} onClick={() => onUpdate(node.id, { signs: [...signs].map((q, j) => (j === i ? (q === "-" ? "+" : "-") : q)).join("") })}>
+                  {s === "-" ? "− soustrait" : "+ ajoute"}
+                </button>
+              </div>
+            ))}
+            <p className="text-xs leading-relaxed text-ink-2">Une entrée non reliée est ignorée.</p>
+          </>
+        )}
+        {kind === "scope" && <p className="text-sm text-ink-2">Rien à régler : la courbe porte le nom du bloc relié.</p>}
       </div>
-
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        {kind === 'pid' && (
-          <>
-            <NumberField label="Kp" value={params.Kp} step={0.1} min={0} onChange={(v) => onUpdateParams({ Kp: v })} />
-            <NumberField label="Ki" value={params.Ki} step={0.1} min={0} onChange={(v) => onUpdateParams({ Ki: v })} />
-            <NumberField label="Kd" value={params.Kd} step={0.01} min={0} onChange={(v) => onUpdateParams({ Kd: v })} />
-            <NumberField label="Durée" unit="s" value={params.duration} step={1} min={1} onChange={(v) => onUpdateParams({ duration: v })} />
-          </>
-        )}
-
-        {kind === 'first-order' && (
-          <>
-            <NumberField label="Gain \(K\)" value={params.K} step={0.1} min={0} onChange={(v) => onUpdateParams({ K: v })} />
-            <NumberField label="Constante de temps \(\\tau\)" unit="s" value={params.tau} step={0.1} min={0.01} onChange={(v) => onUpdateParams({ tau: v })} />
-            <NumberField label="Durée" unit="s" value={params.duration} step={1} min={1} onChange={(v) => onUpdateParams({ duration: v })} />
-          </>
-        )}
-
-        {kind === 'second-order' && (
-          <>
-            <NumberField label="Gain \(K\)" value={params.K} step={0.1} min={0} onChange={(v) => onUpdateParams({ K: v })} />
-            <NumberField label="Amortissement \(\\zeta\)" value={params.zeta} step={0.05} min={0.01} onChange={(v) => onUpdateParams({ zeta: v })} />
-            <NumberField label="Fréquence propre \(\\omega_n\)" unit="rad/s" value={params.omega_n} step={0.5} min={0.1} onChange={(v) => onUpdateParams({ omega_n: v })} />
-            <NumberField label="Durée" unit="s" value={params.duration} step={1} min={1} onChange={(v) => onUpdateParams({ duration: v })} />
-          </>
-        )}
-
-        {kind === 'step-input' && (
-          <NumberField
-            label="Amplitude"
-            value={params.amplitude}
-            step={0.1}
-            onChange={(v) => onUpdateParams({ amplitude: v })}
-          />
-        )}
-
-        {kind === 'disturbance' && (
-          <>
-            <NumberField
-              label="Amplitude"
-              value={params.amplitude}
-              step={0.1}
-              onChange={(v) => onUpdateParams({ amplitude: v })}
-            />
-            <NumberField
-              label="Temps d’injection"
-              unit="s"
-              value={params.time}
-              step={0.1}
-              min={0}
-              onChange={(v) => onUpdateParams({ time: v })}
-            />
-          </>
-        )}
-
-        {(kind === 'sum' || kind === 'scope') && (
-          <p className="text-xs leading-relaxed text-slate-600">
-            Aucun paramètre n’est requis pour ce bloc en Phase 1.
-          </p>
-        )}
-      </div>
-
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
-        <p className="font-semibold text-slate-800">Remarque</p>
-        <p className="mt-1">
-          Les blocs « Sommateur » et les boucles complètes seront activés en Phase 2. La Phase 1
-          valide une chaîne exécutable cohérente et prête à évoluer.
-        </p>
-      </div>
-    </div>
+    </section>
   );
 }
-
