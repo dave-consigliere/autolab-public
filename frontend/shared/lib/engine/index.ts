@@ -13,6 +13,9 @@ export { suggestDuration } from "./simulate";
 export * from "./diagram";
 export { degree, isZero } from "./poly";
 export { pidTransfer } from "./loop";
+export { characteristic, dcGain } from "./loop";
+export { closedLoopStability, polesStability } from "./loop";
+export { routh } from "./routh";
 export { formatNumber, formatPoly, parsePoly } from "./parse";
 
 export interface Analysis {

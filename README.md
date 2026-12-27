@@ -15,6 +15,17 @@ Deux espaces partagent le même moteur de calcul, exécuté dans le navigateur.
 - **Lire les résultats** : stabilité, dépassement, temps de montée et d'établissement, erreur statique, marges de gain, de phase, de retard et distance au point −1.
 - **Garder une trace** : trois courbes gelées, un historique cliquable, un rapport Markdown, des exports PNG et CSV.
 
+## Apprendre (`/apprendre`)
+
+![Capture d'écran d'un TP guidé](docs/apprendre.png)
+
+- **TP guidés** : 7 séances dans le laboratoire. Chaque objectif se valide en direct, avec un indice et une solution si besoin.
+- **Exercices corrigés** : 12 thèmes, avec de nouvelles valeurs à chaque essai. La correction reconnaît les erreurs classiques. Le numéro de l'énoncé est dans l'adresse (`#n12`) : toute une classe peut recevoir les mêmes valeurs.
+- **Systèmes réels** : circuits RC et RLC, moteur, cuve, four, suspension, pendule inversé. Les grandeurs physiques donnent la fonction de transfert, pas à pas.
+- La progression reste dans le navigateur.
+
+Dans le laboratoire, un clic sur une mesure montre son calcul, et « Pourquoi ? » démontre la stabilité avec le tableau de Routh. Le menu Exporter produit un compte rendu PDF et un lien qui contient le réglage.
+
 ## Modélisation par blocs (`/modelisation`)
 
 ![Capture d'écran de l'atelier de blocs](docs/blocs.png)
@@ -46,6 +57,7 @@ Avec un retard ou une saturation, la réponse est calculée pas à pas. La stabi
 | --- | --- |
 | `frontend/shared/lib/engine` | Moteur de calcul en TypeScript, y compris les schémas-blocs (`diagram.ts`) |
 | `frontend/features/simulation-workspace` | Laboratoire principal |
+| `frontend/features/apprendre` | TP, exercices et systèmes réels |
 | `frontend/features/modelisation` | Atelier de blocs (React Flow) |
 | `frontend/features/charts` | Graphiques SVG et exports |
 | `backend/app` | API FastAPI et python-control, facultative pour le site : routes, schémas, services, calcul, validation |

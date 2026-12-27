@@ -1,7 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
-import { useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import type { Run } from "@/features/charts/components/charts";
 import { downloadCsv } from "@/features/charts/exporters/download";
 import { AppHeader } from "@/shared/components/AppHeader";
@@ -11,15 +11,23 @@ import { Menu, MenuItem } from "@/shared/components/Menu";
 import { FOCUS, TOOL, TOOLBAR } from "@/shared/components/ui";
 import { Analysis, formatNumber, formatPoly } from "@/shared/lib/engine";
 import { MAX_FROZEN, useSimulationWorkspace } from "../hooks/useSimulationWorkspace";
-import { PRESETS, VIEWS } from "../model/presets";
+import { labLink, readLabLink } from "../model/link";
+import { Preset, PRESETS, VIEWS } from "../model/presets";
 import { downloadReport } from "../model/simulationReport";
 import { DetailPanels, TimePanel } from "./ChartArea";
 import Controls from "./Controls";
+import { PrintReport } from "./PrintReport";
 import Results from "./Results";
 import { ComparisonPanel, HistoryList } from "./SessionPanels";
 
-export default function Workspace() {
-  const ws = useSimulationWorkspace();
+export type WorkspaceState = ReturnType<typeof useSimulationWorkspace>;
+
+/** Un TP fournit son réglage de départ et un guide, affiché à côté des courbes. */
+export default function Workspace({ start, guide }: { start?: Preset; guide?: (ws: WorkspaceState, a: Analysis) => ReactNode }) {
+  const ws = useSimulationWorkspace(start);
+  const [toast, setToast] = useState<string | null>(null);
+  const [report, setReport] = useState(false);
+  useLabLink(ws.applyPreset, setToast);
   const [t, setT] = useState<number | null>(null);
   const { analysis: a, view, frozen, error } = ws;
   if (!a) return null;
@@ -52,7 +60,15 @@ export default function Workspace() {
       <Menu label="Exporter" icon="export" compact align="right" width="w-64">
         {(close) => (
           <>
-            <MenuItem title="Rapport" text="Système, mesures et comparaisons, en Markdown." onClick={() => {
+            <MenuItem title="Copier le lien" text="Ce réglage exact, à envoyer à un camarade." onClick={() => {
+              void copyLink(labLink(ws.form, view), setToast);
+              close();
+            }} />
+            <MenuItem title="Compte rendu PDF" text="Courbes, mesures et calculs, prêts à imprimer ou à enregistrer." onClick={() => {
+              setReport(true);
+              close();
+            }} />
+            <MenuItem title="Rapport Markdown" text="Système, mesures et comparaisons, en texte." onClick={() => {
               downloadReport(a, frozen);
               close();
             }} />
@@ -68,7 +84,10 @@ export default function Workspace() {
 
   return (
     <>
-      <AppHeader space="lab"><div className="hidden items-center gap-0.5 lg:flex">{tools}</div></AppHeader>
+      <AppHeader space={guide ? "learn" : "lab"}><div className="hidden items-center gap-0.5 lg:flex">{tools}</div></AppHeader>
+      {toast && <p role="status" className="pop fixed top-17 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-center text-sm text-surface shadow-float">{toast}</p>}
+      {report && <PrintReport a={a} runs={runs} onDone={() => setReport(false)} />}
+      {guide && <div className="px-3 pt-3 lg:px-4 lg:pt-4 xl:hidden">{guide(ws, a)}</div>}
       {/* Sur mobile : vues, courbe épinglée, réglages puis analyse. */}
       <main className="mx-auto grid max-w-[1800px] grid-cols-[minmax(0,1fr)] items-start gap-3 p-3 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-4 lg:p-4 xl:grid-cols-[18rem_minmax(0,1fr)_18rem]">
         <aside aria-label="Réglages" className="order-3 min-w-0 lg:sticky lg:top-18 lg:order-none lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto xl:row-span-1">
@@ -103,6 +122,7 @@ export default function Workspace() {
         </div>
 
         <aside aria-label="Analyse et comparaisons" className="order-4 grid min-w-0 gap-3 lg:order-none lg:col-start-2 xl:col-start-auto">
+          {guide && <div className="hidden xl:block">{guide(ws, a)}</div>}
           <ComparisonPanel frozen={frozen} onRemove={ws.unfreeze} onClear={ws.clearFrozen} />
           <Results a={a} />
         </aside>
@@ -116,8 +136,44 @@ function exportCsv({ time: { t, y, u }, frequency: f }: Analysis, temporal: bool
   else downloadCsv("autolab-frequence.csv", ["Pulsation (rad/s)", "Gain (dB)", "Phase (deg)", "Partie reelle", "Partie imaginaire"], [f.w, f.db, f.phase, f.re, f.im]);
 }
 
+/** Ouvre un réglage reçu par lien, et efface les messages au bout de quelques secondes. */
+function useLabLink(apply: WorkspaceState["applyPreset"], notify: (text: string | null) => void) {
+  const latest = useRef(apply);
+  useEffect(() => {
+    latest.current = apply;
+  });
+  useEffect(() => {
+    const receive = () => {
+      const { hash, pathname, search } = window.location;
+      const got = readLabLink(hash);
+      if (!got) return;
+      window.history.replaceState(window.history.state, "", pathname + search);
+      latest.current(got);
+      window.scrollTo(0, 0);
+      notify(null);
+    };
+    const timer = setTimeout(receive, 0);
+    window.addEventListener("hashchange", receive);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("hashchange", receive);
+    };
+  }, [notify]);
+}
+
+async function copyLink(link: string, notify: (text: string | null) => void) {
+  const url = window.location.origin + link;
+  try {
+    await navigator.clipboard.writeText(url);
+    notify("Lien copié. Il contient votre réglage.");
+    setTimeout(() => notify(null), 3500);
+  } catch {
+    window.prompt("Copiez ce lien :", url);
+  }
+}
+
 /** Le système étudié, écrit comme dans le cours. */
-function SystemLine({ a }: { a: Analysis }) {
+export function SystemLine({ a }: { a: Analysis }) {
   const { plant, pid } = a.scenario;
   return (
     <p className="flex flex-wrap items-center gap-x-6 gap-y-2 overflow-x-auto px-1 font-math text-[17px]">

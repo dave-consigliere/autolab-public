@@ -5,6 +5,8 @@ const PATHS = {
   tidy: "M3 5h7v5H3zM14 5h7v5h-7zM14 15h7v5h-7zM10 7.5h4M17.5 10v5",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
   copy: "M9 9h11v11H9zM15 9V4H4v11h5",
+  chevron: "M9 5l7 7-7 7",
+  check: "M5 12.5l4.5 4.5L19 7.5",
   rotate: "M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6",
   file: "M6 3h8l5 5v13H6zM14 3v5h5",
   link: "M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1-1",

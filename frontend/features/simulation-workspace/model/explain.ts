@@ -1,4 +1,4 @@
-import { Analysis, formatNumber } from "@/shared/lib/engine";
+import { Analysis, closedLoopStability, formatNumber } from "@/shared/lib/engine";
 
 const fmt = (v: number) => formatNumber(v, 3);
 
@@ -34,10 +34,16 @@ export function explain({ stability: s, scenario, margins, time, metrics }: Anal
   return parts.join(" ");
 }
 
+export type MeasureId = "overshoot" | "rise" | "settling" | "error" | "final" | "gain-margin" | "phase-margin" | "delay-margin" | "modulus";
+type Measure = [name: string, value: string, id: MeasureId];
+
+/** La boucle décrite par les marges est-elle stable ? Pour un procédé seul, c'est la boucle à retour unitaire. */
+export const wouldHold = (a: Analysis) => closedLoopStability(a.open, a.scenario.plant.delay).verdict === "stable";
+
 /** Grandeurs affichées dans le panneau d'analyse et dans le rapport. */
 export interface Measures {
-  time: [name: string, value: string][];
-  robust: [name: string, value: string][];
+  time: Measure[];
+  robust: Measure[];
   robustTitle: string;
 }
 
@@ -49,21 +55,22 @@ export function measures(a: Analysis): Measures {
   const final = m.finalValue;
   const error = loop && final !== null ? 1 - final : null;
   // Pour un procédé seul, les marges décrivent la boucle que l'on obtiendrait avec C = 1.
-  const marginsApply = loop ? stable : true;
+  const marginsApply = loop ? stable : wouldHold(a);
+  const none = marginsApply ? "infinie" : "–";
   return {
     time: [
-      ["Dépassement", m.overshoot === null ? outside : `${fmt(m.overshoot)} %`],
-      ["Temps de montée 10-90 %", m.riseTime === null ? outside : `${fmt(m.riseTime)} s`],
-      ["Temps d'établissement à 5 %", m.settlingTime === null ? outside : `${fmt(m.settlingTime)} s`],
+      ["Dépassement", m.overshoot === null ? outside : `${fmt(m.overshoot)} %`, "overshoot"],
+      ["Temps de montée 10-90\u00a0%", m.riseTime === null ? outside : `${fmt(m.riseTime)} s`, "rise"],
+      ["Temps d'établissement à\u00a05\u00a0%", m.settlingTime === null ? outside : `${fmt(m.settlingTime)} s`, "settling"],
       loop
-        ? ["Erreur statique", error === null ? "–" : `${fmt(Math.abs(error) < 1e-9 ? 0 : error * 100)} %`]
-        : ["Valeur finale", final === null ? "–" : formatNumber(final, 4)],
+        ? ["Erreur statique", error === null ? "–" : `${fmt(Math.abs(error) < 1e-9 ? 0 : error * 100)} %`, "error"]
+        : ["Valeur finale", final === null ? "–" : formatNumber(final, 4), "final"],
     ],
     robust: [
-      ["Marge de gain", margins.gain ? `${fmt(margins.gain.value)} dB` : "infinie"],
-      ["Marge de phase", margins.phase ? `${fmt(margins.phase.value)}°` : "infinie"],
-      ["Retard admissible", !marginsApply || margins.delay === null ? (marginsApply ? "infini" : "–") : `${fmt(margins.delay)} s`],
-      ["Distance à −1", margins.modulus ? fmt(margins.modulus.value) : "–"],
+      ["Marge de gain", margins.gain ? `${fmt(margins.gain.value)} dB` : none, "gain-margin"],
+      ["Marge de phase", margins.phase ? `${fmt(margins.phase.value)}°` : none, "phase-margin"],
+      ["Retard admissible", !marginsApply || margins.delay === null ? (marginsApply ? "infini" : "–") : `${fmt(margins.delay)} s`, "delay-margin"],
+      ["Distance à −1", margins.modulus ? fmt(margins.modulus.value) : "–", "modulus"],
     ],
     robustTitle: loop ? `Robustesse de la boucle (classe ${type})` : "Robustesse si l'on boucle G avec un retour unitaire",
   };

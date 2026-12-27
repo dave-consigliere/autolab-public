@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-:root {
+:root,
+.paper {
   color-scheme: light;
   --page: #f3f4f8;
   --surface: #ffffff;
@@ -117,6 +118,14 @@ body {
   }
   :root[data-theme="dark"] .segmented > :is([aria-pressed="true"], [aria-current="page"]) {
     background: #2b3040;
+  }
+  /* Calcul déplié sous une mesure. */
+  .explain {
+    margin: 0 0 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 12px;
+    background: var(--field);
+    animation: pop 140ms ease-out;
   }
   .pop {
     animation: pop 140ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
@@ -328,4 +337,38 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 }
 .wire-remove:hover path {
   stroke: var(--surface);
+}
+
+/* ---------------------------------------------------------------- Compte rendu imprimé */
+
+/* À l'écran, le compte rendu est hors champ, mais ses graphiques gardent leur vraie taille. */
+.paper {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 180mm;
+  background: #fff;
+  color: var(--ink);
+  font-size: 11pt;
+}
+.paper section {
+  break-inside: avoid;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  body:has(> .paper) > :not(.paper) {
+    display: none !important;
+  }
+  .paper {
+    position: static;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
