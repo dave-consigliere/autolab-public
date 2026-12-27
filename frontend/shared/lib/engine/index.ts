@@ -12,7 +12,7 @@ export type { FrequencyResponse, Margins, Pid, Plant, RootLocus, Saturation, Sce
 export { suggestDuration } from "./simulate";
 export * from "./diagram";
 export { degree, isZero } from "./poly";
-export { pidTransfer } from "./loop";
+export { pidTransfer, series } from "./loop";
 export { characteristic, dcGain } from "./loop";
 export { closedLoopStability, polesStability, stabilityOf } from "./loop";
 export { routh } from "./routh";

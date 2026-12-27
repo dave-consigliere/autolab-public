@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { explain } from "@/features/simulation-workspace/model/explain";
 import { labLink } from "@/features/simulation-workspace/model/link";
+import { rigLink } from "@/features/maquettes/model/link";
+import { initial, RIGS } from "@/features/maquettes/model/rigs";
 import Field from "@/shared/components/Field";
 import { SectionTitle } from "@/shared/components/SectionTitle";
 import { Steps } from "@/shared/components/Steps";
-import { CARD, PRIMARY } from "@/shared/components/ui";
+import { Icon } from "@/shared/components/Icon";
+import { CARD, FOCUS, PRIMARY } from "@/shared/components/ui";
 import { VerdictBadge } from "@/shared/components/VerdictBadge";
 import { defaults, systemForm, SYSTEMS } from "../model/systems";
 import { LearnPage } from "./LearnPage";
@@ -19,9 +22,11 @@ export default function SystemPage({ id }: { id: string }) {
   const s = SYSTEMS.find((x) => x.id === id)!;
   const [v, setV] = useState(() => defaults(s));
   const form = systemForm(s, v);
+  const rig = RIGS.find((r) => r.system.id === s.id);
   const a = useAnalysis(form);
   return (
     <LearnPage title={s.title} text={s.text}>
+      {rig && <Link href={rigLink(rig, { ...initial(rig), ...v }, rig.gains)} className={clsx("group -mt-3 mb-5 inline-flex items-center gap-1.5 rounded text-sm font-medium text-accent", FOCUS)}><Icon name="play" />Voir la maquette en mouvement<Icon name="chevron" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>}
       <div className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <section aria-label="Grandeurs physiques" className={CARD}>
           <SectionTitle title="Grandeurs physiques" />

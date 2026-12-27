@@ -7,6 +7,7 @@ import { AppHeader } from "@/shared/components/AppHeader";
 import { Icon } from "@/shared/components/Icon";
 import { FOCUS } from "@/shared/components/ui";
 import { exerciseKey, tpKey, useProgress } from "../hooks/useProgress";
+import { RIGS } from "@/features/maquettes/model/rigs";
 import { EXERCISES } from "../model/exercises";
 import { SYSTEMS } from "../model/systems";
 import { TPS } from "../model/tps";
@@ -33,6 +34,12 @@ export default function LearnHome() {
               </li>
             ))}
           </ol>
+        </Part>
+
+        <Part title="Maquettes animées" text="Elles bougent selon votre réglage. Poussez-les pour voir la boucle réagir.">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {RIGS.map((r) => <li key={r.id}><Card href={`/maquettes#${r.id}`} title={r.name} text={r.text} /></li>)}
+          </ul>
         </Part>
 
         <Part title="Exercices" text="De nouvelles valeurs à chaque essai, et une correction détaillée." progress={[count(EXERCISES.map((e) => exerciseKey(e.id))), EXERCISES.length]}>

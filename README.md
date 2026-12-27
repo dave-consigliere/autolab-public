@@ -57,6 +57,16 @@ Dans le laboratoire, **Passer en espace d'état** écrit le système choisi sous
 - **Observateur** : états réels et estimés superposés, avec la marge de phase qui reste.
 - **Calcul** : toutes les étapes, avec les valeurs saisies. L'adresse de la page contient le réglage complet.
 
+## Maquettes animées (`/maquettes`)
+
+![Capture d'écran d'un pendule inversé retenu à la main pendant que le PID le redresse](docs/maquettes.png)
+
+Un pendule inversé, un moteur, une cuve et une suspension bougent à l'écran selon le réglage. Tirez la maquette à la souris ou au doigt, et la boucle réagit.
+
+- **Commande** : par un PID, réglable à la main ou automatiquement, ou par vous-même avec le curseur **À la main**.
+- **Physique** : équations non linéaires, commande limitée, butées. Le pendule qui part trop loin tombe, et la zone rouge montre d'où le moteur ne peut plus le rattraper.
+- **Liens** : les grandeurs sont celles des fiches « Systèmes réels », et la même boucle s'ouvre dans le laboratoire. L'adresse de la page contient le réglage.
+
 ## Modélisation par blocs (`/modelisation`)
 
 ![Capture d'écran de l'atelier de blocs](docs/blocs.png)
@@ -90,6 +100,7 @@ Avec un retard ou une saturation, la réponse est calculée pas à pas. La stabi
 | `frontend/features/simulation-workspace` | Laboratoire principal |
 | `frontend/features/numerique` | Commande numérique et programme Arduino |
 | `frontend/features/etat` | Espace d'état : retour d'état, LQR et observateur |
+| `frontend/features/maquettes` | Maquettes animées : physique non linéaire et dessins |
 | `frontend/features/mesures` | Import de mesures et identification |
 | `frontend/features/apprendre` | TP, exercices et systèmes réels |
 | `frontend/features/modelisation` | Atelier de blocs (React Flow) |
@@ -128,10 +139,11 @@ cd frontend && npm test && npm run lint
 cd backend && pip install -r requirements-dev.txt && pytest
 ```
 
-Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`, à `sampled.fixtures.json` pour la commande numérique et à `state.fixtures.json` pour l'espace d'état. Ces fichiers sont produits par python-control et par une intégration numérique indépendante :
+Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`, à `sampled.fixtures.json` pour la commande numérique, à `state.fixtures.json` pour l'espace d'état et, pour les maquettes, à `frontend/features/maquettes/model/rigs.fixtures.json`. Ces fichiers sont produits par python-control et par une intégration numérique indépendante :
 
 ```bash
 cd backend && python generate_fixtures.py
 python generate_sampled_fixtures.py  # commande numérique
 python generate_state_fixtures.py    # espace d'état
+python generate_rig_fixtures.py      # maquettes animées
 ```
