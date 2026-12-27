@@ -26,6 +26,16 @@ Deux espaces partagent le même moteur de calcul, exécuté dans le navigateur.
 
 Dans le laboratoire, un clic sur une mesure montre son calcul, et « Pourquoi ? » démontre la stabilité avec le tableau de Routh. Le menu Exporter produit un compte rendu PDF et un lien qui contient le réglage.
 
+## Partir de ses mesures (`/mesures`)
+
+![Capture d'écran d'un essai de moteur et de son modèle](docs/mesures.png)
+
+- **Import** : un fichier CSV, des cellules collées depuis un tableur, ou un essai d'exemple. Virgule ou point décimal, colonnes et unités reconnues. Le fichier reste dans le navigateur.
+- **Modèle** : 1er ordre, 2nd ordre et intégrateur, avec retard, sont ajustés aux mesures. Le plus simple qui les explique bien est conseillé, et les essais trop courts ou trop espacés sont signalés.
+- **Réglage** : un clic ouvre ce modèle dans le laboratoire avec le réglage automatique.
+
+Dans le laboratoire, **Régler automatiquement** propose un PI ou un PID (doux, équilibré ou rapide), le compare au réglage en cours et montre le calcul des gains.
+
 ## Modélisation par blocs (`/modelisation`)
 
 ![Capture d'écran de l'atelier de blocs](docs/blocs.png)
@@ -57,6 +67,7 @@ Avec un retard ou une saturation, la réponse est calculée pas à pas. La stabi
 | --- | --- |
 | `frontend/shared/lib/engine` | Moteur de calcul en TypeScript, y compris les schémas-blocs (`diagram.ts`) |
 | `frontend/features/simulation-workspace` | Laboratoire principal |
+| `frontend/features/mesures` | Import de mesures et identification |
 | `frontend/features/apprendre` | TP, exercices et systèmes réels |
 | `frontend/features/modelisation` | Atelier de blocs (React Flow) |
 | `frontend/features/charts` | Graphiques SVG et exports |

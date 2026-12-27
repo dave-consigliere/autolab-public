@@ -6,13 +6,21 @@ import { Form, PlantKind } from "@/features/simulation-workspace/model/form";
 import Field from "@/shared/components/Field";
 import { PolyInput } from "@/shared/components/PolyInput";
 import { SectionTitle } from "@/shared/components/SectionTitle";
-import { CARD, FOCUS } from "@/shared/components/ui";
+import { Choice } from "@/shared/components/Choice";
+import { Icon } from "@/shared/components/Icon";
+import { BUTTON, CARD } from "@/shared/components/ui";
 
 const KINDS: [PlantKind, string][] = [
   ["first", "1er ordre"], ["second", "2nd ordre"], ["integrator", "Intégrateur"], ["general", "Ordre N"],
 ];
 
-export default function Controls({ form: f, patch, duration }: { form: Form; patch: (p: Partial<Form>) => void; duration: number }) {
+/** `tuner` : panneau de réglage automatique ouvert, bouton pour l'ouvrir, ou rien pendant un TP. */
+export default function Controls({ form: f, patch, duration, tuner }: {
+  form: Form;
+  patch: (p: Partial<Form>) => void;
+  duration: number;
+  tuner?: { panel: ReactNode; open: () => void };
+}) {
   const num = (key: "K" | "tau" | "zeta" | "wn" | "delay" | "kp" | "ki" | "kd" | "tf" | "umin" | "umax" | "distTime" | "distAmp") =>
     ({ value: f[key], onChange: (v: number) => patch({ [key]: v }) });
 
@@ -44,6 +52,9 @@ export default function Controls({ form: f, patch, duration }: { form: Form; pat
 
       <Group title="Régulation">
         <Choice options={[[0, "Procédé seul"], [1, "Boucle PID"]]} value={f.loop ? 1 : 0} onChange={(v) => patch({ loop: v === 1 })} label="Structure" />
+        {tuner && (tuner.panel || (
+          <button type="button" onClick={tuner.open} className={clsx(BUTTON, "flex items-center justify-center gap-2 !py-2")}><Icon name="wand" />Régler automatiquement</button>
+        ))}
         {f.loop && (
           <>
             <Field label="Proportionnel Kp" {...num("kp")} min={0} max={20} step={0.1} />
@@ -77,24 +88,6 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
       <SectionTitle title={title} />
       <div className="grid gap-3">{children}</div>
     </section>
-  );
-}
-
-function Choice<T extends string | number>({ options, value, onChange, label }: {
-  options: [T, string][];
-  value: T;
-  onChange: (v: T) => void;
-  label: string;
-}) {
-  return (
-    <div role="group" aria-label={label} className="segmented !grid grid-cols-2">
-      {options.map(([id, name]) => (
-        <button key={id} aria-pressed={value === id} onClick={() => onChange(id)}
-          className={clsx("px-2 py-1.5", FOCUS)}>
-          {name}
-        </button>
-      ))}
-    </div>
   );
 }
 
