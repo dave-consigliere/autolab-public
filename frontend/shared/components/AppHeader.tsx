@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { Icon } from "./Icon";
 import { FOCUS, TOOL } from "./ui";
 
@@ -12,8 +12,26 @@ const SPACES = [
   { id: "learn", href: "/apprendre", title: "Apprendre", short: "Apprendre" },
 ] as const;
 
+/** Comment la page courante a été atteinte. */
+let arrival: "load" | "link" | "back" = "load";
+
+/**
+ * Nos adresses portent un réglage après le #. Next y cherche une ancre, n'en trouve pas
+ * et garde le défilement de la page précédente : on remonte en haut, sauf au retour en arrière.
+ */
+function useOpenAtTop() {
+  useEffect(() => {
+    if (arrival === "link" && window.location.hash) window.scrollTo(0, 0);
+    arrival = "link";
+    const back = () => { arrival = "back"; };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+}
+
 /** Titre du produit et passage direct d'un espace à l'autre. */
 export function AppHeader({ space, children }: { space: (typeof SPACES)[number]["id"]; children?: ReactNode }) {
+  useOpenAtTop();
   const Title = space === "learn" ? "p" : "h1";
   return (
     <header className="sticky top-0 z-50 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-3 backdrop-blur-xl lg:gap-6 lg:px-4">

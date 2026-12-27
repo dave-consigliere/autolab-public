@@ -26,6 +26,12 @@
   --tint-control: #dd7a14;
   --tint-plant: #0f9d6b;
   --tint-scope: #2382e6;
+  /* Matières des maquettes. */
+  --rig-light: #d9deea;
+  --rig-shade: #a9b2c6;
+  --rig-dark-1: #59627a;
+  --rig-dark-2: #333a4d;
+  --rig-water: #53a5f0;
   --shadow-panel: 0 1px 2px rgb(20 23 42 / 0.04), 0 8px 24px -16px rgb(20 23 42 / 0.12);
   --shadow-float: 0 2px 6px rgb(20 23 42 / 0.06), 0 18px 40px -16px rgb(20 23 42 / 0.28);
   --shadow-block: 0 1px 2px rgb(20 23 42 / 0.06), 0 10px 22px -14px rgb(20 23 42 / 0.25);
@@ -54,6 +60,11 @@
   --tint-control: #e88b2e;
   --tint-plant: #22b07d;
   --tint-scope: #3f97f2;
+  --rig-light: #8d97b0;
+  --rig-shade: #5c667f;
+  --rig-dark-1: #4a5269;
+  --rig-dark-2: #2b3143;
+  --rig-water: #2f7fca;
   --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-float: 0 2px 6px rgb(0 0 0 / 0.4), 0 20px 44px -14px rgb(0 0 0 / 0.75);
   --shadow-block: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 24px -14px rgb(0 0 0 / 0.8);
@@ -118,6 +129,10 @@ body {
   }
   :root[data-theme="dark"] .segmented > :is([aria-pressed="true"], [aria-current="page"]) {
     background: #2b3040;
+  }
+  /* Fond d'une maquette. */
+  .rig-stage {
+    background: radial-gradient(120% 90% at 50% 0%, var(--surface), color-mix(in oklab, var(--page) 88%, var(--accent) 5%));
   }
   /* Crochets d'une matrice. */
   .matrix {
