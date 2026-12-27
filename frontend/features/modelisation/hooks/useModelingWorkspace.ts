@@ -6,6 +6,7 @@ import type { BlockKind, Params } from "../model/blockDefinitions";
 import { Model, ModelResult, nameOf, runModel } from "../model/diagramModel";
 import * as edit from "../model/edit";
 import type { BlockNodeType, Flow, Placement } from "../model/edit";
+import type { Turn } from "../model/layout";
 import { readDiagram, SavedDiagram, TEMPLATES } from "../model/templates";
 
 const STORAGE_KEY = "autolab-schema";
@@ -71,8 +72,8 @@ export function useModelingWorkspace() {
       onEdgesChange: (c: EdgeChangeset<Edge>) => update((f) => ({ ...f, edges: c.applyTo(f.edges) })),
       /** À appeler au début d'un déplacement, pour pouvoir revenir à la position de départ. */
       beginMove: () => commit((f) => ({ ...f })),
-      endMove: (id: string, edgeId: string | null) => {
-        if (edgeId) update((f) => (f.edges.some((e) => e.source === id || e.target === id) ? f : edit.insertOnWire(f, id, edgeId)));
+      endMove: (id: string, spot: edit.WireSpot | null) => {
+        if (spot) update((f) => (f.edges.some((e) => e.source === id || e.target === id) ? f : edit.insertOnWire(f, id, spot)));
       },
       connect: (source: string, target: string, input: number) => commit((f) => edit.connect(f, source, target, input)),
       connectNear: (source: string, target: string, at: edit.Point) => commit((f) => {
@@ -85,7 +86,9 @@ export function useModelingWorkspace() {
       },
       setParams: (id: string, patch: Params) => commit((f) => edit.setParams(f, id, patch), { tag: `${id}:${Object.keys(patch)}` }),
       toggleSign: (id: string, input: number) => commit((f) => edit.toggleSign(f, id, input)),
-      flip: (id: string) => commit((f) => edit.flipBlock(f, id)),
+      turn: (id: string, turn: Turn) => commit((f) => edit.turnBlock(f, id, turn)),
+      rotateSelected: (quarter: 1 | -1) => commit((f) => edit.rotateSelected(f, quarter)),
+      rename: (id: string, label: string) => commit((f) => edit.renameBlock(f, id, label), { tag: `${id}:label` }),
       remove: (id: string) => commit((f) => edit.removeBlocks(f, new Set([id]))),
       removeEdge: (id: string) => commit((f) => edit.removeBlocks(f, new Set(), new Set([id]))),
       removeSelected: () => commit(edit.removeSelected),
@@ -122,7 +125,7 @@ export function useModelingWorkspace() {
 
   // Déplacer un bloc ne change pas cette clé, donc ne relance pas le calcul.
   const saved = edit.toSaved(flow);
-  const key = JSON.stringify({ ...saved, nodes: saved.nodes.map(({ id, kind, params }) => ({ id, kind, params })) });
+  const key = JSON.stringify({ ...saved, nodes: saved.nodes.map(({ id, kind, params, label }) => ({ id, kind, params, label })) });
   const deferred = useDeferredValue(key);
   const result = useMemo(() => compute(deferred), [deferred]);
   const names = useMemo(() => {

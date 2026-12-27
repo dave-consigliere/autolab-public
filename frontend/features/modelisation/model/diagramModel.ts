@@ -8,6 +8,8 @@ export interface ModelNode {
   id: string;
   kind: BlockKind;
   params: Params;
+  /** Nom choisi par l'utilisateur. */
+  label?: string;
 }
 export interface ModelEdge {
   source: string;
@@ -26,7 +28,7 @@ export interface ScopeResult extends ProbeResult {
 }
 
 export type ModelResult =
-  | { ok: true; duration: number; stability: Stability; scopes: ScopeResult[]; reference: string | null; notices: string[] }
+  | { ok: true; duration: number; stability: Stability; scopes: ScopeResult[]; reference: string | null; notices: string[]; delayed: boolean; saturates: boolean }
   | { ok: false; error: string };
 
 export const MAX_SCOPES = 4;
@@ -60,7 +62,8 @@ export function blockTransfer(kind: BlockKind, p: Params): TransferFunction | st
 export function nameOf(nodes: ModelNode[], id: string): string {
   const node = nodes.find((n) => n.id === id);
   if (!node) return "?";
-  const same = nodes.filter((n) => n.kind === node.kind);
+  if (node.label) return node.label;
+  const same = nodes.filter((n) => n.kind === node.kind && !n.label);
   const { label } = DEFINITIONS[node.kind];
   return same.length > 1 ? `${label} ${same.indexOf(node) + 1}` : label;
 }
@@ -88,13 +91,17 @@ export function runModel({ nodes, edges, duration }: Model): ModelResult {
   const diagram: Diagram = { sources: [], blocks: [], probes: wired.map((s) => s.id) };
   for (const n of nodes) {
     if (!used.has(n.id)) continue;
-    if (n.kind === "step-input" || n.kind === "disturbance") {
-      const reference = n.kind === "step-input";
+    if (DEFINITIONS[n.kind].badge === "Source") {
+      const reference = n.kind !== "disturbance";
       diagram.sources.push({
-        id: n.id, amplitude: Number(n.params.amplitude), time: reference ? 0 : Number(n.params.time),
+        id: n.id, amplitude: Number(n.kind === "ramp" ? n.params.slope : n.params.amplitude), time: reference ? 0 : Number(n.params.time),
         role: reference ? "reference" : "disturbance",
+        ...(n.kind === "ramp" && { wave: "ramp" }), ...(n.kind === "sine" && { wave: "sine", omega: Number(n.params.omega) }),
       });
       continue;
+    }
+    if (n.kind === "saturation" && Number(n.params.min) >= Number(n.params.max)) {
+      return { ok: false, error: `« ${name(n.id)} » : le minimum doit être inférieur au maximum.` };
     }
     const h = blockTransfer(n.kind, n.params);
     if (typeof h === "string") return { ok: false, error: `« ${name(n.id)} » : ${h}` };
@@ -103,6 +110,7 @@ export function runModel({ nodes, edges, duration }: Model): ModelResult {
     if (incoming.length === 0) notices.push(`« ${name(n.id)} » ne reçoit aucun signal : sa sortie reste nulle.`);
     diagram.blocks.push({
       id: n.id, h,
+      ...(n.kind === "delay" && { delay: Number(n.params.L) }), ...(n.kind === "saturation" && { limits: [Number(n.params.min), Number(n.params.max)] as [number, number] }),
       inputs: incoming.map((e): DiagramBlock["inputs"][number] => ({
         from: e.source, sign: n.kind === "sum" && String(n.params.signs)[e.input] === "-" ? -1 : 1,
       })),
@@ -111,12 +119,13 @@ export function runModel({ nodes, edges, duration }: Model): ModelResult {
       notices.push(`« ${name(n.id)} » n'est pas dans une boucle : il ne corrige pas la sortie. Ramenez-la vers l'entrée « − » d'un sommateur.`);
     }
   }
-  if (diagram.sources.length === 0) return { ok: false, error: "Aucune source n'alimente la sortie. Reliez une « Entrée échelon »." };
+  if (diagram.sources.length === 0) return { ok: false, error: "Aucune source n'alimente la sortie. Reliez un bloc source, par exemple « Entrée échelon »." };
 
   const r = simulateDiagram(diagram, duration);
   if (!r.ok) return r;
   return {
     ok: true, duration: r.duration, stability: r.stability, notices,
+    delayed: diagram.blocks.some((b) => b.delay), saturates: diagram.blocks.some((b) => b.limits),
     reference: diagram.sources.find((s) => s.role === "reference")?.id ?? null,
     scopes: r.probes.map((p) => ({ ...p, label: name(edges.find((e) => e.target === p.id)!.source) })),
   };

@@ -27,11 +27,12 @@ function route(p: EdgeProps): [path: string, x: number, y: number] {
 }
 
 export function WireEdge(props: EdgeProps) {
-  const { actions, dropEdge } = useEditor();
+  const { actions, dropEdge, focus } = useEditor();
   const [path, x, y] = route(props);
   return (
     <g className={clsx("wire", props.selected && "wire-selected", dropEdge === props.id && "wire-drop")}>
       <BaseEdge path={path} markerEnd={props.markerEnd} interactionWidth={28} />
+      {focus !== null && (props.source === focus || props.target === focus) && <path d={path} className="wire-flow" />}
       <g role="button" aria-label="Supprimer la liaison" className="wire-remove" transform={`translate(${x} ${y})`}
         onClick={(e) => {
           e.stopPropagation();

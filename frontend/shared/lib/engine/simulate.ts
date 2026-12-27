@@ -32,7 +32,7 @@ function divergenceLimit(plant: Plant): number {
   return 1e3 * (Number.isFinite(g) ? Math.max(1, g) : 1);
 }
 
-const MAX_STEPS = 40000;
+export const MAX_STEPS = 40000;
 
 export const grid = (duration: number, steps: number): number[] =>
   Array.from({ length: steps + 1 }, (_, i) => (duration * i) / steps);

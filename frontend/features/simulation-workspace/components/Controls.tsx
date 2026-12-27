@@ -6,7 +6,7 @@ import { Form, PlantKind } from "@/features/simulation-workspace/model/form";
 import Field from "@/shared/components/Field";
 import { PolyInput } from "@/shared/components/PolyInput";
 import { SectionTitle } from "@/shared/components/SectionTitle";
-import { CARD } from "@/shared/components/ui";
+import { CARD, FOCUS } from "@/shared/components/ui";
 
 const KINDS: [PlantKind, string][] = [
   ["first", "1er ordre"], ["second", "2nd ordre"], ["integrator", "Intégrateur"], ["general", "Ordre N"],
@@ -87,10 +87,10 @@ function Choice<T extends string | number>({ options, value, onChange, label }: 
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="grid grid-cols-2 gap-1 rounded-lg bg-page p-1">
+    <div role="group" aria-label={label} className="segmented !grid grid-cols-2">
       {options.map(([id, name]) => (
         <button key={id} aria-pressed={value === id} onClick={() => onChange(id)}
-          className={clsx("rounded-md px-2 py-1.5 text-sm", value === id ? "bg-surface font-semibold text-accent shadow-sm" : "text-ink-2 hover:text-ink")}>
+          className={clsx("px-2 py-1.5", FOCUS)}>
           {name}
         </button>
       ))}

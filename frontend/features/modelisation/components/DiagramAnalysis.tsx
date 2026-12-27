@@ -1,4 +1,5 @@
 import { Fraction } from "@/shared/components/Fraction";
+import { MathText } from "@/shared/components/MathText";
 import { NumberInput } from "@/shared/components/NumberInput";
 import { SectionTitle } from "@/shared/components/SectionTitle";
 import { Complex, formatNumber, formatPoly, Stability } from "@/shared/lib/engine";
@@ -20,17 +21,17 @@ export function DiagramAnalysis({ result, shown, duration, onDuration }: {
       <SectionTitle title="Analyse du schéma" />
       {result.ok && (
         <div className="mb-4 grid gap-3 leading-6">
-          <p className="text-ink-2">{explain(result.stability)}</p>
+          <p className="text-ink-2">{explain(result.stability, result.delayed)}{result.saturates && " Ce verdict vaut tant qu'aucune saturation n'est atteinte."}</p>
           {h && (
             <div>
               <p className="text-xs text-ink-2">Transfert de la consigne vers « {scope!.label} »</p>
-              <p className="mt-1 overflow-x-auto pb-1 font-mono text-[13px]"><Fraction num={formatPoly(h.num)} den={formatPoly(h.den)} /></p>
+              <p className="mt-1 overflow-x-auto pb-1 text-[15px]"><Fraction num={formatPoly(h.num)} den={formatPoly(h.den)} /></p>
             </div>
           )}
           {result.stability.poles.length > 0 && (
             <div>
               <p className="text-xs text-ink-2">Pôles</p>
-              <p className="font-mono text-[13px]">{poles(result.stability.poles)}</p>
+              <p className="text-[15px]"><MathText>{poles(result.stability.poles)}</MathText></p>
             </div>
           )}
         </div>
@@ -45,9 +46,10 @@ export function DiagramAnalysis({ result, shown, duration, onDuration }: {
   );
 }
 
-function explain({ verdict, unstable, poles: p }: Stability): string {
-  if (p.length === 0) return "Le schéma ne contient aucun bloc dynamique.";
+function explain({ verdict, unstable, poles: p }: Stability, delayed: boolean): string {
+  if (p.length === 0 && unstable === 0 && !delayed) return "Le schéma ne contient aucun bloc dynamique.";
   if (verdict === "stable") return "Tous les pôles ont une partie réelle négative.";
+  if (unstable === Infinity) return "Le signal retardé revient trop fort : une infinité de pôles sont instables.";
   if (verdict === "marginal") return "Au moins un pôle est sur l'axe imaginaire : la réponse ne revient pas à l'équilibre d'elle-même.";
   if (unstable === 0) return "Un pôle multiple est sur l'axe imaginaire : la réponse diverge.";
   return `${unstable} pôle${unstable > 1 ? "s ont" : " a"} une partie réelle positive : la réponse diverge.`;

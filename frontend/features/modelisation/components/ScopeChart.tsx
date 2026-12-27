@@ -16,7 +16,7 @@ export function ScopeChart({ scopes, duration }: { scopes: ScopeResult[]; durati
   return (
     <Plot
       label="Signaux reçus par les sorties" xLabel="Temps (s)" yLabel="Amplitude" x={[0, duration]} y={y}
-      series={scopes.map((s, i) => ({ x: s.time.t, y: s.time.y, color: SCOPE_COLORS[i], width: 2.25 })).reverse()}
+      series={scopes.map((s, i) => ({ x: s.time.t, y: s.time.y, color: SCOPE_COLORS[i], width: 2.25, fill: scopes.length === 1 })).reverse()}
       onHover={(p) => setT(p ? p.x : null)}
       cursor={t === null || points.length === 0 ? null : {
         x: t, points,

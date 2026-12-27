@@ -46,7 +46,7 @@ export function NumberInput({ label, value, onChange, unit, above, atLeast, atMo
               if (v !== null) onChange(v);
             }}
             onBlur={() => setDraft(null)}
-            className={clsx("w-[4.5rem] rounded-md border bg-surface px-2 py-1 text-right text-sm tabular-nums outline-none focus:ring-2 focus:ring-accent", invalid ? "border-bad" : "border-line")}
+            className={clsx("w-[4.5rem] rounded-lg border bg-field px-2 py-1 text-right text-sm tabular-nums outline-none focus:ring-2 focus:ring-accent", invalid ? "border-bad" : "border-line")}
           />
           <span className="w-9 text-xs text-ink-2">{unit}</span>
         </span>

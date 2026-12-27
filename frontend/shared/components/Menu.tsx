@@ -50,7 +50,7 @@ export function Menu({ label, icon, compact, align = "left", width = "w-72", chi
         <span className={compact ? "hidden sm:inline" : undefined}>{label}</span>
       </button>
       {open && (
-        <div className={clsx("absolute top-full z-40 mt-2 max-h-[70vh] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-xl", width, align === "right" ? "right-0" : "left-0")}>
+        <div className={clsx("absolute top-full z-40 mt-2 max-h-[70vh] max-w-[calc(100vw-2rem)] overflow-y-auto panel pop p-1.5 !shadow-float", width, align === "right" ? "right-0" : "left-0")}>
           {children(close)}
         </div>
       )}

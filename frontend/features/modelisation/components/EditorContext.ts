@@ -14,6 +14,8 @@ export interface Editor {
   setLinking: (id: string | null) => void;
   /** Liaison survolée par un bloc qui peut s'y insérer. */
   dropEdge: string | null;
+  /** Bloc choisi : ses liaisons montrent le sens du signal. */
+  focus: string | null;
 }
 
 export const EditorContext = createContext<Editor | null>(null);

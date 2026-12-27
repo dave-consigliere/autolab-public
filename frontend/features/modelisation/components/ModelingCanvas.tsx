@@ -7,8 +7,8 @@ import "@xyflow/react/dist/style.css";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import type { ModelingActions } from "../hooks/useModelingWorkspace";
 import type { BlockKind } from "../model/blockDefinitions";
-import { BlockNodeType, Flow, inputOf, Point } from "../model/edit";
-import { GRID } from "../model/layout";
+import { BlockNodeType, Flow, inputOf, Point, WireSpot } from "../model/edit";
+import { GRID, Turn } from "../model/layout";
 import { BlockNode } from "./BlockNode";
 import { QuickAdd } from "./QuickAdd";
 import { WireEdge } from "./WireEdge";
@@ -29,9 +29,27 @@ const TOP = 72;
 const LOOP_ROOM = 50;
 const isValidConnection: IsValidConnection<Edge> = (c) => c.source !== c.target;
 
-/** Liaison sous un point de l'écran, même cachée par un bloc. */
-export const wireAt = (x: number, y: number): string | null =>
-  document.elementsFromPoint(x, y).map((el) => el.closest(".react-flow__edge")).find(Boolean)?.getAttribute("data-id") ?? null;
+/** Liaison sous un point de l'écran, même cachée par un bloc, avec son point le plus proche et le sens du signal à cet endroit. */
+export function wireAt(x: number, y: number): (WireSpot & Point) | null {
+  const edge = document.elementsFromPoint(x, y).map((el) => el.closest(".react-flow__edge")).find(Boolean);
+  const path = edge?.querySelector<SVGPathElement>(".react-flow__edge-path");
+  const matrix = path?.getScreenCTM();
+  if (!edge || !path || !matrix) return null;
+  const length = path.getTotalLength();
+  const on = (d: number) => path.getPointAtLength(d).matrixTransform(matrix);
+  const count = Math.min(200, Math.ceil(length / 6));
+  let best = 0;
+  let distance = Infinity;
+  for (let i = 0; i <= count; i++) {
+    const p = on((length * i) / count);
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < distance) [best, distance] = [(length * i) / count, d];
+  }
+  const [before, at, after] = [on(Math.max(0, best - 4)), on(best), on(Math.min(length, best + 4))];
+  const [dx, dy] = [after.x - before.x, after.y - before.y];
+  const turn: Turn = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 0 : 2) : dy > 0 ? 1 : 3;
+  return { edgeId: edge.getAttribute("data-id")!, turn, x: at.x, y: at.y };
+}
 
 /** Cadre le schéma. Sur un petit écran, les blocs restent lisibles et le début du schéma est montré. */
 function useFrame() {
@@ -102,9 +120,10 @@ export function ModelingCanvas({ flow, view, actions, linking, setLinking, setDr
   return (
     <div ref={box} className="relative h-full w-full" data-linking={linking !== null || undefined}>
       <ReactFlow
+        className="rounded-2xl"
         nodes={flow.nodes} edges={flow.edges} onNodesChange={actions.onNodesChange} onEdgesChange={actions.onEdgesChange}
         nodeTypes={nodeTypes} edgeTypes={edgeTypes} defaultEdgeOptions={edgeOptions} isValidConnection={isValidConnection}
-        connectionLineType={ConnectionLineType.SmoothStep} connectionLineStyle={{ stroke: "var(--accent)", strokeWidth: 3 }}
+        connectionLineType={ConnectionLineType.SmoothStep} connectionLineStyle={{ stroke: "var(--accent)", strokeWidth: 2.5 }}
         minZoom={0.25} maxZoom={2} snapToGrid snapGrid={[GRID, GRID]} connectionRadius={36} connectOnClick={false} nodeDragThreshold={3}
         zoomOnDoubleClick={false} deleteKeyCode={null} ariaLabelConfig={LABELS} onInit={() => frame(true, false)}
         onConnect={(c) => actions.connect(c.source, c.target, inputOf(c.targetHandle))}
@@ -133,13 +152,13 @@ export function ModelingCanvas({ flow, view, actions, linking, setLinking, setDr
           setLinking(null);
         }}
         onNodeDragStart={actions.beginMove}
-        onNodeDrag={(_, n) => setDropEdge(wireUnder(n))}
+        onNodeDrag={(_, n) => setDropEdge(wireUnder(n)?.edgeId ?? null)}
         onNodeDragStop={(_, n) => {
           actions.endMove(n.id, wireUnder(n));
           setDropEdge(null);
         }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={GRID} size={1.5} />
+        <Background variant={BackgroundVariant.Dots} gap={GRID} size={1.25} />
         <Controls position="bottom-left" showInteractive={false} showFitView onFitView={() => frame(true)} />
       </ReactFlow>
       {children}

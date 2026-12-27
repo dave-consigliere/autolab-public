@@ -4,6 +4,7 @@ import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BUTTON } from "@/shared/components/ui";
+import { useFiles } from "../hooks/useFiles";
 import { useModelingWorkspace } from "../hooks/useModelingWorkspace";
 import { BlockKind, DEFINITIONS } from "../model/blockDefinitions";
 import { canAdd, inputOf } from "../model/edit";
@@ -40,12 +41,14 @@ function Content() {
 
   useShortcuts(actions, useCallback(() => setLinking(null), []));
 
+  const { toast, share, saveFile, openFile } = useFiles(flow, actions);
+  const focus = ws.selected?.id ?? null;
   const { edges } = flow;
   const editor = useMemo((): Editor => ({
-    actions, names, linking, setLinking, dropEdge,
+    actions, names, linking, setLinking, dropEdge, focus,
     signals: new Map(result.ok ? result.scopes.map((s, i) => [s.id, { t: s.time.t, y: s.time.y, color: SCOPE_COLORS[i] }]) : []),
     wired: new Set(edges.map((e) => `${e.target}:${inputOf(e.targetHandle)}`)),
-  }), [actions, names, linking, dropEdge, result, edges]);
+  }), [actions, names, linking, dropEdge, focus, result, edges]);
 
   const inCanvas = (x: number, y: number) => {
     const r = canvas.current!.getBoundingClientRect();
@@ -58,21 +61,22 @@ function Content() {
 
   return (
     <EditorContext value={editor}>
-      <main className="grid grid-cols-[minmax(0,1fr)] lg:h-[calc(100dvh-3.5rem)] lg:min-h-[34rem] lg:grid-cols-[6.25rem_minmax(0,1fr)]">
+      <main className="grid grid-cols-[minmax(0,1fr)] gap-2.5 p-2.5 lg:h-[calc(100dvh-3.5rem)] lg:min-h-[34rem] lg:grid-cols-[9.5rem_minmax(0,1fr)]">
         <Palette disabled={disabled} onAdd={addNext}
-          onMove={(kind, x, y) => setDropEdge(canInsert(kind) && inCanvas(x, y) ? wireAt(x, y) : null)}
+          onMove={(kind, x, y) => setDropEdge(canInsert(kind) && inCanvas(x, y) ? wireAt(x, y)?.edgeId ?? null : null)}
           onDrop={(kind, at) => {
             setDropEdge(null);
             if (!at || !inCanvas(at.x, at.y)) return;
-            const point = screenToFlowPosition(at, { snapToGrid: false });
-            const edgeId = canInsert(kind) ? wireAt(at.x, at.y) : null;
-            actions.add(kind, edgeId ? { at: "wire", point, edgeId } : { at: "center", point });
+            const spot = canInsert(kind) ? wireAt(at.x, at.y) : null;
+            const point = screenToFlowPosition(spot ?? at, { snapToGrid: false });
+            actions.add(kind, spot ? { at: "wire", point, edgeId: spot.edgeId, turn: spot.turn } : { at: "center", point });
           }} />
-        <div className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_minmax(16rem,38%)]">
-          <div ref={canvas} className="relative h-[52dvh] min-h-72 min-w-0 lg:h-auto lg:min-h-0">
+        <div className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 lg:grid-rows-[minmax(0,1fr)_minmax(16rem,38%)]">
+          <div ref={canvas} className="panel relative h-[52dvh] min-h-72 min-w-0 lg:h-auto lg:min-h-0">
             <ModelingCanvas flow={flow} view={ws.view} actions={actions} linking={linking} setLinking={setLinking} setDropEdge={setDropEdge} disabled={disabled}>
-              <Toolbar actions={actions} canUndo={ws.canUndo} canRedo={ws.canRedo} canRemove={ws.selectionSize > 0} />
+              <Toolbar actions={actions} canUndo={ws.canUndo} canRedo={ws.canRedo} canRemove={ws.selectionSize > 0} onShare={share} onSave={saveFile} onOpen={openFile} />
               {linking !== null && <Hint>Cliquez sur le bloc d&apos;arrivée, ou dans le vide pour en ajouter un.</Hint>}
+              {toast && <Hint>{toast}</Hint>}
               {flow.nodes.length === 0 && <EmptyState onOpen={() => actions.open(TEMPLATES[0].diagram)} />}
             </ModelingCanvas>
           </div>
@@ -98,6 +102,7 @@ function useShortcuts(actions: ReturnType<typeof useModelingWorkspace>["actions"
       else if (ctrl && key === "z") (e.shiftKey ? actions.redo : actions.undo)();
       else if (ctrl && key === "y") actions.redo();
       else if (ctrl && key === "d") actions.duplicate();
+      else if (!ctrl && key === "r") actions.rotateSelected(e.shiftKey ? -1 : 1);
       else return;
       e.preventDefault();
     };
@@ -107,7 +112,7 @@ function useShortcuts(actions: ReturnType<typeof useModelingWorkspace>["actions"
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p role="status" className="pointer-events-none absolute bottom-4 left-1/2 z-20 w-max max-w-[80%] -translate-x-1/2 rounded-xl bg-ink px-3.5 py-2 text-center text-sm text-surface shadow-lg">{children}</p>;
+  return <p role="status" className="pointer-events-none absolute bottom-4 left-1/2 z-20 w-max max-w-[80%] -translate-x-1/2 pop rounded-full bg-ink px-4 py-2 text-center text-sm text-surface shadow-float">{children}</p>;
 }
 
 function EmptyState({ onOpen }: { onOpen: () => void }) {

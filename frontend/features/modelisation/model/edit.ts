@@ -1,10 +1,10 @@
 import type { Edge, Node } from "@xyflow/react";
 import { BlockKind, DEFINITIONS, Params } from "./blockDefinitions";
-import { arrange, BLOCK_HEIGHT, freeSpot, GRID, sizeOf, snap } from "./layout";
+import { arrange, BLOCK_HEIGHT, freeSpot, GRID, sizeOf, snap, Turn } from "./layout";
 import { MAX_SCOPES } from "./diagramModel";
 import type { SavedDiagram } from "./templates";
 
-export type BlockNodeType = Node<{ kind: BlockKind; params: Params; flip: boolean }, "block">;
+export type BlockNodeType = Node<{ kind: BlockKind; params: Params; turn: Turn; label?: string }, "block">;
 
 /** Le schéma tel qu'il est affiché. Chaque fonction de ce fichier rend un nouveau schéma, ou le même si rien ne change. */
 export interface Flow {
@@ -12,6 +12,9 @@ export interface Flow {
   edges: Edge[];
   duration: number | null;
 }
+
+/** Côtés des entrées d'un sommateur (gauche, bas, haut), comptés en quarts de tour depuis la droite. */
+export const SUM_SIDES = [2, 1, 3];
 
 export interface Point { x: number; y: number }
 
@@ -21,19 +24,19 @@ export const inputOf = (handle: string | null | undefined) => Number(handle?.rep
 const wire = (source: string, target: string, input: number): Edge =>
   ({ id: `${source}>${target}:${input}`, type: "wire", source, target, targetHandle: handleId(input) });
 
-const block = (id: string, kind: BlockKind, params: Params, position: Point, flip = false): BlockNodeType =>
-  ({ id, type: "block", ...sizeOf(kind, params), position, data: { kind, params, flip } });
+const block = (id: string, kind: BlockKind, params: Params, position: Point, turn: Turn = 0, label?: string): BlockNodeType =>
+  ({ id, type: "block", ...sizeOf(kind, params), position, data: { kind, params, turn, label } });
 
 const boxOf = (n: BlockNodeType) => ({ ...n.position, width: n.width!, height: n.height! });
 
 export const toFlow = (d: SavedDiagram): Flow => ({
-  nodes: d.nodes.map((n) => block(n.id, n.kind, n.params, { x: n.x, y: n.y }, n.flip)),
+  nodes: d.nodes.map((n) => block(n.id, n.kind, n.params, { x: n.x, y: n.y }, n.turn, n.label)),
   edges: d.edges.map((e) => wire(e.source, e.target, e.input)),
   duration: d.duration,
 });
 
 export const toSaved = ({ nodes, edges, duration }: Flow): SavedDiagram => ({
-  nodes: nodes.map((n) => ({ id: n.id, kind: n.data.kind, params: n.data.params, x: n.position.x, y: n.position.y, ...(n.data.flip && { flip: true }) })),
+  nodes: nodes.map((n) => ({ id: n.id, kind: n.data.kind, params: n.data.params, x: n.position.x, y: n.position.y, ...(n.data.turn && { turn: n.data.turn }), ...(n.data.label && { label: n.data.label }) })),
   edges: edges.map((e) => ({ source: e.source, target: e.target, input: inputOf(e.targetHandle) })),
   duration,
 });
@@ -80,13 +83,14 @@ export function pickInput(f: Flow, source: string, target: string, at: Point): n
     if (minus !== undefined) return minus;
   }
   const { x, y } = node.position;
-  const spots = [{ x, y: y + 40 }, { x: x + 40, y: y + 80 }, { x: x + 40, y }];
+  const sides = [{ x: x + 80, y: y + 40 }, { x: x + 40, y: y + 80 }, { x, y: y + 40 }, { x: x + 40, y }];
+  const spots = SUM_SIDES.map((side) => sides[(side + node.data.turn) % 4]);
   const distance = (i: number) => Math.hypot(spots[i].x - at.x, spots[i].y - at.y);
   return choices.reduce((a, b) => (distance(b) < distance(a) ? b : a));
 }
 
 /** Glisse un bloc sur une liaison : il s'y insère, et la suite se décale s'il manque de la place. */
-export function insertOnWire(f: Flow, id: string, edgeId: string): Flow {
+export function insertOnWire(f: Flow, id: string, { edgeId, turn }: WireSpot): Flow {
   const edge = f.edges.find((e) => e.id === edgeId);
   const node = f.nodes.find((n) => n.id === id);
   if (!edge || !node || edge.source === id || edge.target === id) return f;
@@ -96,30 +100,44 @@ export function insertOnWire(f: Flow, id: string, edgeId: string): Flow {
   const target = f.nodes.find((n) => n.id === edge.target)!;
   const input = inputOf(edge.targetHandle);
 
-  const start = source.position.x + source.width!;
-  const room = target.position.x - start;
-  const straight = !source.data.flip && !target.data.flip && source.position.y === target.position.y && room > 0;
+  // Le long de l'axe du signal : `sign` donne le sens, « start » le bord de sortie de la source.
+  const axis = turn % 2 === 0 ? "x" : "y";
+  const across = axis === "x" ? "y" : "x";
+  const sign = turn < 2 ? 1 : -1;
+  const size = (n: BlockNodeType, a: "x" | "y") => (a === "x" ? n.width! : BLOCK_HEIGHT);
+  const middle = (n: BlockNodeType, a: "x" | "y") => n.position[a] + size(n, a) / 2;
+  const edgeOf = (n: BlockNodeType, side: 1 | -1) => middle(n, axis) + (side * size(n, axis)) / 2;
+  const start = edgeOf(source, sign);
+  const room = sign * (edgeOf(target, sign === 1 ? -1 : 1) - start);
+  const straight = source.data.turn === turn && target.data.turn === turn && middle(source, across) === middle(target, across) && room > 0;
   let nodes: BlockNodeType[];
   if (straight) {
     const gap = 3 * GRID;
-    const missing = Math.max(0, snap(node.width! + 2 * gap - room));
-    const x = missing > 0 ? start + gap : snap(start + (room - node.width!) / 2);
+    const long = size(node, axis);
+    const missing = Math.max(0, snap(long + 2 * gap - room));
+    const centre = start + sign * (missing > 0 ? gap + long / 2 : room / 2);
+    const place = { [axis]: snap(centre - long / 2), [across]: middle(source, across) - size(node, across) / 2 } as unknown as Point;
     nodes = f.nodes.map((n) => {
-      if (n.id === id) return { ...n, position: { x, y: source.position.y } };
-      return missing > 0 && n.position.x >= target.position.x ? { ...n, position: { ...n.position, x: n.position.x + missing } } : n;
+      if (n.id === id) return { ...n, position: place, data: { ...n.data, turn } };
+      const beyond = sign * (middle(n, axis) - edgeOf(target, sign === 1 ? -1 : 1)) >= 0;
+      return missing > 0 && beyond ? { ...n, position: { ...n.position, [axis]: n.position[axis] + sign * missing } } : n;
     });
   } else {
-    // Sur un retour, le signal va vers la gauche : le bloc se retourne.
-    const flip = node.data.kind !== "sum" && start > target.position.x;
-    nodes = f.nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, flip } } : n));
+    // Le bloc prend le sens de la liaison à cet endroit (vers la gauche sur un retour) et s'écarte des autres.
+    const others = f.nodes.filter((n) => n.id !== id).map(boxOf);
+    const { x, y } = freeSpot(boxOf(node), others, GRID);
+    nodes = f.nodes.map((n) => (n.id === id ? { ...n, position: { x, y }, data: { ...n.data, turn } } : n));
   }
   const cut = { ...f, nodes, edges: f.edges.filter((e) => e !== edge) };
   return connect(connect(cut, edge.source, id, 0), id, edge.target, input);
 }
 
+/** Liaison sous un bloc, et sens du signal à cet endroit. */
+export interface WireSpot { edgeId: string; turn: Turn }
+
 export type Placement =
   | { at: "center"; point: Point }
-  | { at: "wire"; point: Point; edgeId: string }
+  | ({ at: "wire"; point: Point } & WireSpot)
   /** Au bout d'une liaison tirée depuis un bloc. */
   | { at: "link"; point: Point; source: string }
   /** Clic dans la palette : à la suite du bloc sélectionné si possible. */
@@ -131,25 +149,29 @@ export function addBlock(f: Flow, id: string, kind: BlockKind, place: Placement)
   const params = { ...defaults };
   const { width, height } = sizeOf(kind, params);
   const taken = f.nodes.map(boxOf);
-  const add = (x: number, y: number, step?: number): Flow => {
+  const add = (x: number, y: number, step?: number, turn: Turn = 0): Flow => {
     const spot = freeSpot({ x: snap(x), y: snap(y), width, height }, taken, step);
-    return selectOnly({ ...f, nodes: [...f.nodes, block(id, kind, params, { x: spot.x, y: spot.y })] }, id);
+    return selectOnly({ ...f, nodes: [...f.nodes, block(id, kind, params, { x: spot.x, y: spot.y }, turn)] }, id);
   };
   const { point: p } = place;
 
   if (place.at === "link" && inputs > 0) return connect(add(p.x, p.y - height / 2), place.source, id, 0);
   if (place.at === "wire") {
     const loose = selectOnly({ ...f, nodes: [...f.nodes, block(id, kind, params, { x: snap(p.x - width / 2), y: snap(p.y - height / 2) })] }, id);
-    if (inputs > 0 && output) return insertOnWire(loose, id, place.edgeId);
+    if (inputs > 0 && output) return insertOnWire(loose, id, place);
   }
   if (place.at === "auto") {
     const picked = f.nodes.filter((n) => n.selected);
     const last = picked.length === 1 ? picked[0] : null;
-    if (last && inputs > 0 && DEFINITIONS[last.data.kind].output && !last.data.flip) {
-      const next = add(last.position.x + last.width! + 3 * GRID, last.position.y);
+    if (last && inputs > 0 && DEFINITIONS[last.data.kind].output) {
+      const { x, y } = last.position;
+      const { turn } = last.data;
+      const middle = x + (last.width! - width) / 2;
+      const spot = [[x + last.width! + 3 * GRID, y], [middle, y + height + 3 * GRID], [x - width - 3 * GRID, y], [middle, y - height - 3 * GRID]][turn];
+      const next = add(spot[0], spot[1], undefined, turn);
       return kind === "scope" || !f.edges.some((e) => e.source === last.id) ? connect(next, last.id, id, 0) : next;
     }
-    if (last?.data.kind === "sum" && inputs === 0) {
+    if (last?.data.kind === "sum" && last.data.turn === 0 && inputs === 0) {
       const input = [0, 2, 1].find((i) => !f.edges.some((e) => e.target === last.id && inputOf(e.targetHandle) === i));
       const { x, y } = last.position;
       if (input === 0) return connect(add(x - width - 3 * GRID, y), id, last.id, 0);
@@ -174,8 +196,17 @@ export const toggleSign = (f: Flow, id: string, input: number): Flow => {
   return setParams(f, id, { signs: [...signs].map((s, i) => (i === input ? (s === "-" ? "+" : "-") : s)).join("") });
 };
 
-export const flipBlock = (f: Flow, id: string): Flow =>
-  ({ ...f, nodes: f.nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, flip: !n.data.flip } } : n)) });
+/** Donne un sens à un bloc. */
+export const turnBlock = (f: Flow, id: string, turn: Turn): Flow =>
+  ({ ...f, nodes: f.nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, turn } } : n)) });
+
+/** Fait pivoter d'un quart de tour les blocs choisis. */
+export const rotateSelected = (f: Flow, quarter: 1 | -1): Flow => (f.nodes.some((n) => n.selected) ? {
+  ...f, nodes: f.nodes.map((n) => (n.selected ? { ...n, data: { ...n.data, turn: ((n.data.turn + quarter + 4) % 4) as Turn } } : n)),
+} : f);
+
+export const renameBlock = (f: Flow, id: string, label: string): Flow =>
+  ({ ...f, nodes: f.nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, label: label.trim() ? label.slice(0, 40) : undefined } } : n)) });
 
 export function removeBlocks(f: Flow, ids: Set<string>, edgeIds: Set<string> = new Set()): Flow {
   if (ids.size + edgeIds.size === 0) return f;
@@ -197,7 +228,7 @@ export function duplicate(f: Flow, ids: string[], newId: () => string): Flow {
     const id = newId();
     names.set(n.id, id);
     const spot = freeSpot({ ...boxOf(n), y: n.position.y + 6 * GRID }, nodes.map(boxOf));
-    nodes.push({ ...block(id, n.data.kind, { ...n.data.params }, { x: spot.x, y: spot.y }, n.data.flip), selected: true });
+    nodes.push({ ...block(id, n.data.kind, { ...n.data.params }, { x: spot.x, y: spot.y }, n.data.turn), selected: true });
   }
   if (names.size === 0) return f;
   const inner = f.edges.filter((e) => names.has(e.source) && names.has(e.target))
@@ -209,8 +240,8 @@ export function tidy(f: Flow): Flow {
   const spots = new Map(arrange(toSaved(f)).nodes.map((n) => [n.id, n]));
   return {
     ...f, nodes: f.nodes.map((n) => {
-      const { x, y, flip = false } = spots.get(n.id)!;
-      return { ...n, position: { x, y }, data: { ...n.data, flip } };
+      const { x, y, turn = 0 } = spots.get(n.id)!;
+      return { ...n, position: { x, y }, data: { ...n.data, turn } };
     }),
   };
 }

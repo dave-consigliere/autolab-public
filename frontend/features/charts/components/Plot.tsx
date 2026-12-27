@@ -11,6 +11,8 @@ export interface Series {
   dash?: string;
   width?: number;
   opacity?: number;
+  /** Remplit légèrement la surface entre la courbe et zéro. */
+  fill?: boolean;
 }
 
 export interface Marker {
@@ -174,6 +176,12 @@ export default function Plot(p: PlotProps) {
             ))}
             {paths.map((d, i) => {
               const s = p.series[i];
+              if (!s.fill || !d || s.x.length === 0) return null;
+              const zero = Math.min(1e5, Math.max(-1e5, sy(0)));
+              return <path key={`f${i}`} d={`${d}L${sx(s.x[s.x.length - 1]).toFixed(1)} ${zero.toFixed(1)}L${sx(s.x[0]).toFixed(1)} ${zero.toFixed(1)}Z`} fill={s.color} opacity={0.08} />;
+            })}
+            {paths.map((d, i) => {
+              const s = p.series[i];
               return <path key={i} d={d} stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash} opacity={s.opacity} />;
             })}
           </g>
@@ -205,7 +213,7 @@ export default function Plot(p: PlotProps) {
       )}
       {active && p.cursor?.rows && size.w > 0 && (
         <div
-          className="pointer-events-none absolute z-10 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs leading-5 text-ink shadow-lg tabular-nums whitespace-nowrap"
+          className="pointer-events-none absolute z-10 rounded-xl border border-line bg-surface px-3 py-2 text-xs leading-5 text-ink shadow-float tabular-nums whitespace-nowrap"
           style={tipLeft ? { right: Math.max(4, size.w - tipX + 10), top: M.top + 4 } : { left: Math.max(M.left, tipX + 10), top: M.top + 4 }}
         >
           {p.cursor.rows}

@@ -70,7 +70,7 @@ export function TimeChart({ runs, signal, cursor, onCursor }: ChartProps & {
       label={signal === "y" ? "Réponse temporelle de la sortie" : "Commande appliquée au procédé"}
       xLabel="Temps (s)" yLabel={signal === "y" ? "Sortie y(t)" : "Commande u(t)"}
       x={[0, duration]} y={yDomain}
-      series={layered(shown.map((r) => line(r, r.a.time.t, values(r))))}
+      series={layered(shown.map((r) => ({ ...line(r, r.a.time.t, values(r)), fill: shown.length === 1 })))}
       hLines={[
         ...(signal === "y" && main.scenario.pid ? [{ y: 1, label: "consigne" }] : []),
         ...(showFinal && !(main.scenario.pid && Math.abs(f - 1) < 0.02) ? [{ y: f, label: "valeur finale" }] : []),

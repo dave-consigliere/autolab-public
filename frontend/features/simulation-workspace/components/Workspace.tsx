@@ -120,14 +120,14 @@ function exportCsv({ time: { t, y, u }, frequency: f }: Analysis, temporal: bool
 function SystemLine({ a }: { a: Analysis }) {
   const { plant, pid } = a.scenario;
   return (
-    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 overflow-x-auto font-mono text-sm">
+    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 overflow-x-auto px-1 font-math text-[17px]">
       <span className="flex items-center gap-2">
-        G(s) = <Fraction num={formatPoly(plant.num)} den={formatPoly(plant.den)} />
-        {plant.delay > 0 && <span>· e<sup>−{formatNumber(plant.delay)}s</sup></span>}
+        <span><i>G</i>(<i>s</i>) =</span> <Fraction num={formatPoly(plant.num)} den={formatPoly(plant.den)} />
+        {plant.delay > 0 && <span>· <i>e</i><sup>−{formatNumber(plant.delay)}<i>s</i></sup></span>}
       </span>
       {pid && (
         <span className="flex items-center gap-2">
-          C(s) = {formatNumber(pid.kp)}
+          <span><i>C</i>(<i>s</i>) =</span> {formatNumber(pid.kp)}
           {pid.ki !== 0 && <> + <Fraction num={formatNumber(pid.ki)} den="s" /></>}
           {pid.kd !== 0 && <> + <Fraction num={formatPoly([pid.kd, 0])} den={formatPoly([pid.tf, 1])} /></>}
         </span>

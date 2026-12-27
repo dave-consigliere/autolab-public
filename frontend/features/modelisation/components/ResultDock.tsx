@@ -20,9 +20,9 @@ export function ResultDock({ result, shown, onShow, editing, children }: {
   children: ReactNode;
 }) {
   return (
-    <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] border-line bg-surface lg:grid-cols-[minmax(0,1fr)_20rem] lg:border-t">
+    <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] gap-2.5 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <Response result={result} shown={shown} onShow={onShow} />
-      <div className={clsx("min-h-0 border-line p-4 lg:overflow-y-auto lg:border-l", editing ? "max-lg:order-first max-lg:border-b" : "max-lg:border-t")}>{children}</div>
+      <div className={clsx("panel min-h-0 p-4 lg:overflow-y-auto", editing && "max-lg:order-first")}>{children}</div>
     </div>
   );
 }
@@ -30,7 +30,7 @@ export function ResultDock({ result, shown, onShow, editing, children }: {
 const Response = memo(function Response({ result, shown, onShow }: { result: ModelResult; shown: number; onShow: (i: number) => void }) {
   if (!result.ok) {
     return (
-      <div className="grid min-h-48 place-items-center p-6 text-center">
+      <div className="panel grid min-h-48 place-items-center p-6 text-center">
         <p role="status" className="max-w-md text-sm leading-relaxed text-ink-2">{result.error}</p>
       </div>
     );
@@ -38,7 +38,7 @@ const Response = memo(function Response({ result, shown, onShow }: { result: Mod
   const { scopes, duration, stability, notices } = result;
   const scope = scopes[shown];
   return (
-    <section aria-label="Réponse du schéma" className="flex min-h-0 flex-col px-3 pt-2 pb-1">
+    <section aria-label="Réponse du schéma" className="panel flex min-h-0 flex-col px-3 pt-2 pb-1">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-1 text-sm">
         <span aria-live="polite"><VerdictBadge verdict={stability.verdict} /></span>
         {scopes.length > 1 && (
@@ -82,10 +82,10 @@ function Metrics({ scope: { metrics: m } }: { scope: ScopeResult }) {
   ];
   return (
     <dl className="flex flex-wrap gap-x-5 gap-y-1">
-      {items.map(([name, v, unit]) => (
+      {items.map(([name, v, unit]) => v !== null && (
         <div key={name} className="flex items-baseline gap-1.5">
           <dt className="text-xs text-ink-2">{name}</dt>
-          <dd className="font-semibold tabular-nums">{v === null ? "–" : `${formatNumber(v, 3)}${unit}`}</dd>
+          <dd className="text-[15px] font-semibold tracking-tight tabular-nums">{formatNumber(v, 3)}{unit}</dd>
         </div>
       ))}
     </dl>

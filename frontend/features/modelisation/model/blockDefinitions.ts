@@ -1,6 +1,6 @@
 export type BlockKind =
-  | "step-input" | "disturbance" | "sum" | "gain" | "pid"
-  | "first-order" | "second-order" | "integrator" | "transfer" | "scope";
+  | "step-input" | "ramp" | "sine" | "disturbance" | "sum" | "gain" | "saturation" | "pid"
+  | "first-order" | "second-order" | "integrator" | "transfer" | "delay" | "scope";
 
 export type Params = Record<string, number | string>;
 
@@ -38,6 +38,16 @@ export const BLOCKS: BlockDefinition[] = [
     inputs: 0, output: true, fields: [{ key: "amplitude", label: "Amplitude", range: [-5, 5, 0.1] }], defaults: { amplitude: 1 },
   },
   {
+    kind: "ramp", label: "Rampe", short: "Rampe", description: "Consigne qui monte à vitesse constante. Elle révèle l'erreur de traînage.", badge: "Source",
+    inputs: 0, output: true, fields: [{ key: "slope", label: "Pente", unit: "/s", range: [-5, 5, 0.1] }], defaults: { slope: 1 },
+  },
+  {
+    kind: "sine", label: "Sinus", short: "Sinus", description: "A·sin(ω·t). Montre le gain et le déphasage à une pulsation.", badge: "Source",
+    inputs: 0, output: true,
+    fields: [{ key: "amplitude", label: "Amplitude", range: [-5, 5, 0.1] }, { key: "omega", label: "Pulsation ω", unit: "rad/s", above: 0, range: [0.1, 20, 0.1] }],
+    defaults: { amplitude: 1, omega: 2 },
+  },
+  {
     kind: "disturbance", label: "Perturbation", short: "Perturbation", description: "Échelon qui arrive en cours de route.", badge: "Source",
     inputs: 0, output: true,
     fields: [{ key: "amplitude", label: "Amplitude", range: [-5, 5, 0.1] }, { key: "time", label: "Instant", unit: "s", atLeast: 0, range: [0, 30, 0.5] }],
@@ -50,6 +60,12 @@ export const BLOCKS: BlockDefinition[] = [
   {
     kind: "gain", label: "Gain", short: "Gain", description: "Multiplie le signal par une constante.", badge: "Opérateur",
     inputs: 1, output: true, fields: [K], defaults: { K: 2 },
+  },
+  {
+    kind: "saturation", label: "Saturation", short: "Saturation", description: "Borne le signal, comme un actionneur réel.", badge: "Opérateur",
+    inputs: 1, output: true,
+    fields: [{ key: "min", label: "Minimum", range: [-10, 10, 0.1] }, { key: "max", label: "Maximum", range: [-10, 10, 0.1] }],
+    defaults: { min: -1, max: 1 },
   },
   {
     kind: "pid", label: "Correcteur PID", short: "PID", description: "Kp + Ki/s + Kd·s/(Tf·s + 1).", badge: "Commande",
@@ -80,6 +96,10 @@ export const BLOCKS: BlockDefinition[] = [
     inputs: 1, output: true,
     fields: [{ key: "num", label: "Numérateur", text: true }, { key: "den", label: "Dénominateur", text: true }],
     defaults: { num: "1", den: "(s+1)^3" },
+  },
+  {
+    kind: "delay", label: "Retard pur", short: "Retard", description: "Le signal ressort après L secondes.", badge: "Procédé",
+    inputs: 1, output: true, fields: [{ key: "L", label: "Retard L", unit: "s", atLeast: 0, range: [0, 5, 0.05] }], defaults: { L: 0.5 },
   },
   {
     kind: "scope", label: "Sortie / Scope", short: "Sortie", description: "Trace le signal qu'elle reçoit. Quatre au maximum.", badge: "Mesure",

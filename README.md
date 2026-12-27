@@ -21,13 +21,15 @@ Deux espaces partagent le même moteur de calcul, exécuté dans le navigateur.
 
 - **Poser** : glisser un bloc, à la souris ou au doigt, ou cliquer dessus pour l'ajouter à la suite du bloc choisi, déjà relié. Lâché sur une liaison, il s'y insère.
 - **Relier** : tirer depuis la sortie d'un bloc et lâcher n'importe où sur le suivant. Dans le vide, la liste des blocs s'ouvre. Un retour sur un sommateur prend l'entrée « − ».
+- **Tourner** : bouton ↻ au-dessus du bloc ou touche `R` (`Maj+R` dans l'autre sens). Le signal peut aller vers la droite, le bas, la gauche ou le haut ; les liaisons suivent.
 - **Supprimer** : corbeille au-dessus du bloc, croix sur la liaison ou touche Suppr. `Ctrl+Z` annule, `Ctrl+Y` rétablit, `Ctrl+D` duplique.
 - **Ranger** le schéma d'un clic. Il est gardé dans le navigateur.
+- **Partager** : menu Fichier, pour enregistrer le schéma ou copier un lien qui le contient en entier.
 - **Simuler ce qui est câblé** : boucles imbriquées, branches et systèmes en série, jusqu'à l'ordre 20.
 - **Lire** les pôles du schéma, sa stabilité, et pour chaque sortie son transfert et ses mesures.
 - **Être averti** d'un PID qui n'est pas bouclé, d'un bloc ignoré ou d'une boucle algébrique.
 
-Le retard pur et la saturation ne sont disponibles que dans le laboratoire principal.
+Avec un retard ou une saturation, la réponse est calculée pas à pas. La stabilité tient compte du retard exact ; avec une saturation, le verdict vaut tant que la limite n'est pas atteinte.
 
 ## Conventions de calcul
 

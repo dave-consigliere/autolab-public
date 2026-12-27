@@ -3,21 +3,28 @@
 import { clsx } from "clsx";
 import Field from "@/shared/components/Field";
 import { PolyInput } from "@/shared/components/PolyInput";
-import { SectionTitle } from "@/shared/components/SectionTitle";
-import { BUTTON } from "@/shared/components/ui";
+import { BUTTON, FOCUS } from "@/shared/components/ui";
 import type { ModelingActions } from "../hooks/useModelingWorkspace";
 import { DEFINITIONS } from "../model/blockDefinitions";
 import type { BlockNodeType } from "../model/edit";
+import type { Turn } from "../model/layout";
+import { BlockChip, sumSideName } from "./BlockNode";
+
+const ARROWS = [["→", "Vers la droite"], ["↓", "Vers le bas"], ["←", "Vers la gauche"], ["↑", "Vers le haut"]];
 
 /** Réglages du bloc choisi. */
 export function BlockInspector({ node, name, actions }: { node: BlockNodeType; name: string; actions: ModelingActions }) {
-  const { kind, params } = node.data;
+  const { kind, params, turn, label } = node.data;
   const { fields, description } = DEFINITIONS[kind];
   return (
     <section aria-label="Réglages du bloc">
-      <SectionTitle title={name} rightSlot={
+      <div className="mb-3 flex items-center gap-2">
+        <BlockChip kind={kind} className="h-8 w-8 rounded-[10px]" />
+        <input key={`${node.id}:nom`} aria-label="Nom du bloc" title="Renommer" value={label ?? ""} placeholder={name} maxLength={40} spellCheck={false}
+          onChange={(e) => actions.rename(node.id, e.target.value)}
+          className="-ml-1 min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1.5 py-1 text-sm font-semibold tracking-tight outline-none placeholder:text-ink hover:border-line focus:border-accent focus:bg-surface focus:placeholder:text-ink-2" />
         <button type="button" onClick={() => actions.remove(node.id)} className={clsx(BUTTON, "hover:!border-bad hover:!text-bad")}>Supprimer</button>
-      } />
+      </div>
       {/* La clé vide les saisies en cours quand on change de bloc. */}
       <div key={node.id} className="grid gap-3">
         {fields.filter((f) => f.key !== "Tf" || params.Kd !== 0).map((f) => f.text ? (
@@ -29,12 +36,21 @@ export function BlockInspector({ node, name, actions }: { node: BlockNodeType; n
         ))}
         {kind === "sum" && [...String(params.signs)].map((s, i) => (
           <div key={i} className="flex items-center justify-between gap-2 text-sm">
-            Entrée {["de gauche", "du bas", "du haut"][i]}
+            Entrée côté {sumSideName(i, turn)}
             <button type="button" className={clsx(BUTTON, "w-28")} onClick={() => actions.toggleSign(node.id, i)}>{s === "-" ? "− soustraite" : "+ ajoutée"}</button>
           </div>
         ))}
+        <div className="flex items-center justify-between gap-2 text-sm">
+          Sens du signal
+          <div role="group" aria-label="Sens du signal" className="segmented">
+            {ARROWS.map(([arrow, title], i) => (
+              <button key={arrow} type="button" aria-label={title} title={title} aria-pressed={turn === i} onClick={() => actions.turn(node.id, i as Turn)}
+                className={clsx("h-7 w-8", FOCUS)}>{arrow}</button>
+            ))}
+          </div>
+        </div>
       </div>
-      <p className={clsx("text-xs leading-relaxed text-ink-2", (fields.length > 0 || kind === "sum") && "mt-3")}>{description}</p>
+      <p className={"mt-3 text-xs leading-relaxed text-ink-2"}>{description}</p>
     </section>
   );
 }
