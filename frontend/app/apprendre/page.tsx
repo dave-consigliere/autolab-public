@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LearnHome from "@/features/apprendre/components/LearnHome";
+import { sparks } from "@/features/apprendre/model/sparks";
 import Footer from "@/shared/components/Footer";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 export default function Apprendre() {
   return (
     <>
-      <LearnHome />
+      <LearnHome curves={sparks()} />
       <Footer />
     </>
   );

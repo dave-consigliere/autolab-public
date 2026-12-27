@@ -1,7 +1,6 @@
 "use client";
 
 import { clsx } from "clsx";
-import Link from "next/link";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import type { Run } from "@/features/charts/components/charts";
 import { downloadCsv } from "@/features/charts/exporters/download";
@@ -33,7 +32,7 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
   useLabLink(({ tune, ...p }) => {
     ws.applyPreset(p);
     if (tune && !guide) setTuner("reveal");
-  }, setToast);
+  }, setToast, guide ? null : labLink(ws.form, ws.view));
   const [t, setT] = useState<number | null>(null);
   const { analysis: a, view, frozen, error } = ws;
   if (!a) return null;
@@ -53,7 +52,6 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
           }} />
         ))}
       </Menu>
-      {!guide && <Link href="/mesures" className={TOOL} aria-label="Mesures" title="Partir de mesures réelles (CSV)"><Icon name="measures" /><span className="hidden sm:inline lg:hidden xl:inline">Mesures</span></Link>}
       <button type="button" className={TOOL} onClick={ws.freeze} disabled={Boolean(error) || frozen.length >= MAX_FROZEN}
         title={`Garde cette courbe pour la comparer (${MAX_FROZEN} au maximum)`}><Icon name="freeze" />Geler</button>
       <Menu label="Historique" icon="history" compact align="right">
@@ -91,7 +89,7 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
 
   return (
     <>
-      <AppHeader space={guide ? "learn" : "lab"}><div className="hidden items-center gap-0.5 lg:flex">{tools}</div></AppHeader>
+      <AppHeader space={guide ? "learn" : "lab"} setting={guide ? undefined : labLink(ws.form).slice(1)}><div className="hidden items-center gap-0.5 lg:flex">{tools}</div></AppHeader>
       {toast && <p role="status" className="pop fixed top-17 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-center text-sm text-surface shadow-float">{toast}</p>}
       {report && <PrintReport a={a} runs={runs} onDone={() => setReport(false)} />}
       {guide && <div className="px-3 pt-3 lg:px-4 lg:pt-4 xl:hidden">{guide(ws, a)}</div>}
@@ -112,18 +110,18 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
 
         <div className="contents min-w-0 lg:grid lg:gap-3">
           <div className="order-1 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 lg:order-none">
-            <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="Vue" className={clsx(TOOLBAR, "max-w-full overflow-x-auto")}>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
+              <div role="group" aria-label="Vue" className="segmented max-w-full overflow-x-auto">
                 {VIEWS.map(([id, name]) => (
                   <button key={id} type="button" aria-pressed={view === id} onClick={() => ws.setView(id)}
-                    className={clsx("h-9 rounded-lg px-3 text-sm whitespace-nowrap", FOCUS, view === id ? "bg-accent-soft font-semibold text-accent" : "text-ink-2 hover:text-ink")}>
+                    className={clsx("px-3 py-1.5 whitespace-nowrap", FOCUS)}>
                     {name}
                   </button>
                 ))}
               </div>
               <div className={clsx(TOOLBAR, "lg:hidden")}>{tools}</div>
+              <SystemLine a={a} />
             </div>
-            <SystemLine a={a} />
             {error && <p role="alert" className="rounded-xl border border-bad bg-surface px-3 py-2 text-sm text-bad">{error} Les courbes affichées sont celles du dernier réglage valable.</p>}
           </div>
 
@@ -152,9 +150,12 @@ function exportCsv({ time: { t, y, u }, frequency: f }: Analysis, temporal: bool
   else downloadCsv("autolab-frequence.csv", ["Pulsation (rad/s)", "Gain (dB)", "Phase (deg)", "Partie reelle", "Partie imaginaire"], [f.w, f.db, f.phase, f.re, f.im]);
 }
 
-/** Ouvre un réglage reçu par lien, et efface les messages au bout de quelques secondes. */
-function useLabLink(apply: (got: NonNullable<ReturnType<typeof readLabLink>>) => void, notify: (text: string | null) => void) {
+const STORE = "autolab-laboratoire";
+
+/** Ouvre un réglage reçu par lien, sinon celui laissé en quittant la page. `link` : réglage à garder, null pendant un TP. */
+function useLabLink(apply: (got: NonNullable<ReturnType<typeof readLabLink>>) => void, notify: (text: string | null) => void, link: string | null) {
   const latest = useRef(apply);
+  const keeps = link !== null;
   useEffect(() => {
     latest.current = apply;
   });
@@ -168,13 +169,32 @@ function useLabLink(apply: (got: NonNullable<ReturnType<typeof readLabLink>>) =>
       window.scrollTo(0, 0);
       notify(null);
     };
-    const timer = setTimeout(receive, 0);
+    const timer = setTimeout(() => {
+      if (window.location.hash || !keeps) return receive();
+      try {
+        const got = readLabLink((sessionStorage.getItem(STORE) ?? "").slice(1));
+        if (got) latest.current(got);
+      } catch {
+        // Stockage indisponible : on part du réglage de base.
+      }
+    }, 0);
     window.addEventListener("hashchange", receive);
     return () => {
       clearTimeout(timer);
       window.removeEventListener("hashchange", receive);
     };
-  }, [notify]);
+  }, [notify, keeps]);
+  // Le réglage de base, affiché avant la reprise, n'efface pas celui qui est gardé.
+  const first = useRef(link);
+  useEffect(() => {
+    if (link === null || link === first.current) return;
+    first.current = null;
+    try {
+      sessionStorage.setItem(STORE, link);
+    } catch {
+      // Stockage indisponible : le réglage vaut pour cette page.
+    }
+  }, [link]);
 }
 
 async function copyLink(link: string, notify: (text: string | null) => void) {

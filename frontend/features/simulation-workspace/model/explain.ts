@@ -60,8 +60,8 @@ export function measures(a: Analysis): Measures {
   return {
     time: [
       ["Dépassement", m.overshoot === null ? outside : `${fmt(m.overshoot)} %`, "overshoot"],
-      ["Temps de montée 10-90\u00a0%", m.riseTime === null ? outside : `${fmt(m.riseTime)} s`, "rise"],
-      ["Temps d'établissement à\u00a05\u00a0%", m.settlingTime === null ? outside : `${fmt(m.settlingTime)} s`, "settling"],
+      ["Montée 10-90\u00a0%", m.riseTime === null ? outside : `${fmt(m.riseTime)} s`, "rise"],
+      ["Établissement à\u00a05\u00a0%", m.settlingTime === null ? outside : `${fmt(m.settlingTime)} s`, "settling"],
       loop
         ? ["Erreur statique", error === null ? "–" : `${fmt(Math.abs(error) < 1e-9 ? 0 : error * 100)} %`, "error"]
         : ["Valeur finale", final === null ? "–" : formatNumber(final, 4), "final"],

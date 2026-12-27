@@ -8,6 +8,7 @@ import { Choice } from "@/shared/components/Choice";
 import Field from "@/shared/components/Field";
 import { Icon } from "@/shared/components/Icon";
 import { NumberInput } from "@/shared/components/NumberInput";
+import { PageHead } from "@/shared/components/PageHead";
 import { SectionTitle } from "@/shared/components/SectionTitle";
 import { BUTTON, CARD, FOCUS } from "@/shared/components/ui";
 import { useJob } from "@/shared/hooks/useJob";
@@ -61,19 +62,16 @@ export default function RigsPage() {
 
   return (
     <>
-      <AppHeader space="learn" />
-      <main className="mx-auto max-w-[1500px] px-4 py-6 lg:py-8">
-        <Link href="/apprendre" className={clsx("rounded text-sm font-medium text-ink-2 hover:text-accent", FOCUS)}>← Apprendre</Link>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-balance lg:text-3xl">Maquettes animées</h1>
-        <div className="mt-4 mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <AppHeader space="rigs" />
+      <main className="mx-auto max-w-[1500px] px-4 py-5">
+        <PageHead title="Maquettes animées" text={rig.text}>
           <div role="group" aria-label="Maquette" className="segmented max-sm:!grid max-sm:w-full max-sm:grid-cols-2">
             {RIGS.map((r) => <button key={r.id} type="button" aria-pressed={r.id === rig.id} className={clsx("px-3 py-1.5", FOCUS)} onClick={() => {
               setTouched(true);
               open(fresh(r));
             }}>{r.name}</button>)}
           </div>
-          <p className="max-w-2xl min-w-0 flex-1 basis-72 text-sm leading-relaxed text-ink-2">{rig.text}</p>
-        </div>
+        </PageHead>
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
           <div className="order-2 min-w-0 lg:order-none lg:row-span-2">
             <div className={clsx(CARD, "divide-y divide-line !py-0")}>

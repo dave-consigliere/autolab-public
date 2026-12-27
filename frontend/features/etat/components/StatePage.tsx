@@ -1,15 +1,14 @@
 "use client";
 
-import { clsx } from "clsx";
-import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { buildScenario } from "@/features/simulation-workspace/model/form";
 import { readLabLink } from "@/features/simulation-workspace/model/link";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { Formula } from "@/shared/components/Formula";
+import { PageHead } from "@/shared/components/PageHead";
 import { SectionTitle } from "@/shared/components/SectionTitle";
 import { Step, Steps } from "@/shared/components/Steps";
-import { CARD, FOCUS } from "@/shared/components/ui";
+import { CARD } from "@/shared/components/ui";
 import { VerdictBadge } from "@/shared/components/VerdictBadge";
 import { formatNumber } from "@/shared/lib/engine";
 import { comment, matrix, Result, stateSteps, study } from "../model/analysis";
@@ -73,11 +72,9 @@ export default function StatePage() {
 
   return (
     <>
-      <AppHeader space="lab" />
-      <main className="mx-auto max-w-[1500px] px-4 py-6 lg:py-8">
-        <Link href="/" className={clsx("rounded text-sm font-medium text-ink-2 hover:text-accent", FOCUS)}>← Laboratoire</Link>
-        <h2 className="mt-3 text-2xl font-semibold tracking-tight text-balance lg:text-3xl">Espace d&apos;état</h2>
-        <p className="mt-1.5 mb-5 max-w-2xl leading-relaxed text-ink-2">Écrivez les matrices, déplacez les pôles, et voyez tous les états répondre.</p>
+      <AppHeader space="state" />
+      <main className="mx-auto max-w-[1500px] px-4 py-5">
+        <PageHead title="Espace d'état" text="Écrivez les matrices, déplacez les pôles, et voyez tous les états répondre." />
         {notice && <p role="status" className="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm">{notice}</p>}
         <ModelCard s={s} study={current} onChange={change} />
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_22rem]">
