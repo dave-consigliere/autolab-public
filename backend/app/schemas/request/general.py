@@ -1,9 +1,8 @@
-from typing import List
-
 from ..common.base import RequestBaseModel
+from ..common.fields import Coefficients, Duration
 
 
 class GeneralParams(RequestBaseModel):
-    num: List[float]
-    den: List[float]
-    duration: float = 10.0
+    num: Coefficients
+    den: Coefficients
+    duration: Duration = 10.0

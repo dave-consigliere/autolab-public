@@ -1,3 +1,3 @@
-from .simulator import compute_first_order_step_response
+from .simulator import first_order_system
 
-__all__ = ["compute_first_order_step_response"]
+__all__ = ["first_order_system"]

@@ -1,7 +1,8 @@
 from ..common.base import RequestBaseModel
+from ..common.fields import Duration, Positive
 
 
 class FirstOrderParams(RequestBaseModel):
     K: float
-    tau: float
-    duration: float = 10.0
+    tau: Positive
+    duration: Duration = 10.0

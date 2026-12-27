@@ -1,8 +1,9 @@
 from ..common.base import RequestBaseModel
+from ..common.fields import Duration, Positive
 
 
 class SecondOrderParams(RequestBaseModel):
     K: float
-    omega_n: float
+    omega_n: Positive
     zeta: float
-    duration: float = 10.0
+    duration: Duration = 10.0

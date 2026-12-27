@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from backend.app.api import api_router
-from backend.app.config import get_settings
+from .api import api_router
+from .config import get_settings
+from .validation import SimulationError
 
 
 def create_app() -> FastAPI:
@@ -12,9 +14,13 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_allow_origins,
-        allow_credentials=settings.cors_allow_credentials,
         allow_methods=settings.cors_allow_methods,
         allow_headers=settings.cors_allow_headers,
     )
     app.include_router(api_router)
+
+    @app.exception_handler(SimulationError)
+    def refuse(_: Request, error: SimulationError) -> JSONResponse:
+        return JSONResponse(status_code=422, content={"detail": str(error)})
+
     return app

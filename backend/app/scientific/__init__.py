@@ -1,13 +1,15 @@
-from .first_order import compute_first_order_step_response
+from .first_order import first_order_system
 from .frequency import compute_frequency_response
-from .higher_order import compute_general_step_response
 from .pid import compute_pid_response
-from .second_order import compute_second_order_step_response
+from .second_order import second_order_system
+from .step_response import is_stable, step_response, time_grid
 
 __all__ = [
-    "compute_first_order_step_response",
     "compute_frequency_response",
-    "compute_general_step_response",
     "compute_pid_response",
-    "compute_second_order_step_response",
+    "first_order_system",
+    "is_stable",
+    "second_order_system",
+    "step_response",
+    "time_grid",
 ]

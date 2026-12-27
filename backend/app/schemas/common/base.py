@@ -1,5 +1,5 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class RequestBaseModel(BaseModel):
-    pass
+    model_config = ConfigDict(allow_inf_nan=False)

@@ -1,13 +1,13 @@
 from fastapi import APIRouter
 
-from backend.app.services import (
+from ...services import (
     run_first_order_simulation,
     run_frequency_analysis,
     run_general_simulation,
     run_pid_simulation,
     run_second_order_simulation,
 )
-from backend.app.schemas.request import (
+from ...schemas.request import (
     FirstOrderParams,
     FreqParams,
     GeneralParams,

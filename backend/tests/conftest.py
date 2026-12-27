@@ -13,15 +13,6 @@ if str(REPO_ROOT) not in sys.path:
 from backend.main import app  # noqa: E402
 
 
-ABS_TOL = 1e-6
-REL_TOL = 1e-4
-
-
 @pytest.fixture(scope="session")
 def client() -> TestClient:
     return TestClient(app)
-
-
-@pytest.fixture(scope="session")
-def client_no_raise() -> TestClient:
-    return TestClient(app, raise_server_exceptions=False)

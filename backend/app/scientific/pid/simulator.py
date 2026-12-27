@@ -1,5 +1,7 @@
-import control as ct
 import numpy as np
+
+from ...validation import build_transfer_function
+from ..step_response import is_stable, step_response, time_grid
 
 
 def compute_pid_response(
@@ -12,19 +14,25 @@ def compute_pid_response(
     dist_time: float,
     dist_amp: float,
 ):
-    T = np.linspace(0, duration, 500)
-    process = ct.tf([process_K], [process_tau, 1])
-    controller = ct.tf([Kd, Kp, Ki], [1, 0])
-    sys_ref = ct.feedback(controller * process)
-    _, y_ref = ct.step_response(sys_ref, T)
-    y_total = np.array(y_ref).flatten()
-    if dist_amp != 0:
-        sys_dist = process / (1 + controller * process)
-        _, y_dist_step = ct.step_response(sys_dist, T)
-        y_dist_step = np.array(y_dist_step).flatten()
-        start_index = np.searchsorted(T, dist_time)
-        y_disturbance = np.zeros_like(T)
-        if len(T) - start_index > 0:
-            y_disturbance[start_index:] = y_dist_step[: len(T) - start_index] * dist_amp
-        y_total = y_total + y_disturbance
-    return T, y_total
+    """Boucle à retour unitaire, C = Kp + Ki/s + Kd·s et G = K/(tau·s + 1).
+
+    Les transferts consigne et perturbation partagent le même dénominateur,
+    sans simplification cachée.
+    """
+    K, tau = process_K, process_tau
+    if Ki != 0:
+        num = [K * Kd, K * Kp, K * Ki]
+        den = [tau + K * Kd, 1 + K * Kp, K * Ki]
+        num_dist = [K, 0]
+    else:
+        num = [K * Kd, K * Kp]
+        den = [tau + K * Kd, 1 + K * Kp]
+        num_dist = [K]
+    closed_loop = build_transfer_function(num, den)
+    T = time_grid(closed_loop, duration)
+    y = step_response(closed_loop, T)
+    after = T >= dist_time
+    if dist_amp != 0 and np.any(after):
+        y_dist = step_response(build_transfer_function(num_dist, den), T)
+        y[after] += dist_amp * np.interp(T[after] - dist_time, T, y_dist)
+    return T, y, is_stable(closed_loop)

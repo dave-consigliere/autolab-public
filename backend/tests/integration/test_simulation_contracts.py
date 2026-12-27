@@ -15,7 +15,7 @@ def _assert_frequency_payload(data: dict) -> None:
     assert required.issubset(data.keys())
     for key in required:
         assert isinstance(data[key], list)
-        assert len(data[key]) == 1000
+        assert len(data[key]) == len(data["omega"]) >= 1000
 
 
 def test_first_order_contract(client):
@@ -26,7 +26,7 @@ def test_first_order_contract(client):
     assert response.status_code == 200
     payload = response.json()
     _assert_time_series_payload(payload)
-    assert set(payload.keys()) == {"time", "amplitude"}
+    assert set(payload.keys()) == {"time", "amplitude", "stable", "metrics"}
 
 
 def test_second_order_contract_with_metrics(client):
@@ -37,7 +37,7 @@ def test_second_order_contract_with_metrics(client):
     assert response.status_code == 200
     payload = response.json()
     _assert_time_series_payload(payload)
-    assert set(payload.keys()) == {"time", "amplitude", "metrics"}
+    assert set(payload.keys()) == {"time", "amplitude", "stable", "metrics"}
     assert set(payload["metrics"].keys()) == {"overshoot", "tr_5", "tm"}
 
 
@@ -58,7 +58,7 @@ def test_pid_contract(client):
     assert response.status_code == 200
     payload = response.json()
     _assert_time_series_payload(payload)
-    assert set(payload.keys()) == {"time", "amplitude"}
+    assert set(payload.keys()) == {"time", "amplitude", "stable"}
 
 
 def test_general_contract_with_metrics(client):
@@ -69,7 +69,7 @@ def test_general_contract_with_metrics(client):
     assert response.status_code == 200
     payload = response.json()
     _assert_time_series_payload(payload)
-    assert set(payload.keys()) == {"time", "amplitude", "metrics"}
+    assert set(payload.keys()) == {"time", "amplitude", "stable", "metrics"}
     assert set(payload["metrics"].keys()) == {"overshoot", "tr_5", "tm"}
 
 
@@ -93,11 +93,10 @@ def test_frequency_contract_and_finite_values(client):
         assert math.isfinite(payload["imag"][idx])
 
 
-def test_frequency_zero_gain_currently_returns_500(client_no_raise):
-    # Freeze current edge-case behavior: K=0 induces -inf magnitude and JSON serialization fails.
-    response = client_no_raise.post(
+def test_frequency_zero_gain_is_refused(client):
+    response = client.post(
         "/simulate/frequency",
         json={"K": 0.0, "omega_n": 5.0, "zeta": 0.4},
     )
-    assert response.status_code == 500
-    assert "Internal Server Error" in response.text
+    assert response.status_code == 422
+    assert "gain K" in response.json()["detail"]

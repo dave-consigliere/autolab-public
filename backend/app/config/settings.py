@@ -11,11 +11,8 @@ class BackendSettings(BaseModel):
     debug: bool = Field(default=False)
 
     cors_allow_origins: list[str] = Field(default_factory=lambda: ["*"])
-    cors_allow_credentials: bool = Field(default=True)
     cors_allow_methods: list[str] = Field(default_factory=lambda: ["*"])
     cors_allow_headers: list[str] = Field(default_factory=lambda: ["*"])
-
-    default_time_samples: int = Field(default=500)
 
     @classmethod
     def from_env(cls) -> "BackendSettings":

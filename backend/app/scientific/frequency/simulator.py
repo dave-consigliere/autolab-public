@@ -1,17 +1,16 @@
 import control as ct
-from backend.app.validation import (
-    validate_frequency_assumption,
-    validate_frequency_grid_assumption,
-    validate_positivity_assumption,
-    validate_transfer_function_assumption,
-)
+import numpy as np
+
+from ...validation import SimulationError
+from ..second_order import second_order_system
 
 
 def compute_frequency_response(K: float, omega_n: float, zeta: float):
-    K = validate_positivity_assumption("K", K)
-    omega_n, zeta = validate_frequency_assumption(omega_n, zeta)
-    w2 = omega_n ** 2
-    sys = validate_transfer_function_assumption([K * w2], [1, 2 * zeta * omega_n, w2])
-    omega = validate_frequency_grid_assumption()
-    mag, phase, omega = ct.freqresp(sys, omega)
-    return mag, phase, omega
+    if K == 0:
+        raise SimulationError("Le gain K doit être non nul pour tracer un diagramme en dB.")
+    # La grille est complétée autour de la pulsation propre pour ne pas manquer la résonance.
+    omega = np.unique(
+        np.concatenate((np.logspace(-2, 3, 1000), omega_n * np.logspace(-2, 2, 1001)))
+    )
+    response = ct.frequency_response(second_order_system(K, omega_n, zeta), omega)
+    return omega, np.asarray(response.complex).flatten()

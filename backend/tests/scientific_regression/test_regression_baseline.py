@@ -48,8 +48,8 @@ def test_second_order_regression_checkpoints_and_metrics(client):
     assert payload["amplitude"][499] == _approx(1.999999999377472)
 
     assert payload["metrics"]["overshoot"] == pytest.approx(25.38, abs=1e-2)
-    assert payload["metrics"]["tr_5"] == pytest.approx(1.5, abs=1e-2)
-    assert payload["metrics"]["tm"] == pytest.approx(0.4, abs=1e-2)
+    assert payload["metrics"]["tr_5"] == pytest.approx(1.522, abs=1e-3)
+    assert payload["metrics"]["tm"] == pytest.approx(0.389, abs=1e-3)
 
 
 def test_pid_regression_without_disturbance(client):
@@ -102,7 +102,7 @@ def test_pid_disturbance_behavior_regression(client):
         assert disturbed["amplitude"][idx] == _approx(baseline["amplitude"][idx])
 
     # Freeze representative impacted points after disturbance starts.
-    assert disturbed["amplitude"][250] == _approx(0.9918187665765917)
+    assert disturbed["amplitude"][250] == _approx(0.9788963216625253)
     assert disturbed["amplitude"][499] == _approx(0.9446521259640108)
     assert disturbed["amplitude"][499] < baseline["amplitude"][499]
 
@@ -124,7 +124,7 @@ def test_general_regression_checkpoints_and_metrics(client):
 
     assert payload["metrics"]["overshoot"] == pytest.approx(20.78, abs=1e-2)
     assert payload["metrics"]["tr_5"] == pytest.approx(2.34, abs=1e-2)
-    assert payload["metrics"]["tm"] == pytest.approx(0.92, abs=1e-2)
+    assert payload["metrics"]["tm"] == pytest.approx(0.906, abs=1e-3)
 
 
 def test_frequency_regression_checkpoints(client):
@@ -135,22 +135,14 @@ def test_frequency_regression_checkpoints(client):
     assert response.status_code == 200
     payload = response.json()
 
-    assert payload["omega"][0] == _approx(0.01)
-    assert payload["omega"][500] == _approx(3.18055201533292)
-    assert payload["omega"][999] == _approx(1000.0)
-
-    assert payload["magnitude"][0] == _approx(6.020623538894214)
-    assert payload["magnitude"][500] == _approx(8.142984578088745)
-    assert payload["magnitude"][999] == _approx(-86.02045225335993)
-
-    assert payload["phase"][0] == _approx(-0.09167353568673116)
-    assert payload["phase"][500] == _approx(-40.52224027639971)
-    assert payload["phase"][999] == _approx(-179.77081237461638)
-
-    assert payload["real"][0] == _approx(2.000002879983667)
-    assert payload["real"][500] == _approx(1.9411125083041016)
-    assert payload["real"][999] == _approx(-5.000044998404917e-05)
-
-    assert payload["imag"][0] == _approx(-0.003200017408043499)
-    assert payload["imag"][500] == _approx(-1.6591702323140063)
-    assert payload["imag"][999] == _approx(-2.0000680010620246e-07)
+    # omega : (magnitude, phase, real, imag)
+    expected = {
+        0.01: (6.020623538894214, -0.09167353568673116, 2.000002879983667, -0.003200017408043499),
+        3.18055201533292: (8.142984578088745, -40.52224027639971, 1.9411125083041016, -1.6591702323140063),
+        1000.0: (-86.02045225335993, -179.77081237461638, -5.000044998404917e-05, -2.0000680010620246e-07),
+    }
+    for omega, values in expected.items():
+        i = min(range(len(payload["omega"])), key=lambda k: abs(payload["omega"][k] - omega))
+        assert payload["omega"][i] == _approx(omega)
+        for key, value in zip(("magnitude", "phase", "real", "imag"), values):
+            assert payload[key][i] == _approx(value)

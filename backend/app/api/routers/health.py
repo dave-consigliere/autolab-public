@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from backend.app.config import get_settings
+from ...config import get_settings
 
 router = APIRouter()
 

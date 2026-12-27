@@ -1,11 +1,14 @@
 import math
+import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from scipy.integrate import solve_ivp
 
-from main import app
+from backend.main import app
 
 client = TestClient(app, raise_server_exceptions=False)
 
@@ -80,3 +83,10 @@ def test_resonance_peak():
     r = post("frequency", K=2, omega_n=20, zeta=zeta)
     peak = 20 * math.log10(2 / (2 * zeta * math.sqrt(1 - zeta**2)))
     assert max(r["magnitude"]) == pytest.approx(peak, abs=0.05)
+
+
+@pytest.mark.parametrize("folder, target", [("..", "backend.main"), (".", "main")])
+def test_starts_from_root_and_from_backend_folder(folder, target):
+    # START.bat et Render lancent « main:app » depuis backend, le README depuis la racine.
+    cwd = Path(__file__).resolve().parents[1] / folder
+    subprocess.run([sys.executable, "-c", f"import {target}"], cwd=cwd, check=True)
