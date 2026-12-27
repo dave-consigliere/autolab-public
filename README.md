@@ -1,75 +1,138 @@
-# 🚀 AutoLab Pro
+# AutoLab Pro
 
-**Plateforme Full-Stack de Simulation et d'Analyse de Systèmes Automatiques.**
+**Espace de travail web pour la simulation et l’analyse des systèmes automatiques.**
 
-AutoLab Pro est un laboratoire virtuel moderne conçu pour les étudiants et ingénieurs en automatique. Il permet de simuler, visualiser et analyser des systèmes dynamiques en temps réel, le tout via une interface web fluide et interactive.
-
-![AutoLab Screenshot](https://via.placeholder.com/1000x500?text=Capture+d%27ecran+AutoLab+Pro)
-*(Ajoute ici une capture d'écran de ton interface)*
-
-## ✨ Fonctionnalités Clés
-
-### ⏱️ Simulation Temporelle
-- **Systèmes du 1er et 2nd Ordre :** Visualisation instantanée de la réponse indicielle.
-- **Métriques Automatiques :** Calcul en temps réel du Dépassement ($D\%$), Temps de montée ($t_m$) et Temps de réponse à 5% ($t_r$).
-- **Mode Comparaison :** Possibilité de figer plusieurs courbes ("Mémoire") pour comparer différents scénarios superposés.
-
-### 🧠 Régulation Avancée (PID)
-- **Simulateur PID Complet :** Réglages $K_p, K_i, K_d$ en temps réel.
-- **Injection de Perturbations :** Simulation de chocs externes (Step Disturbance) à un instant $t$ précis pour tester la robustesse de la boucle fermée.
-
-### 📉 Analyse Fréquentielle & Stabilité
-Suite complète d'outils d'ingénierie :
-- **Diagramme de Bode :** Gain (dB) et Phase (°) avec échelle logarithmique.
-- **Diagramme de Nyquist :** Courbe polaire avec visualisation du point critique $(-1, 0)$.
-- **Diagramme de Black-Nichols :** Lieu de transfert Gain/Phase.
-
-### 🛠️ Outils & Ergonomie
-- **Interface Moderne :** Design "Glassmorphism", Sidebar sticky, Sliders interactifs.
-- **Exports Professionnels :**
-    - 📸 Export des graphiques en **PNG Haute Définition**.
-    - 📊 Export des données brutes en **CSV (Compatible Excel/Matlab)**.
+AutoLab Pro est une plateforme orientée usage professionnel : configurer un système, lancer des simulations, lire les réponses temporelles ou fréquentielles, figer des courbes pour comparer des réglages, exporter les données — le tout dans une interface unique, en français, pensée pour la démonstration et le travail d’ingénierie.
 
 ---
 
-## 🏗️ Architecture Technique
+## Rôle du produit
 
-Ce projet utilise une architecture **Full-Stack** séparant le moteur de calcul scientifique de l'interface utilisateur.
-
-### 🎨 Frontend (Le Visage)
-- **Framework :** Next.js 14+ (React, TypeScript, App Router).
-- **Styling :** TailwindCSS 4 (Design responsive et moderne).
-- **Visualisation :** Chart.js & React-Chartjs-2 (Graphiques interactifs).
-
-### 🧠 Backend (Le Cerveau)
-- **API :** Python FastAPI (Performance et typage strict).
-- **Calcul Scientifique :** NumPy & SciPy.
-- **Automatique :** Bibliothèque `python-control` pour la résolution des équations différentielles et fréquentielles.
+- **Accélérer** l’exploration de modèles classiques (1er ordre, 2e ordre, ordre N, PID, analyses fréquentielles).
+- **Structurer** le flux de travail : préréglages intelligents, zone d’analyse, comparaisons gelées, export CSV, historique des exécutions de session.
+- **Séparer** clairement interface (Next.js) et moteur de calcul (FastAPI), pour une évolution et un déploiement maîtrisés.
 
 ---
 
-## 🚀 Installation et Démarrage
+## Modes de simulation pris en charge
 
-### Prérequis
-- Node.js (v18+)
-- Python (v3.9+)
+| Mode | Description |
+|------|-------------|
+| **1er ordre** | Réponse indicielle d’un système du premier ordre (gain, constante de temps, durée). |
+| **2e ordre** | Réponse indicielle avec amortissement et pulsation naturelle ; indicateurs KPI (dépassement, temps de montée, temps d’établissement) lorsque disponibles. |
+| **Ordre N** | Fonction de transfert saisie par numérateur et dénominateur (coefficients). |
+| **PID** | Boucle avec régulateur PID, procédé modélisé et perturbation de charge paramétrable. |
+| **Bode** | Diagramme de Bode (gain et phase). |
+| **Nyquist** | Diagramme de Nyquist. |
+| **Black** | Diagramme de Black (Nichols). |
 
-### 1. Installation
+**Module de modélisation par blocs** : espace dédié sur la route **`/modelisation`** pour composer un schéma avec bibliothèque de blocs et zone de travail (complément au flux de simulation guidé de la page d’accueil).
+
+---
+
+## Structure de l’espace de travail (SaaS)
+
+La page principale **`/`** organise l’application comme un cockpit :
+
+- **Colonne de pilotage** : sélection du type de système, paramètres, lancement de simulation, actions de gel et d’export.
+- **Zone centrale** : visualisation des graphiques (Chart.js) selon le mode actif.
+- **Panneau d’analyse à droite** : indicateurs KPI lorsque le contexte le permet, synthèse d’exécution, **historique des simulations** (mémoire de session des exécutions réussies), **historique des comparaisons** (instantanés gelés manuellement).
+
+Cette séparation vise une lecture rapide pour démo ou recrutement : configuration à gauche, résultat au centre, décision et contexte à droite.
+
+---
+
+## Fonctionnalités clés
+
+### Smart Presets
+
+Jeux de paramètres **préconfigurés** (1er ordre stable, 2e ordre sous-amorti, PID avec perturbation, balayage Bode, etc.) pour démarrer une analyse crédible en un clic, sans ressaisir les valeurs de base.
+
+### Comparaisons gelées
+
+Après une simulation temporelle réussie, l’utilisateur peut **figer** la courbe courante pour la superposer aux exécutions suivantes. C’est une comparaison **analytique volontaire**, distincte de l’historique automatique des simulations.
+
+### Export CSV
+
+Export des données de la simulation active au format **CSV**, pour reprise dans Excel, Python ou autre outil — sans modifier le moteur de calcul.
+
+### Accessibilité
+
+Régions sémantiques, intitulés pour lecteurs d’écran, états de chargement et d’erreur annoncés de façon cohérente, actions au clavier (focus visible) sur les contrôles critiques.
+
+### Gestion d’erreurs orientée production
+
+Messages d’erreur **en français** en cas d’échec réseau, timeout, surcharge (429) ou indisponibilité serveur, avec possibilité de réessayer sans perdre le contexte de configuration.
+
+### Historique des simulations (session)
+
+Liste des exécutions **réussies** durant la session courante (libellé, mode, heure, résumé compact des paramètres). Effaçable indépendamment des comparaisons gelées ; pas de persistance disque dans la phase actuelle du produit.
+
+---
+
+## Architecture
+
+- **Frontend** : Next.js (App Router), React, TypeScript, Tailwind CSS ; client HTTP (Axios) vers l’API ; graphiques via Chart.js / react-chartjs-2 ; module modélisation avec React Flow.
+- **Backend** : FastAPI, organisation modulaire (`backend/app` : routes, schémas, services, simulation scientifique, validation). CORS configuré pour le développement local avec le frontend.
+
+Les **contrats d’API** et la **logique scientifique** évoluent côté backend ; le frontend adapte les formulaires et les adaptateurs de graphiques sans mélanger le calcul dans l’UI.
+
+---
+
+## Prérequis
+
+- **Node.js** 18 ou supérieur (recommandé : LTS actuelle).
+- **Python** 3.10+ avec un environnement virtuel.
+
+---
+
+## Lancer le frontend en local
+
 ```bash
-# Cloner le projet
-git clone [https://github.com/TonNomUtilisateur/AutoLab.git](https://github.com/TonNomUtilisateur/AutoLab.git)
-cd AutoLab
-
-# --- Installation Backend ---
-cd backend
-python -m venv venv
-# Windows :
-.\venv\Scripts\activate
-# Mac/Linux :
-source venv/bin/activate
-
-pip install fastapi uvicorn numpy scipy control matplotlib
-
-# --- Installation Frontend ---
-cd ../frontend
+cd frontend
 npm install
+npm run dev
+```
+
+L’application est servie par défaut sur **http://localhost:3000** (`/` pour l’espace simulation, `/modelisation` pour la modélisation par blocs).
+
+Autres scripts utiles :
+
+```bash
+npm run build   # build de production
+npm run start   # serveur Next après build
+npm run lint    # ESLint
+```
+
+---
+
+## Lancer le backend en local
+
+Depuis la **racine du dépôt** (le dossier qui contient `backend/` et `frontend/`), avec l’environnement virtuel activé et les dépendances installées :
+
+```bash
+pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+L’API est alors exposée (selon configuration) sur le port **8000**. Le frontend doit pointer vers cette base d’URL (variables d’environnement ou client API du projet, selon votre branche).
+
+> **Note Windows** : le script `START.bat` à la racine peut lancer backend et frontend dans des fenêtres séparées si un environnement `venv` est déjà en place à la racine ; adaptez les chemins et la commande `uvicorn` si votre arborescence diffère.
+
+---
+
+## Déploiement
+
+- **Frontend** : déployable comme application Next.js statique/Node sur Vercel, Azure Static Web Apps, ou tout hébergeur compatible Node 18+.
+- **Backend** : conteneur ou service Python (Uvicorn derrière un reverse proxy), avec variables d’environnement pour CORS, secrets et URL du frontend.
+- En production, aligner **CORS**, **HTTPS** et la **base URL** du client API sur l’origine réelle du frontend.
+
+---
+
+## Licence et contribution
+
+Les modalités exactes dépendent du dépôt public ou privé : consultez le fichier `LICENSE` s’il est présent, et les consignes d’équipe pour les contributions.
+
+---
+
+*AutoLab Pro — plateforme de simulation pour l’automatique, interface française, architecture prête pour la démo et l’industrialisation progressive.*

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import axios from 'axios';
 import {
   postSimulateFirstOrder,
@@ -19,6 +19,81 @@ import {
   buildFrequencyPayload,
 } from '@/features/simulation-workspace/model/simulationModel';
 import { exportSimulationCSV } from '@/features/charts/exporters/csvExporter';
+
+export type SimulationHistoryEntry = {
+  key: string;
+  sessionIndex: number;
+  modeLabel: string;
+  timeLabel: string;
+  summary: string;
+  resultAvailable: boolean;
+};
+
+function frNum(n: number, maxDigits = 3): string {
+  return n.toLocaleString('fr-FR', {
+    maximumFractionDigits: maxDigits,
+    minimumFractionDigits: 0,
+  });
+}
+
+function modeDisplayName(systemType: SimulationSystemType): string {
+  switch (systemType) {
+    case 'first':
+      return '1er ordre';
+    case 'second':
+      return '2e ordre';
+    case 'general':
+      return 'Ordre N';
+    case 'pid':
+      return 'PID';
+    case 'bode':
+      return 'Bode';
+    case 'nyquist':
+      return 'Nyquist';
+    case 'black':
+      return 'Black';
+    default:
+      return systemType;
+  }
+}
+
+function buildHistorySummary(
+  systemType: SimulationSystemType,
+  params: {
+    gain: number;
+    tau: number;
+    duration: number;
+    omega: number;
+    zeta: number;
+    kp: number;
+    ki: number;
+    kd: number;
+    numStr: string;
+    denStr: string;
+  }
+): string {
+  const { gain, tau, duration, omega, zeta, kp, ki, kd, numStr, denStr } = params;
+
+  if (systemType === 'first') {
+    return `K=${frNum(gain)} | τ=${frNum(tau)} s`;
+  }
+  if (systemType === 'second') {
+    return `ζ=${frNum(zeta)} | ωn=${frNum(omega)}`;
+  }
+  if (systemType === 'general') {
+    const n =
+      numStr.split(',').filter((s) => s.trim().length > 0 && !isNaN(parseFloat(s.trim())))
+        .length;
+    const m =
+      denStr.split(',').filter((s) => s.trim().length > 0 && !isNaN(parseFloat(s.trim())))
+        .length;
+    return `n=${n} · m=${m} · T=${frNum(duration)} s`;
+  }
+  if (systemType === 'pid') {
+    return `Kp=${frNum(kp)} | Ki=${frNum(ki)} | Kd=${frNum(kd)}`;
+  }
+  return `K=${frNum(gain)} | ζ=${frNum(zeta)} | ωn=${frNum(omega)}`;
+}
 
 export function useSimulationWorkspace() {
   const [systemType, setSystemType] =
@@ -42,6 +117,8 @@ export function useSimulationWorkspace() {
   const [loading, setLoading] = useState(false);
   const [comparisons, setComparisons] = useState<Array<any>>([]);
   const [simulationError, setSimulationError] = useState<string | null>(null);
+  const [simulationHistory, setSimulationHistory] = useState<SimulationHistoryEntry[]>([]);
+  const simulationHistoryCounterRef = useRef(0);
 
   const formatSimulationError = (error: unknown): string => {
     if (!navigator.onLine) {
@@ -130,6 +207,34 @@ export function useSimulationWorkspace() {
         response = await postSimulateFrequency(payload);
       }
       setResult(response.data);
+
+      simulationHistoryCounterRef.current += 1;
+      const sessionIndex = simulationHistoryCounterRef.current;
+      const timeLabel = new Date().toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      const summary = buildHistorySummary(systemType, {
+        gain,
+        tau,
+        duration,
+        omega,
+        zeta,
+        kp,
+        ki,
+        kd,
+        numStr,
+        denStr,
+      });
+      const entry: SimulationHistoryEntry = {
+        key: `${sessionIndex}-${Date.now()}`,
+        sessionIndex,
+        modeLabel: modeDisplayName(systemType),
+        timeLabel,
+        summary,
+        resultAvailable: true,
+      };
+      setSimulationHistory((prev) => [...prev, entry].slice(-50));
     } catch (error) {
       console.error(error);
       setSimulationError(formatSimulationError(error));
@@ -153,6 +258,10 @@ export function useSimulationWorkspace() {
   };
 
   const handleClearComparisons = () => setComparisons([]);
+
+  const handleClearSimulationHistory = () => {
+    setSimulationHistory([]);
+  };
 
   const handleExportCSV = () => {
     if (!result) return;
@@ -194,6 +303,8 @@ export function useSimulationWorkspace() {
     handleSimulate,
     handleFreeze,
     handleClearComparisons,
+    handleClearSimulationHistory,
+    simulationHistory,
     handleExportCSV,
   };
 }
