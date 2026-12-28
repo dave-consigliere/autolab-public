@@ -1,6 +1,6 @@
 import type { IconName } from "./Icon";
 
-export type SpaceId = "home" | "lab" | "blocks" | "learn" | "measures" | "digital" | "state" | "rigs";
+export type SpaceId = "home" | "lab" | "blocks" | "learn" | "measures" | "digital" | "state" | "phase" | "rigs";
 
 export interface Space {
   id: SpaceId;
@@ -26,5 +26,6 @@ export const TOOLS: Space[] = [
   { id: "measures", href: "/mesures", icon: "measures", title: "Mesures", short: "Mesures", text: "Un fichier CSV devient un modèle." },
   { id: "digital", href: "/numerique", icon: "chip", title: "Commande numérique", short: "Numérique", text: "Échantillonnage et programme Arduino.", carries: true },
   { id: "state", href: "/etat", icon: "matrix", title: "Espace d'état", short: "État", text: "Matrices, pôles, LQR et observateur.", carries: true },
+  { id: "phase", href: "/non-lineaire", icon: "phase", title: "Systèmes non linéaires", short: "Non linéaire", text: "Plan de phase, équilibres et cycles limites." },
   { id: "rigs", href: "/maquettes", icon: "rig", title: "Maquettes animées", short: "Maquettes", text: "Pendule, moteur, cuve et suspension." },
 ];

@@ -3,18 +3,18 @@ import {
   ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowLeftIcon, ArrowRightIcon, ArrowsOutSimpleIcon, ArrowSquareOutIcon, ArrowUUpLeftIcon, ArrowUUpRightIcon,
   BoundingBoxIcon, BracketsSquareIcon, CaretDownIcon, CaretRightIcon, ChartScatterIcon, CheckIcon, CircleHalfIcon, ClockCounterClockwiseIcon, CopyIcon,
   CpuIcon, ExportIcon, FileIcon, FlaskIcon, FlowArrowIcon, GraduationCapIcon, HouseIcon, ImageSquareIcon, LinkSimpleIcon, MagicWandIcon,
-  MagnifyingGlassIcon, MetronomeIcon, PauseIcon, PlayIcon, PushPinIcon, QuestionIcon, RowsIcon, SelectionPlusIcon, SelectionSlashIcon, SnowflakeIcon,
+  MagnifyingGlassIcon, MetronomeIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon, PushPinIcon, QuestionIcon, RowsIcon, SelectionPlusIcon, SelectionSlashIcon, SnowflakeIcon, SpiralIcon,
   SquaresFourIcon, StackIcon, TrashIcon, TreeStructureIcon, UploadSimpleIcon, WarningIcon, XIcon,
 } from "@phosphor-icons/react/dist/ssr";
 
 /** Pictogrammes de l'interface, tirés de Phosphor (licence MIT). */
 const INTERFACE = {
   home: HouseIcon, lab: FlaskIcon, blocks: FlowArrowIcon, learn: GraduationCapIcon, measures: ChartScatterIcon, chip: CpuIcon, matrix: BracketsSquareIcon,
-  rig: MetronomeIcon, tools: SquaresFourIcon, theme: CircleHalfIcon,
+  rig: MetronomeIcon, MinusIcon, tools: SquaresFourIcon, theme: CircleHalfIcon, phase: SpiralIcon, minus: MinusIcon, plus: PlusIcon,
   undo: ArrowUUpLeftIcon, redo: ArrowUUpRightIcon, tidy: TreeStructureIcon, trash: TrashIcon, copy: CopyIcon, rotate: ArrowClockwiseIcon, file: FileIcon,
   chevron: CaretRightIcon, down: CaretDownIcon, back: ArrowLeftIcon, direction: ArrowRightIcon, ArrowRightIcon, check: CheckIcon, close: XIcon, warning: WarningIcon, search: MagnifyingGlassIcon, help: QuestionIcon,
-  wand: MagicWandIcon, upload: UploadSimpleIcon, play: PlayIcon, pause: PauseIcon, reset: ArrowCounterClockwiseIcon, link: LinkSimpleIcon,
-  export: ExportIcon, picture: ImageSquareIcon, freeze: SnowflakeIcon, history: ClockCounterClockwiseIcon, examples: StackIcon,
+  wand: MagicWandIcon, upload: UploadSimpleIcon, play: PlayIcon, PlusIcon, pause: PauseIcon, reset: ArrowCounterClockwiseIcon, link: LinkSimpleIcon,
+  export: ExportIcon, picture: ImageSquareIcon, freeze: SnowflakeIcon, SpiralIcon, history: ClockCounterClockwiseIcon, examples: StackIcon,
   group: BoundingBoxIcon, ungroup: SelectionSlashIcon, open: ArrowSquareOutIcon, select: SelectionPlusIcon, pin: PushPinIcon, split: RowsIcon, expand: ArrowsOutSimpleIcon,
 } as const;
 

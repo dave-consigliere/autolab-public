@@ -4,7 +4,7 @@ Laboratoire virtuel d'automatique, en français et sans code. On règle un syst�
 
 ![Capture d'écran de l'accueil](docs/accueil.png)
 
-L'accueil (`/`) mène à trois espaces, **Laboratoire**, **Atelier de blocs** et **Apprendre**, et à quatre outils. Tous restent à portée d'un clic : un rail à gauche sur ordinateur, une barre en bas sur téléphone. Ils partagent le même moteur de calcul, exécuté dans le navigateur. La commande numérique et l'espace d'état s'ouvrent avec le réglage en cours du laboratoire. En revenant, on retrouve son travail.
+L'accueil (`/`) mène à trois espaces, **Laboratoire**, **Atelier de blocs** et **Apprendre**, et à cinq outils. Tous restent à portée d'un clic : un rail à gauche sur ordinateur, une barre en bas sur téléphone. Ils partagent le même moteur de calcul, exécuté dans le navigateur. La commande numérique et l'espace d'état s'ouvrent avec le réglage en cours du laboratoire. En revenant, on retrouve son travail.
 
 ## Laboratoire (`/laboratoire`)
 
@@ -22,7 +22,7 @@ L'accueil (`/`) mène à trois espaces, **Laboratoire**, **Atelier de blocs** et
 ![Capture d'écran du sommaire des TP, exercices, systèmes réels et maquettes](docs/apprendre.png)
 
 - **TP guidés** : 7 séances dans le laboratoire. Chaque objectif se valide en direct, avec un indice et une solution si besoin.
-- **Exercices corrigés** : 12 thèmes, avec de nouvelles valeurs à chaque essai. La correction reconnaît les erreurs classiques. Le numéro de l'énoncé est dans l'adresse (`#n12`) : toute une classe peut recevoir les mêmes valeurs.
+- **Exercices corrigés** : 14 thèmes, avec de nouvelles valeurs à chaque essai. La correction reconnaît les erreurs classiques. Le numéro de l'énoncé est dans l'adresse (`#n12`) : toute une classe peut recevoir les mêmes valeurs.
 - **Systèmes réels** : circuits RC et RLC, moteur, cuve, four, suspension, pendule inversé. Les grandeurs physiques donnent la fonction de transfert, pas à pas.
 - La progression reste dans le navigateur.
 
@@ -58,6 +58,17 @@ Dans le laboratoire, **Passer en espace d'état** écrit le système choisi sous
 - **Commande** : les pôles se déplacent à la souris ou au doigt. La commande optimale (LQR) et l'action intégrale sont à un clic.
 - **Observateur** : états réels et estimés superposés, avec la marge de phase qui reste.
 - **Calcul** : toutes les étapes, avec les valeurs saisies. L'adresse de la page contient le réglage complet.
+
+## Systèmes non linéaires (`/non-lineaire`)
+
+![Capture d'écran du plan de phase d'un pendule, avec ses équilibres et la frontière entre ses destins](docs/non-lineaire.png)
+
+Pendule, Van der Pol, Duffing, proies et prédateurs, deux cuves, ou vos propres équations.
+
+- **Plan de phase** : toucher le plan lance une trajectoire, et chaque départ se déplace à la souris ou au doigt. Une phrase dit ce qu'elle devient : elle se pose, rejoint un cycle limite, tourne sur une orbite fermée ou diverge.
+- **Équilibres** : trouvés et classés dans le cadre affiché (nœud, foyer, col, centre). Les pointillés rouges passent par les cols et séparent les départs qui n'ont pas le même destin.
+- **Linéarisation** : autour de l'équilibre choisi, avec le calcul des pentes. Le modèle se superpose au vrai système, et s'ouvre dans le laboratoire ou en espace d'état.
+- **Vos équations** : elles s'écrivent `-k*x1 - c*x2 + u`, et chaque lettre inconnue devient un curseur. Les fonctions acceptées sont affichées sous la saisie. L'adresse de la page contient le réglage complet.
 
 ## Maquettes animées (`/maquettes`)
 
@@ -160,12 +171,13 @@ cd frontend && npm test && npm run lint
 cd backend && pip install -r requirements-dev.txt && pytest
 ```
 
-Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`, à `sampled.fixtures.json` pour la commande numérique, à `state.fixtures.json` pour l'espace d'état, à `hybrid.fixtures.json` pour les blocs mathématiques et logiques et, pour les maquettes, à `frontend/features/maquettes/model/rigs.fixtures.json`. Ces fichiers sont produits par python-control et par une intégration numérique indépendante :
+Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`, à `sampled.fixtures.json` pour la commande numérique, à `state.fixtures.json` pour l'espace d'état, à `hybrid.fixtures.json` pour les blocs mathématiques et logiques, à `phase.fixtures.json` pour les systèmes non linéaires et, pour les maquettes, à `frontend/features/maquettes/model/rigs.fixtures.json`. Ces fichiers sont produits par python-control et par une intégration numérique indépendante :
 
 ```bash
 cd backend && python generate_fixtures.py
 python generate_sampled_fixtures.py  # commande numérique
 python generate_state_fixtures.py    # espace d'état
 python generate_hybrid_fixtures.py   # blocs mathématiques et logiques
+python generate_phase_fixtures.py    # systèmes non linéaires
 python generate_rig_fixtures.py      # maquettes animées
 ```

@@ -38,7 +38,7 @@ export interface Problem {
 export interface Exercise {
   id: string;
   title: string;
-  theme: "Réponse temporelle" | "Stabilité" | "Fréquentiel" | "Réglage";
+  theme: "Réponse temporelle" | "Stabilité" | "Fréquentiel" | "Réglage" | "Non linéaire";
   text: string;
   make: (r: Random) => Problem;
 }
@@ -350,6 +350,62 @@ export const EXERCISES: Exercise[] = [
           { text: "La boucle fermée est un premier ordre de constante de temps $1/(K_{i}·K)$, à fixer à un tiers du temps de réponse :", math: [`K_{i} = {3|K·T} = {3|${n(K)} × ${n(T)}} = ${n(ki)}`, `K_{p} = τ·K_{i} = ${n(kp)}`] },
         ],
         lab: { form: { kind: "first", K, tau, loop: true, kp: Number(kp.toPrecision(4)), ki: Number(ki.toPrecision(4)), kd: 0 }, view: "time" },
+      };
+    },
+  },
+  {
+    id: "point-fonctionnement", title: "Linéariser une cuve", theme: "Non linéaire", text: "Du point de fonctionnement à la fonction de transfert.",
+    make: ({ pick }) => {
+      const S = pick([0.5, 1, 2, 4]);
+      const a = pick([0.2, 0.4, 0.5, 0.8]);
+      const h = pick([0.25, 0.64, 2.25, 4]);
+      const q = Number((a * Math.sqrt(h)).toPrecision(6));
+      const K = (2 * Math.sqrt(h)) / a;
+      const tau = S * K;
+      return {
+        text: `Une cuve de section ${n(S)} m² reçoit un débit $q$ et se vide par le fond. Le débit d'équilibre est $q_{0} = ${n(q)}$ m³/s, et on étudie les petites variations du niveau $h$ :`, math: [`${n(S)}·ḣ = q − ${n(a)}·√{h}`],
+        fields: [
+          { label: "Niveau d'équilibre", unit: "m", answer: h, tolerance: 0.03, traps: [{ value: q / a, message: "C'est la racine du niveau : il reste à l'élever au carré." }] },
+          { label: "Gain K autour de ce point", answer: K, tolerance: 0.03, traps: [
+            { value: Math.sqrt(h) / a, message: "Il manque le facteur 2 de la dérivée : la pente de √h est 1/(2√h)." },
+            { value: a / (2 * Math.sqrt(h)), message: "C'est la pente du débit de fuite. Le gain statique est son inverse." },
+          ] },
+          { label: "Constante de temps", unit: "s", answer: tau, tolerance: 0.03, traps: [{ value: tau / 2, message: "Il manque le facteur 2 de la dérivée : la pente de √h est 1/(2√h)." }] },
+        ],
+        hint: "À l'équilibre $ḣ = 0$. Ensuite, remplacez $√{h}$ par sa tangente, de pente $1/(2√{h_{0}})$.",
+        solution: [
+          { text: "À l'équilibre, ce qui entre est égal à ce qui sort :", math: [`√{h_{0}} = {${n(q)}|${n(a)}} = ${n(Math.sqrt(h))}`, `h_{0} = ${n(h)}\u202fm`] },
+          { text: "Près de ce point, le débit de fuite suit sa tangente :", math: [`R = {${n(a)}|2√{h_{0}}} = ${n(1 / K)}`] },
+          { text: "Les petites variations obéissent à un premier ordre :", math: [`${n(S)}·ẋ = u − ${n(1 / K)}·x`] },
+          { text: "On lit le gain et la constante de temps :", math: [`K = {1|R} = ${n(K)}`, `τ = {${n(S)}|R} = ${n(tau)}\u202fs`] },
+          { text: "À un autre niveau, K et τ changent : un réglage fait ici ne vaut que près de ce point." },
+        ],
+        lab: { form: { kind: "first", K: Number(K.toPrecision(5)), tau: Number(tau.toPrecision(5)) }, view: "time" },
+      };
+    },
+  },
+  {
+    id: "nature-equilibre", title: "Nature d'un équilibre", theme: "Non linéaire", text: "Ce que les pôles disent des trajectoires voisines.",
+    make: ({ pick }) => {
+      const i = pick([0, 1, 2]);
+      const [trace, det] = [
+        pick([[-3, 2], [-4, 3], [-5, 4], [-5, 6]]), pick([[-2, 5], [-2, 10], [-4, 13], [-1, 4]]), pick([[-1, -2], [1, -2], [2, -3], [-3, -4]]),
+      ][i];
+      const [p, q] = [trace, -det];
+      const delta = trace * trace - 4 * det;
+      const roots = [(trace - Math.sqrt(Math.max(0, delta))) / 2, (trace + Math.sqrt(Math.max(0, delta))) / 2];
+      return {
+        text: "Autour d'un équilibre, un système non linéaire se linéarise ainsi :", math: [`A = ⟦0&1;${n(q)}&${n(p)}⟧`],
+        fields: [{ label: "Quelle est la nature de cet équilibre ?", choices: ["Nœud stable", "Foyer stable", "Col, instable"], answer: i }],
+        hint: "Les pôles sont les racines de $s^{2} − T·s + D$, avec $T$ la somme de la diagonale et $D$ le déterminant.",
+        solution: [
+          { text: "La somme de la diagonale et le déterminant donnent le polynôme caractéristique :", math: [`T = ${n(trace)},   D = ${n(det)}`, `s^{2} ${trace < 0 ? "+" : "−"} ${Math.abs(trace) === 1 ? "" : `${n(Math.abs(trace))} `}s ${det < 0 ? "−" : "+"} ${n(Math.abs(det))} = 0`] },
+          { text: "Le discriminant :", math: [`Δ = T^{2} − 4D = ${n(delta)}`] },
+          i === 1
+            ? { text: "Il est négatif : les pôles sont complexes, à partie réelle négative. Les trajectoires arrivent en tournant, c'est un foyer stable.", math: [`s = ${n(trace / 2)} ± ${n(Math.sqrt(-delta) / 2)}\u202fj`] }
+            : { text: i === 0 ? "Il est positif, et les deux pôles réels sont négatifs. Les trajectoires arrivent sans tourner, c'est un nœud stable." : "Il est positif, et les pôles réels sont de signes contraires. Les trajectoires approchent puis repartent : c'est un col, instable.", math: [`s_{1} = ${n(roots[0])},   s_{2} = ${n(roots[1])}`] },
+        ],
+        lab: { form: { kind: "general", numText: "1", denText: `1, ${-trace}, ${det}` }, view: "evans" },
       };
     },
   },
