@@ -4,14 +4,13 @@ import { clsx } from "clsx";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import type { Run } from "@/features/charts/components/charts";
 import { downloadCsv } from "@/features/charts/exporters/download";
-import { AppHeader } from "@/shared/components/AppHeader";
-import { Fraction } from "@/shared/components/Fraction";
+import { AppNav } from "@/shared/components/AppNav";
 import { Icon } from "@/shared/components/Icon";
 import { Menu, MenuItem } from "@/shared/components/Menu";
-import { FOCUS, TOOL, TOOLBAR } from "@/shared/components/ui";
-import { Analysis, formatNumber, formatPoly } from "@/shared/lib/engine";
+import { FOCUS, TOOL } from "@/shared/components/ui";
+import type { Analysis } from "@/shared/lib/engine";
 import { MAX_FROZEN, useSimulationWorkspace } from "../hooks/useSimulationWorkspace";
-import { labLink, readLabLink } from "../model/link";
+import { labLink, readLabLink, settingOf } from "../model/link";
 import { Preset, PRESETS, VIEWS } from "../model/presets";
 import { downloadReport } from "../model/simulationReport";
 import { DetailPanels, TimePanel } from "./ChartArea";
@@ -20,6 +19,9 @@ import Controls from "./Controls";
 import { PrintReport } from "./PrintReport";
 import Results from "./Results";
 import { ComparisonPanel, HistoryList } from "./SessionPanels";
+
+/** Entre 1024 et 1560 px, les vues et les outils tiennent sur une ligne si les outils perdent leur nom. */
+const ROOMY = "hidden sm:inline lg:hidden min-[97.5rem]:inline";
 
 export type WorkspaceState = ReturnType<typeof useSimulationWorkspace>;
 
@@ -44,17 +46,20 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
 
   const tools = (
     <>
-      <Menu label="Exemples" icon="examples" compact>
-        {(close) => PRESETS.map((p) => (
-          <MenuItem key={p.title} title={p.title} text={p.text} active={p.view === view && JSON.stringify(p.form) === current} onClick={() => {
-            ws.applyPreset(p);
-            close();
-          }} />
-        ))}
-      </Menu>
-      <button type="button" className={TOOL} onClick={ws.freeze} disabled={Boolean(error) || frozen.length >= MAX_FROZEN}
-        title={`Garde cette courbe pour la comparer (${MAX_FROZEN} au maximum)`}><Icon name="freeze" />Geler</button>
-      <Menu label="Historique" icon="history" compact align="right">
+      {/* Un exemple effacerait le réglage de départ d'un TP. */}
+      {!guide && (
+        <Menu label="Exemples" icon="examples" labelClass="hidden sm:inline lg:hidden min-[83.75rem]:inline">
+          {(close) => PRESETS.map((p) => (
+            <MenuItem key={p.title} title={p.title} text={p.text} active={p.view === view && JSON.stringify(p.form) === current} onClick={() => {
+              ws.applyPreset(p);
+              close();
+            }} />
+          ))}
+        </Menu>
+      )}
+      <button type="button" aria-label="Geler" className={TOOL} onClick={ws.freeze} disabled={Boolean(error) || frozen.length >= MAX_FROZEN}
+        title={`Garde cette courbe pour la comparer (${MAX_FROZEN} au maximum)`}><Icon name="freeze" /><span className="lg:hidden min-[97.5rem]:inline">Geler</span></button>
+      <Menu label="Historique" icon="history" labelClass={ROOMY} align="right">
         {(close) => (
           <HistoryList history={ws.history} onClear={ws.clearHistory} onRestore={(h) => {
             ws.restore(h);
@@ -62,7 +67,7 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
           }} />
         )}
       </Menu>
-      <Menu label="Exporter" icon="export" compact align="right" width="w-64">
+      <Menu label="Exporter" icon="export" labelClass={ROOMY} align="right" width="w-64">
         {(close) => (
           <>
             <MenuItem title="Copier le lien" text="Ce réglage exact, à envoyer à un camarade." onClick={() => {
@@ -89,16 +94,16 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
 
   return (
     <>
-      <AppHeader space={guide ? "learn" : "lab"} setting={guide ? undefined : labLink(ws.form).slice(1)}><div className="hidden items-center gap-0.5 lg:flex">{tools}</div></AppHeader>
-      {toast && <p role="status" className="pop fixed top-17 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-center text-sm text-surface shadow-float">{toast}</p>}
+      <AppNav space={guide ? "learn" : "lab"} setting={guide ? undefined : settingOf(labLink(ws.form))} />
+      {toast && <p role="status" className="pop fixed top-4 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-center text-sm text-surface shadow-float">{toast}</p>}
       {report && <PrintReport a={a} runs={runs} onDone={() => setReport(false)} />}
       {guide && <div className="px-3 pt-3 lg:px-4 lg:pt-4 xl:hidden">{guide(ws, a)}</div>}
       {/* Sur mobile : vues, courbe épinglée, réglages puis analyse. */}
       <main className="mx-auto grid max-w-[1800px] grid-cols-[minmax(0,1fr)] items-start gap-3 p-3 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-4 lg:p-4 xl:grid-cols-[18rem_minmax(0,1fr)_18rem]">
-        <aside aria-label="Réglages" className="order-3 min-w-0 lg:sticky lg:top-18 lg:order-none lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto xl:row-span-1">
-          <Controls form={ws.form} patch={ws.patch} duration={a.scenario.duration} tuner={guide ? undefined : {
-            digital: `/numerique${labLink(ws.form).slice(1)}`,
-            state: `/etat${labLink(ws.form).slice(1)}`,
+        <aside aria-label="Réglages" className="order-3 min-w-0 lg:sticky lg:top-4 lg:order-none lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:rounded-[18px] xl:row-span-1">
+          <Controls a={a} form={ws.form} patch={ws.patch} duration={a.scenario.duration} tuner={guide ? undefined : {
+            digital: `/numerique${settingOf(labLink(ws.form))}`,
+            state: `/etat${settingOf(labLink(ws.form))}`,
             open: () => setTuner("open"),
             panel: tuner && <AutoTune form={ws.form} a={a} reveal={tuner === "reveal"} onClose={() => setTuner(null)} onApply={(p) => {
               // L'ancien réglage reste affiché à côté du nouveau.
@@ -110,23 +115,22 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
 
         <div className="contents min-w-0 lg:grid lg:gap-3">
           <div className="order-1 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 lg:order-none">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
               <div role="group" aria-label="Vue" className="segmented max-w-full overflow-x-auto">
                 {VIEWS.map(([id, name]) => (
                   <button key={id} type="button" aria-pressed={view === id} onClick={() => ws.setView(id)}
-                    className={clsx("px-3 py-1.5 whitespace-nowrap", FOCUS)}>
+                    className={clsx("px-3 py-1.5 whitespace-nowrap lg:px-2.5 min-[97.5rem]:px-3", FOCUS)}>
                     {name}
                   </button>
                 ))}
               </div>
-              <div className={clsx(TOOLBAR, "lg:hidden")}>{tools}</div>
-              <SystemLine a={a} />
+              <div className="flex items-center gap-0.5 max-lg:-ml-1.5">{tools}</div>
             </div>
             {error && <p role="alert" className="rounded-xl border border-bad bg-surface px-3 py-2 text-sm text-bad">{error} Les courbes affichées sont celles du dernier réglage valable.</p>}
           </div>
 
           {temporal && (
-            <div className={clsx("order-2 min-w-0 max-lg:sticky max-lg:top-14 max-lg:z-30 lg:order-none", stale)}>
+            <div className={clsx("order-2 min-w-0 max-lg:sticky max-lg:top-0 max-lg:z-30 lg:order-none", stale)}>
               <TimePanel runs={runs} view={view} cursor={t} onCursor={setT} />
             </div>
           )}
@@ -172,7 +176,7 @@ function useLabLink(apply: (got: NonNullable<ReturnType<typeof readLabLink>>) =>
     const timer = setTimeout(() => {
       if (window.location.hash || !keeps) return receive();
       try {
-        const got = readLabLink((sessionStorage.getItem(STORE) ?? "").slice(1));
+        const got = readLabLink(settingOf(sessionStorage.getItem(STORE) ?? ""));
         if (got) latest.current(got);
       } catch {
         // Stockage indisponible : on part du réglage de base.
@@ -206,24 +210,4 @@ async function copyLink(link: string, notify: (text: string | null) => void) {
   } catch {
     window.prompt("Copiez ce lien :", url);
   }
-}
-
-/** Le système étudié, écrit comme dans le cours. */
-export function SystemLine({ a }: { a: Analysis }) {
-  const { plant, pid } = a.scenario;
-  return (
-    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 overflow-x-auto px-1 font-math text-[17px]">
-      <span className="flex items-center gap-2">
-        <span><i>G</i>(<i>s</i>) =</span> <Fraction num={formatPoly(plant.num)} den={formatPoly(plant.den)} />
-        {plant.delay > 0 && <span>· <i>e</i><sup>−{formatNumber(plant.delay)}<i>s</i></sup></span>}
-      </span>
-      {pid && (
-        <span className="flex items-center gap-2">
-          <span><i>C</i>(<i>s</i>) =</span> {formatNumber(pid.kp)}
-          {pid.ki !== 0 && <> + <Fraction num={formatNumber(pid.ki)} den="s" /></>}
-          {pid.kd !== 0 && <> + <Fraction num={formatPoly([pid.kd, 0])} den={formatPoly([pid.tf, 1])} /></>}
-        </span>
-      )}
-    </p>
-  );
 }

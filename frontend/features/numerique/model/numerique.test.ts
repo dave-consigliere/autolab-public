@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildScenario, DEFAULT_FORM, Form } from "@/features/simulation-workspace/model/form";
-import { labLink, readLabLink } from "@/features/simulation-workspace/model/link";
+import { labLink, readLabLink, settingOf } from "@/features/simulation-workspace/model/link";
 import { analyse, analyseSampled, Discretization, loopRadius, Sampling, simulateSampled } from "@/shared/lib/engine";
 import { arduinoCode } from "./arduino";
 import { advise, comparison, digitalLink, digitalSteps, EXAMPLE, Loop, METHODS, niceBelow, readSampling } from "./digital";
@@ -90,7 +90,7 @@ describe("page", () => {
     const hash = digitalLink(form, s).replace("/numerique", "");
     expect(readLabLink(hash)?.form).toEqual(form);
     expect(readSampling(hash)).toEqual(s);
-    expect(readSampling(labLink(form).slice(1))).toEqual({ late: false });
+    expect(readSampling(settingOf(labLink(form)))).toEqual({ late: false });
     expect(readSampling("#reglage?te=-3&methode=x")).toEqual({ late: false });
   });
 

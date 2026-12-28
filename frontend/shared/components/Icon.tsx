@@ -1,5 +1,8 @@
 /** Pictogrammes au trait, sur une grille de 24. */
 const PATHS = {
+  home: "M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-6h4v6",
+  learn: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
+  blocks: "M3 5h7v6H3zM14 13h7v6h-7zM10 8h4a3 3 0 0 1 3 3v2",
   undo: "M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2",
   redo: "m15 7 5 5-5 5M20 12H10a5 5 0 0 0 0 10h2",
   tidy: "M3 5h7v5H3zM14 5h7v5h-7zM14 15h7v5h-7zM10 7.5h4M17.5 10v5",

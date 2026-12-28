@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ReactNode, useSyncExternalStore } from "react";
 import { Materials, SCENES, VIEW } from "@/features/maquettes/components/scenes";
 import { initial, Rig, RIGS } from "@/features/maquettes/model/rigs";
-import { AppHeader } from "@/shared/components/AppHeader";
+import { AppNav } from "@/shared/components/AppNav";
 import { Icon } from "@/shared/components/Icon";
 import { PageHead } from "@/shared/components/PageHead";
 import { FOCUS, PRIMARY } from "@/shared/components/ui";
@@ -42,7 +42,7 @@ export default function LearnHome({ curves }: { curves: Record<string, string> }
   const themes = [...new Set(EXERCISES.map((e) => e.theme))];
   return (
     <>
-      <AppHeader space="learn" />
+      <AppNav space="learn" />
       <main className="mx-auto max-w-6xl px-4 py-5 lg:py-8">
         <PageHead title="Apprendre en manipulant" text="Des TP guidés, des exercices corrigés et des systèmes réels. Tout se calcule sous vos yeux.">
           {next && <Link href={`/apprendre/tp/${next.id}`} className={clsx(PRIMARY, "gap-2")}>{passed.tp![0] ? "Continuer" : "Commencer"} : TP {TPS.indexOf(next) + 1}<Icon name="chevron" /></Link>}

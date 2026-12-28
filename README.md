@@ -2,11 +2,13 @@
 
 Laboratoire virtuel d'automatique, en français et sans code. On règle un système avec des curseurs, et toutes les vues réagissent en même temps.
 
-![Capture d'écran d'AutoLab Pro](docs/capture.png)
+![Capture d'écran de l'accueil](docs/accueil.png)
 
-Trois espaces, **Laboratoire**, **Atelier de blocs** et **Apprendre**, et quatre outils, réunis dans le menu **Outils**, partagent le même moteur de calcul, exécuté dans le navigateur. Depuis le laboratoire, le menu ouvre la commande numérique et l'espace d'état avec le réglage en cours. En revenant, on retrouve son travail.
+L'accueil (`/`) mène à trois espaces, **Laboratoire**, **Atelier de blocs** et **Apprendre**, et à quatre outils. Tous restent à portée d'un clic : un rail à gauche sur ordinateur, une barre en bas sur téléphone. Ils partagent le même moteur de calcul, exécuté dans le navigateur. La commande numérique et l'espace d'état s'ouvrent avec le réglage en cours du laboratoire. En revenant, on retrouve son travail.
 
-## Laboratoire principal (`/`)
+## Laboratoire (`/laboratoire`)
+
+![Capture d'écran du laboratoire](docs/capture.png)
 
 - **Partir d'un exemple**, ou choisir un procédé : 1er ordre, 2nd ordre, intégrateur ou fonction de transfert d'ordre N, avec un retard pur. L'ordre N s'écrit `(s+1)(s^2+2s+5)` ou `1, 2, 5`.
 - **Le réguler** avec un PID à dérivée filtrée, une limite de commande, un anti-emballement et une perturbation.
@@ -88,6 +90,12 @@ Avec un retard ou une saturation, la réponse est calculée pas à pas. La stabi
 
 Avec un bloc mathématique ou logique, le calcul est aussi pas à pas : chaque seuil franchi est daté et le pas s'y arrête. Si ce bloc est dans une boucle, il n'y a plus de pôles : le verdict décrit ce qui est observé sur la durée simulée (se stabilise, oscille, diverge), avec l'amplitude et la période d'un cycle limite.
 
+## Style
+
+Les couleurs sont des variables CSS en tête de `app/globals.css`, pour les thèmes clair et sombre. L'encre sert à la navigation et aux actions principales, le bleu au signal : courbes, curseurs, liens. Les autres teintes sont réservées aux familles de blocs et aux verdicts.
+
+Les liens envoyés avant la page d'accueil (`/#reglage?…`) ouvrent toujours le laboratoire.
+
 ## Aperçu des liens partagés
 
 Un lien envoyé sur WhatsApp, Teams ou LinkedIn s'affiche avec une image, un titre et une phrase propres à la page. Les images sont dessinées à la construction du site : chaque page a son `opengraph-image.tsx`, sur le modèle commun de `shared/preview`, et les courbes viennent du moteur de calcul. Une nouvelle page sans ce fichier reprend l'image de l'accueil.
@@ -106,6 +114,7 @@ Un lien envoyé sur WhatsApp, Teams ou LinkedIn s'affiche avec une image, un tit
 | Dossier | Rôle |
 | --- | --- |
 | `frontend/shared/lib/engine` | Moteur de calcul en TypeScript, y compris les schémas-blocs (`diagram.ts`) |
+| `frontend/features/accueil` | Page d'accueil |
 | `frontend/features/simulation-workspace` | Laboratoire principal |
 | `frontend/features/numerique` | Commande numérique et programme Arduino |
 | `frontend/features/etat` | Espace d'état : retour d'état, LQR et observateur |
@@ -114,6 +123,7 @@ Un lien envoyé sur WhatsApp, Teams ou LinkedIn s'affiche avec une image, un tit
 | `frontend/features/apprendre` | TP, exercices et systèmes réels |
 | `frontend/features/modelisation` | Atelier de blocs (React Flow) |
 | `frontend/features/charts` | Graphiques SVG et exports |
+| `frontend/shared/components/spaces.ts` | Liste des espaces, lue par la navigation et l'accueil |
 | `backend/app` | API FastAPI et python-control, facultative pour le site : routes, schémas, services, calcul, validation |
 
 ## Installation

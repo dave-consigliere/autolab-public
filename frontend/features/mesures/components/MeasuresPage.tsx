@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx";
 import { useEffect, useMemo, useState } from "react";
-import { AppHeader } from "@/shared/components/AppHeader";
+import { AppNav } from "@/shared/components/AppNav";
 import { PageHead } from "@/shared/components/PageHead";
 import { BUTTON, CARD } from "@/shared/components/ui";
 import { useJob } from "@/shared/hooks/useJob";
@@ -64,7 +64,7 @@ export default function MeasuresPage() {
 
   return (
     <>
-      <AppHeader space="measures" />
+      <AppNav space="measures" />
       <main className={clsx("mx-auto px-4 py-5", source ? "max-w-[1500px]" : "max-w-4xl")}>
         <PageHead title="Partir de vos mesures" text={source ? source.name : "Importez un essai réel. AutoLab en tire un modèle, que vous pouvez ensuite régler dans le laboratoire."}>
           {source && <button type="button" onClick={close} className={clsx(BUTTON, "!rounded-xl !py-2")}>Changer de fichier</button>}

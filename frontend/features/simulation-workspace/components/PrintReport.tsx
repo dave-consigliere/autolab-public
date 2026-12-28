@@ -9,7 +9,7 @@ import { Analysis, formatNumber } from "@/shared/lib/engine";
 import { details, stabilityProof } from "../model/details";
 import { explain, measures } from "../model/explain";
 import { Proof } from "./Results";
-import { SystemLine } from "./Workspace";
+import { SystemLine } from "./SystemLine";
 
 const idle = () => {};
 

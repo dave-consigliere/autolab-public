@@ -131,7 +131,7 @@ function Guide({ tp, step, ws, a, done, answer, feedback, help, onReached, onAns
       {"goal" in s && (
         // Sur petit écran, les réglages sont loin de la consigne : l'objectif reste visible en bas.
         <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className={clsx("fixed inset-x-3 bottom-3 z-40 rounded-2xl px-4 py-2.5 text-left text-sm shadow-float xl:hidden", FOCUS, ok ? "bg-good font-medium text-surface" : "border border-line bg-surface")}>
+          className={clsx("fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 lg:bottom-3 lg:left-24 rounded-2xl px-4 py-2.5 text-left text-sm shadow-float xl:hidden", FOCUS, ok ? "bg-good font-medium text-surface" : "border border-line bg-surface")}>
           {ok ? "✓ Objectif atteint. Continuer" : <><span className="text-ink-2">Objectif : </span>{s.goal}</>}
         </button>
       )}

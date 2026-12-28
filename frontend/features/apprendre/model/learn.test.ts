@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildScenario, DEFAULT_FORM, Form } from "@/features/simulation-workspace/model/form";
-import { labLink, readLabLink } from "@/features/simulation-workspace/model/link";
+import { labLink, readLabLink, settingOf } from "@/features/simulation-workspace/model/link";
 import { analyse, Analysis } from "@/shared/lib/engine";
 import { correct, EXERCISES, NumberField, random } from "./exercises";
 import { defaults, systemForm, SYSTEMS } from "./systems";
@@ -130,7 +130,7 @@ describe("lien vers le laboratoire", () => {
   it("redonne le même réglage", () => {
     for (const s of SYSTEMS) {
       const form = systemForm(s, defaults(s));
-      expect(readLabLink(labLink(form, "bode").slice(1))).toEqual({ form: { ...DEFAULT_FORM, ...form }, view: "bode", tune: false });
+      expect(readLabLink(settingOf(labLink(form, "bode")))).toEqual({ form: { ...DEFAULT_FORM, ...form }, view: "bode", tune: false });
     }
   });
   it("ignore les valeurs douteuses", () => {

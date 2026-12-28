@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, STIX_Two_Text } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Geist, Geist_Mono, STIX_Two_Text } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+/** Grands titres. */
+const display = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 /** Caractères mathématiques des formules. */
 const math = STIX_Two_Text({ variable: "--font-stix", subsets: ["latin", "greek"], style: ["normal", "italic"] });
 
@@ -20,6 +22,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+// La barre du bas tient compte de la zone réservée aux gestes du téléphone.
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#101216" };
+
 // Applique le thème avant le premier affichage.
 const themeScript = `try{var t=localStorage.getItem("theme")}catch(e){}
 document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")`;
@@ -30,7 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${math.variable} font-sans antialiased`}>{children}</body>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${math.variable} ${display.variable} font-sans antialiased`}>{children}</body>
     </html>
   );
 }

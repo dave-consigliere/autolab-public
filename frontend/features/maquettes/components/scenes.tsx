@@ -222,7 +222,7 @@ export function Materials() {
       {ramp("rig-metal", "var(--rig-light)", "var(--rig-shade)")}
       {ramp("rig-dark", "var(--rig-dark-1)", "var(--rig-dark-2)", true)}
       <linearGradient id="rig-metal-flat" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="640" y2="0"><stop offset="0" stopColor="var(--rig-light)" /><stop offset="1" stopColor="var(--rig-shade)" /></linearGradient>
-      <radialGradient id="rig-ball" cx="0.35" cy="0.28" r="0.9"><stop offset="0" stopColor="#a59dff" /><stop offset="0.55" stopColor="#5b50ea" /><stop offset="1" stopColor="#3b32b3" /></radialGradient>
+      <radialGradient id="rig-ball" cx="0.35" cy="0.28" r="0.9"><stop offset="0" stopColor="#a9d2ff" /><stop offset="0.55" stopColor="#2f86ee" /><stop offset="1" stopColor="#1450a8" /></radialGradient>
     </defs>
   );
 }

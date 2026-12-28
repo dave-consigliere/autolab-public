@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { buildScenario } from "@/features/simulation-workspace/model/form";
 import { readLabLink } from "@/features/simulation-workspace/model/link";
-import { AppHeader } from "@/shared/components/AppHeader";
+import { AppNav } from "@/shared/components/AppNav";
 import { Formula } from "@/shared/components/Formula";
 import { PageHead } from "@/shared/components/PageHead";
 import { SectionTitle } from "@/shared/components/SectionTitle";
@@ -72,7 +72,7 @@ export default function StatePage() {
 
   return (
     <>
-      <AppHeader space="state" />
+      <AppNav space="state" />
       <main className="mx-auto max-w-[1500px] px-4 py-5">
         <PageHead title="Espace d'état" text="Écrivez les matrices, déplacez les pôles, et voyez tous les états répondre." />
         {notice && <p role="status" className="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm">{notice}</p>}

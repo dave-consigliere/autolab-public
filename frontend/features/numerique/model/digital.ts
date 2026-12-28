@@ -1,4 +1,4 @@
-import { labLink } from "@/features/simulation-workspace/model/link";
+import { labLink, settingOf } from "@/features/simulation-workspace/model/link";
 import type { Form } from "@/features/simulation-workspace/model/form";
 import type { Step } from "@/shared/components/Steps";
 import {
@@ -19,7 +19,7 @@ export const EXAMPLE: Partial<Form> = { kind: "first", K: 2, tau: 1.5, loop: tru
 
 /** Adresse de la page avec un réglage du laboratoire et un échantillonnage. */
 export function digitalLink(form: Form, s: Sampling): string {
-  const link = `/numerique${labLink(form).slice(1)}`;
+  const link = `/numerique${settingOf(labLink(form))}`;
   const q = new URLSearchParams({ te: String(s.period), methode: s.method, ...(s.late && { calcul: "1" }) });
   return `${link}${link.endsWith("?") ? "" : "&"}${q}`;
 }

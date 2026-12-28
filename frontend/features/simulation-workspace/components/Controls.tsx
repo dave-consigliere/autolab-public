@@ -10,13 +10,16 @@ import { SectionTitle } from "@/shared/components/SectionTitle";
 import { Choice } from "@/shared/components/Choice";
 import { Icon, IconName } from "@/shared/components/Icon";
 import { BUTTON, CARD, FOCUS } from "@/shared/components/ui";
+import type { Analysis } from "@/shared/lib/engine";
+import { PidFormula, PlantFormula } from "./SystemLine";
 
 const KINDS: [PlantKind, string][] = [
   ["first", "1er ordre"], ["second", "2nd ordre"], ["integrator", "Intégrateur"], ["general", "Ordre N"],
 ];
 
 /** `tuner` : panneau de réglage automatique ouvert, bouton pour l'ouvrir, passage au numérique et à l'espace d'état. Absent pendant un TP. */
-export default function Controls({ form: f, patch, duration, tuner }: {
+export default function Controls({ a, form: f, patch, duration, tuner }: {
+  a: Analysis;
   form: Form;
   patch: (p: Partial<Form>) => void;
   duration: number;
@@ -27,7 +30,8 @@ export default function Controls({ form: f, patch, duration, tuner }: {
 
   return (
     <div className={clsx(CARD, "divide-y divide-line !py-0")}>
-      <Group title="Système G(s)">
+      <Group title="Système">
+        <p className="overflow-x-auto rounded-xl bg-field px-3 py-2.5"><PlantFormula plant={a.scenario.plant} /></p>
         <Choice options={KINDS} value={f.kind} onChange={(kind) => patch({ kind })} label="Type de procédé" />
         {f.kind === "general" ? (
           <>
@@ -54,6 +58,7 @@ export default function Controls({ form: f, patch, duration, tuner }: {
 
       <Group title="Régulation">
         <Choice options={[[0, "Procédé seul"], [1, "Boucle PID"]]} value={f.loop ? 1 : 0} onChange={(v) => patch({ loop: v === 1 })} label="Structure" />
+        {a.scenario.pid && <p className="overflow-x-auto rounded-xl bg-field px-3 py-2.5"><PidFormula pid={a.scenario.pid} /></p>}
         {tuner && (tuner.panel || (
           <button type="button" onClick={tuner.open} className={clsx(BUTTON, "flex items-center justify-center gap-2 !py-2")}><Icon name="wand" />Régler automatiquement</button>
         ))}

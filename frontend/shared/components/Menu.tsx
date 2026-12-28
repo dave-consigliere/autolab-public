@@ -32,10 +32,12 @@ export function useDismiss(open: boolean, close: () => void) {
 }
 
 /** Bouton qui ouvre un panneau. Sur petit écran, seul le pictogramme reste si `compact`. */
-export function Menu({ label, icon, compact, align = "left", width = "w-72", children }: {
+export function Menu({ label, icon, compact, labelClass = compact ? "hidden sm:inline" : undefined, align = "left", width = "w-72", children }: {
   label: string;
   icon: IconName;
   compact?: boolean;
+  /** Quand le nom s'affiche à côté du pictogramme. */
+  labelClass?: string;
   align?: "left" | "right";
   width?: string;
   children: (close: () => void) => ReactNode;
@@ -47,7 +49,7 @@ export function Menu({ label, icon, compact, align = "left", width = "w-72", chi
     <div ref={box} className="relative">
       <button type="button" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen(!open)} className={clsx(TOOL, open && "bg-accent-soft text-accent")}>
         <Icon name={icon} />
-        <span className={compact ? "hidden sm:inline" : undefined}>{label}</span>
+        <span className={labelClass}>{label}</span>
       </button>
       {open && (
         <div className={clsx("absolute top-full z-40 mt-2 max-h-[70vh] max-w-[calc(100vw-2rem)] overflow-y-auto panel pop p-1.5 !shadow-float", width, align === "right" ? "right-0" : "left-0")}>
