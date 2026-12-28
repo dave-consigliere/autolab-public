@@ -1,6 +1,6 @@
 import type { IconName } from "./Icon";
 
-export type SpaceId = "home" | "lab" | "blocks" | "learn" | "measures" | "digital" | "state" | "phase" | "rigs";
+export type SpaceId = "home" | "lab" | "blocks" | "learn" | "measures" | "digital" | "state" | "phase" | "rigs" | "teach";
 
 export interface Space {
   id: SpaceId;
@@ -28,4 +28,5 @@ export const TOOLS: Space[] = [
   { id: "state", href: "/etat", icon: "matrix", title: "Espace d'état", short: "État", text: "Matrices, pôles, LQR et observateur.", carries: true },
   { id: "phase", href: "/non-lineaire", icon: "phase", title: "Systèmes non linéaires", short: "Non linéaire", text: "Plan de phase, équilibres et cycles limites." },
   { id: "rigs", href: "/maquettes", icon: "rig", title: "Maquettes animées", short: "Maquettes", text: "Pendule, moteur, cuve et suspension." },
+  { id: "teach", href: "/enseignant", icon: "teach", title: "Espace enseignant", short: "Enseignant", text: "Un devoir par lien, les copies corrigées d'un coup." },
 ];

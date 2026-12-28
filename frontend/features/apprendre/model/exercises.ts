@@ -411,15 +411,16 @@ export const EXERCISES: Exercise[] = [
   },
 ];
 
-export type Feedback = { ok: true } | { ok: false; message: string };
+/** `trap` : rang de l'erreur classique reconnue. */
+export type Feedback = { ok: true } | { ok: false; message: string; trap?: number };
 
 /** Corrige une réponse, en reconnaissant les erreurs classiques. */
 export function correct(field: AnswerField, given: number): Feedback {
   if ("choices" in field) return given === field.answer ? { ok: true } : { ok: false, message: "Ce n'est pas cela." };
   const near = (target: number, tolerance: number) => Math.abs(given - target) <= Math.max(Math.abs(target) * tolerance, 1e-9);
   if (near(field.answer, field.tolerance)) return { ok: true };
-  const trap = field.traps?.find((t) => near(t.value, 0.02));
-  if (trap) return { ok: false, message: trap.message };
+  const trap = field.traps?.findIndex((t) => near(t.value, 0.02)) ?? -1;
+  if (trap >= 0) return { ok: false, message: field.traps![trap].message, trap };
   if (field.answer !== 0 && near(-field.answer, field.tolerance)) return { ok: false, message: "La valeur est bonne, mais pas le signe." };
   return { ok: false, message: given > field.answer ? "C'est trop grand." : "C'est trop petit." };
 }

@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { labLink } from "@/features/simulation-workspace/model/link";
-import { Formula, RichText } from "@/shared/components/Formula";
+import { RichText } from "@/shared/components/Formula";
 import { Steps } from "@/shared/components/Steps";
 import { BUTTON, FOCUS, PRIMARY } from "@/shared/components/ui";
 import { readNumber } from "@/shared/lib/number";
@@ -13,6 +13,7 @@ import { correct, Exercise, EXERCISES, Feedback, random } from "../model/exercis
 import { AnswerInput } from "./AnswerInput";
 import { LearnPage } from "./LearnPage";
 import { ResponseChart, useAnalysis } from "./ResponseChart";
+import { Statement } from "./Statement";
 
 const onHash = (listener: () => void) => {
   window.addEventListener("hashchange", listener);
@@ -61,9 +62,7 @@ function Attempt({ ex, number }: { ex: Exercise; number: number }) {
             window.location.hash = `n${1 + Math.floor(Math.random() * 999)}`;
           }}>Nouvelles valeurs</button>
         </div>
-        <p className="leading-relaxed"><RichText>{p.text}</RichText></p>
-        {p.math?.map((m) => <p key={m} className="overflow-x-auto py-4 text-center text-xl"><Formula>{m}</Formula></p>)}
-        {p.curve && a && <ResponseChart a={a} className="mt-4 h-64" />}
+        <Statement p={p} />
         {help && <p className="mt-4 rounded-xl bg-field px-4 py-3 text-sm leading-loose"><strong className="font-medium">Indice.</strong> <RichText>{p.hint}</RichText></p>}
       </section>
 

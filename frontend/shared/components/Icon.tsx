@@ -1,20 +1,20 @@
 import type { Icon as Drawing } from "@phosphor-icons/react";
 import {
   ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowLeftIcon, ArrowRightIcon, ArrowsOutSimpleIcon, ArrowSquareOutIcon, ArrowUUpLeftIcon, ArrowUUpRightIcon,
-  BoundingBoxIcon, BracketsSquareIcon, CaretDownIcon, CaretRightIcon, ChartScatterIcon, CheckIcon, CircleHalfIcon, ClockCounterClockwiseIcon, CopyIcon,
+  BoundingBoxIcon, BracketsSquareIcon, CaretDownIcon, CaretRightIcon, ChalkboardTeacherIcon, ChartScatterIcon, CheckIcon, CircleHalfIcon, ClockCounterClockwiseIcon, CopyIcon,
   CpuIcon, ExportIcon, FileIcon, FlaskIcon, FlowArrowIcon, GraduationCapIcon, HouseIcon, ImageSquareIcon, LinkSimpleIcon, MagicWandIcon,
-  MagnifyingGlassIcon, MetronomeIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon, PushPinIcon, QuestionIcon, RowsIcon, SelectionPlusIcon, SelectionSlashIcon, SnowflakeIcon, SpiralIcon,
+  MagnifyingGlassIcon, MetronomeIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon, PrinterIcon, PushPinIcon, QuestionIcon, RowsIcon, SelectionPlusIcon, SelectionSlashIcon, SnowflakeIcon, SpiralIcon,
   SquaresFourIcon, StackIcon, TrashIcon, TreeStructureIcon, UploadSimpleIcon, WarningIcon, XIcon,
 } from "@phosphor-icons/react/dist/ssr";
 
 /** Pictogrammes de l'interface, tirés de Phosphor (licence MIT). */
 const INTERFACE = {
   home: HouseIcon, lab: FlaskIcon, blocks: FlowArrowIcon, learn: GraduationCapIcon, measures: ChartScatterIcon, chip: CpuIcon, matrix: BracketsSquareIcon,
-  rig: MetronomeIcon, MinusIcon, tools: SquaresFourIcon, theme: CircleHalfIcon, phase: SpiralIcon, minus: MinusIcon, plus: PlusIcon,
+  rig: MetronomeIcon, MinusIcon, tools: SquaresFourIcon, theme: CircleHalfIcon, phase: SpiralIcon, minus: MinusIcon, plus: PlusIcon, teach: ChalkboardTeacherIcon,
   undo: ArrowUUpLeftIcon, redo: ArrowUUpRightIcon, tidy: TreeStructureIcon, trash: TrashIcon, copy: CopyIcon, rotate: ArrowClockwiseIcon, file: FileIcon,
   chevron: CaretRightIcon, down: CaretDownIcon, back: ArrowLeftIcon, direction: ArrowRightIcon, ArrowRightIcon, check: CheckIcon, close: XIcon, warning: WarningIcon, search: MagnifyingGlassIcon, help: QuestionIcon,
   wand: MagicWandIcon, upload: UploadSimpleIcon, play: PlayIcon, PlusIcon, pause: PauseIcon, reset: ArrowCounterClockwiseIcon, link: LinkSimpleIcon,
-  export: ExportIcon, picture: ImageSquareIcon, freeze: SnowflakeIcon, SpiralIcon, history: ClockCounterClockwiseIcon, examples: StackIcon,
+  export: ExportIcon, print: PrinterIcon, picture: ImageSquareIcon, freeze: SnowflakeIcon, SpiralIcon, history: ClockCounterClockwiseIcon, examples: StackIcon,
   group: BoundingBoxIcon, ungroup: SelectionSlashIcon, open: ArrowSquareOutIcon, select: SelectionPlusIcon, pin: PushPinIcon, split: RowsIcon, expand: ArrowsOutSimpleIcon,
 } as const;
 

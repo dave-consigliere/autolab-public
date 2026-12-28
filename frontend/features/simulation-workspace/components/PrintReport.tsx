@@ -1,10 +1,12 @@
 "use client";
 
-import { ReactNode, useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { BodeChart, NyquistChart, Run, TimeChart } from "@/features/charts/components/charts";
+import { Blank } from "@/shared/components/Blank";
 import { Steps } from "@/shared/components/Steps";
 import { VERDICTS } from "@/shared/components/VerdictBadge";
+import { usePrint } from "@/shared/hooks/usePrint";
 import { Analysis, formatNumber } from "@/shared/lib/engine";
 import { details, stabilityProof } from "../model/details";
 import { explain, measures } from "../model/explain";
@@ -15,20 +17,7 @@ const idle = () => {};
 
 /** Compte rendu sur papier : le navigateur l'imprime ou l'enregistre en PDF. */
 export function PrintReport({ a, runs, onDone }: { a: Analysis; runs: Run[]; onDone: () => void }) {
-  const done = useRef(onDone);
-  useEffect(() => {
-    done.current = onDone;
-  });
-  useEffect(() => {
-    const finish = () => done.current();
-    window.addEventListener("afterprint", finish);
-    // Laisse aux graphiques le temps de prendre leur taille.
-    const timer = setTimeout(() => window.print(), 300);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("afterprint", finish);
-    };
-  }, []);
+  usePrint(onDone);
 
   const { saturation, disturbance } = a.scenario;
   const { time, robust, robustTitle } = measures(a);
@@ -98,8 +87,6 @@ export function PrintReport({ a, runs, onDone }: { a: Analysis; runs: Run[]; onD
       </div>
     </article>, document.body);
 }
-
-const Blank = ({ label }: { label: string }) => <span className="flex flex-1 items-end gap-2">{label} : <span className="flex-1 border-b border-dotted border-ink-2" /></span>;
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return <section className="mb-5"><h2 className="mb-2 text-base font-semibold">{title}</h2>{children}</section>;
