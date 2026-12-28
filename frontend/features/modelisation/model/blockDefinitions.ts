@@ -1,6 +1,9 @@
 export type BlockKind =
   | "step-input" | "ramp" | "sine" | "disturbance" | "sum" | "gain" | "saturation" | "pid"
-  | "first-order" | "second-order" | "integrator" | "transfer" | "delay" | "scope";
+  | "first-order" | "second-order" | "integrator" | "transfer" | "delay" | "scope"
+  | "constant" | "pulse" | "product" | "function" | "minmax" | "dead-zone"
+  | "compare" | "gate" | "relay" | "switch" | "latch"
+  | "subsystem" | "inport" | "outport";
 
 export type Params = Record<string, number | string>;
 
@@ -11,7 +14,10 @@ export interface ParamField {
   unit?: string;
   above?: number;
   atLeast?: number;
+  atMost?: number;
   text?: boolean;
+  /** Choix dans une liste : valeur enregistrée et nom affiché. */
+  options?: [value: string, name: string][];
   /** Course du curseur : minimum, maximum, pas. La saisie au clavier peut en sortir. */
   range?: [number, number, number];
 }
@@ -22,9 +28,11 @@ export interface BlockDefinition {
   /** Nom de la palette. */
   short: string;
   description: string;
-  badge: "Source" | "Opérateur" | "Commande" | "Procédé" | "Mesure";
-  /** Entrées : une seule en général, trois pour le sommateur (gauche, bas, haut). */
-  inputs: 0 | 1 | 3;
+  badge: "Source" | "Opérateur" | "Commande" | "Procédé" | "Maths" | "Logique" | "Mesure" | "Structure";
+  /** Nombre d'entrées à la pose. Trois pour le sommateur (gauche, bas, haut). Voir `inputsOf` pour un bloc réglé. */
+  inputs: 0 | 1 | 2 | 3;
+  /** Repère écrit devant chaque entrée, quand leur ordre compte. */
+  marks?: string[];
   output: boolean;
   fields: ParamField[];
   defaults: Params;
@@ -38,6 +46,10 @@ export const BLOCKS: BlockDefinition[] = [
     inputs: 0, output: true, fields: [{ key: "amplitude", label: "Amplitude", range: [-5, 5, 0.1] }], defaults: { amplitude: 1 },
   },
   {
+    kind: "constant", label: "Constante", short: "Constante", description: "Une valeur fixe : seuil, niveau, coefficient.", badge: "Source",
+    inputs: 0, output: true, fields: [{ key: "amplitude", label: "Valeur", range: [-10, 10, 0.1] }], defaults: { amplitude: 1 },
+  },
+  {
     kind: "ramp", label: "Rampe", short: "Rampe", description: "Consigne qui monte à vitesse constante. Elle révèle l'erreur de traînage.", badge: "Source",
     inputs: 0, output: true, fields: [{ key: "slope", label: "Pente", unit: "/s", range: [-5, 5, 0.1] }], defaults: { slope: 1 },
   },
@@ -46,6 +58,15 @@ export const BLOCKS: BlockDefinition[] = [
     inputs: 0, output: true,
     fields: [{ key: "amplitude", label: "Amplitude", range: [-5, 5, 0.1] }, { key: "omega", label: "Pulsation ω", unit: "rad/s", above: 0, range: [0.1, 20, 0.1] }],
     defaults: { amplitude: 1, omega: 2 },
+  },
+  {
+    kind: "pulse", label: "Créneaux", short: "Créneaux", description: "Alterne entre 0 et l'amplitude. Le rapport cyclique est la part de la période passée en haut.", badge: "Source",
+    inputs: 0, output: true,
+    fields: [
+      { key: "amplitude", label: "Amplitude", range: [-5, 5, 0.1] }, { key: "period", label: "Période", unit: "s", above: 0, range: [0.1, 20, 0.1] },
+      { key: "duty", label: "Rapport cyclique", unit: "%", above: 0, atMost: 100, range: [5, 100, 5] },
+    ],
+    defaults: { amplitude: 1, period: 4, duty: 50 },
   },
   {
     kind: "disturbance", label: "Perturbation", short: "Perturbation", description: "Échelon qui arrive en cours de route.", badge: "Source",
@@ -105,6 +126,76 @@ export const BLOCKS: BlockDefinition[] = [
     kind: "scope", label: "Sortie / Scope", short: "Sortie", description: "Trace le signal qu'elle reçoit. Quatre au maximum.", badge: "Mesure",
     inputs: 1, output: false, fields: [], defaults: {},
   },
+  {
+    kind: "product", label: "Produit", short: "Produit", description: "Multiplie ou divise deux signaux.", badge: "Maths",
+    inputs: 2, output: true, fields: [{ key: "op", label: "Opération", options: [["mul", "a × b"], ["div", "a ÷ b"]] }], defaults: { op: "mul" }, marks: ["a", "b"],
+  },
+  {
+    kind: "function", label: "Fonction", short: "Fonction", description: "Applique une fonction au signal. La racine d'un nombre négatif vaut 0.", badge: "Maths",
+    inputs: 1, output: true,
+    fields: [{ key: "fn", label: "Fonction", options: [["abs", "|u|"], ["square", "u²"], ["sqrt", "√u"], ["sin", "sin u"], ["cos", "cos u"], ["exp", "eᵘ"]] }],
+    defaults: { fn: "square" },
+  },
+  {
+    kind: "minmax", label: "Min / Max", short: "Min / Max", description: "Garde le plus petit ou le plus grand des deux signaux.", badge: "Maths",
+    inputs: 2, output: true, fields: [{ key: "keep", label: "Garder", options: [["min", "le plus petit"], ["max", "le plus grand"]] }], defaults: { keep: "min" }, marks: ["a", "b"],
+  },
+  {
+    kind: "dead-zone", label: "Zone morte", short: "Zone morte", description: "Le signal est nul entre les deux seuils, comme un frottement ou un jeu à vaincre.", badge: "Maths",
+    inputs: 1, output: true,
+    fields: [{ key: "min", label: "Seuil bas", range: [-5, 5, 0.1] }, { key: "max", label: "Seuil haut", range: [-5, 5, 0.1] }],
+    defaults: { min: -0.5, max: 0.5 },
+  },
+  {
+    kind: "compare", label: "Comparateur", short: "Comparer", description: "Vaut 1 si la comparaison est vraie, 0 sinon.", badge: "Logique",
+    inputs: 2, output: true, fields: [{ key: "test", label: "Test", options: [[">", "a > b"], [">=", "a ≥ b"], ["<", "a < b"], ["<=", "a ≤ b"]] }], defaults: { test: ">" }, marks: ["a", "b"],
+  },
+  {
+    kind: "gate", label: "Porte logique", short: "Porte", description: "Combine des signaux vrais (au-dessus de 0,5) ou faux. La sortie vaut 0 ou 1.", badge: "Logique",
+    inputs: 2, output: true,
+    fields: [{ key: "gate", label: "Porte", options: [["and", "ET"], ["or", "OU"], ["xor", "OU exclusif"], ["nand", "NON-ET"], ["nor", "NON-OU"], ["not", "NON"]] }],
+    defaults: { gate: "and" },
+  },
+  {
+    kind: "relay", label: "Relais", short: "Relais", description: "Tout ou rien avec hystérésis : s'enclenche au-dessus d'un seuil, se relâche sous l'autre. Un thermostat, par exemple.", badge: "Logique",
+    inputs: 1, output: true,
+    fields: [
+      { key: "on", label: "Seuil d'enclenchement", range: [-5, 5, 0.1] }, { key: "off", label: "Seuil de relâchement", range: [-5, 5, 0.1] },
+      { key: "high", label: "Sortie enclenchée", range: [-10, 10, 0.1] }, { key: "low", label: "Sortie relâchée", range: [-10, 10, 0.1] },
+    ],
+    defaults: { on: 0.2, off: -0.2, high: 1, low: 0 },
+  },
+  {
+    kind: "switch", label: "Commutateur", short: "Aiguillage", description: "Laisse passer l'entrée du haut si celle du milieu est vraie (au-dessus de 0,5), celle du bas sinon.", badge: "Logique",
+    inputs: 3, output: true, fields: [], defaults: {}, marks: ["oui", "si", "non"],
+  },
+  {
+    kind: "latch", label: "Bascule", short: "Bascule", description: "Mémoire : l'entrée S la met à 1, l'entrée R la remet à 0 et l'emporte.", badge: "Logique",
+    inputs: 2, output: true, fields: [], defaults: {}, marks: ["S", "R"],
+  },
+  {
+    kind: "subsystem", label: "Sous-système", short: "Groupe", description: "Un schéma dans un bloc. Un double-clic l'ouvre.", badge: "Structure",
+    inputs: 1, output: true, fields: [], defaults: { ins: 1, outs: 1 },
+  },
+  {
+    kind: "inport", label: "Entrée", short: "Port entrée", description: "Un signal qui arrive de l'extérieur du sous-système.", badge: "Structure",
+    inputs: 0, output: true, fields: [], defaults: { index: 99 },
+  },
+  {
+    kind: "outport", label: "Sortie", short: "Port sortie", description: "Un signal que le sous-système rend à l'extérieur.", badge: "Structure",
+    inputs: 1, output: false, fields: [], defaults: { index: 99 },
+  },
 ];
 
 export const DEFINITIONS = Object.fromEntries(BLOCKS.map((b) => [b.kind, b])) as Record<BlockKind, BlockDefinition>;
+
+/** Entrées et sorties d'un bloc avec ses réglages : une porte NON n'a qu'une entrée, un sous-système a celles qu'on lui dessine. */
+export function inputsOf(kind: BlockKind, params: Params): number {
+  if (kind === "subsystem") return Number(params.ins);
+  return kind === "gate" && params.gate === "not" ? 1 : DEFINITIONS[kind].inputs;
+}
+export const outputsOf = (kind: BlockKind, params: Params): number => (kind === "subsystem" ? Number(params.outs) : Number(DEFINITIONS[kind].output));
+
+export const isPort = (kind: BlockKind) => kind === "inport" || kind === "outport";
+/** Un bloc que l'on peut insérer sur une liaison. */
+export const passes = (kind: BlockKind, params: Params = DEFINITIONS[kind].defaults) => inputsOf(kind, params) > 0 && outputsOf(kind, params) > 0;

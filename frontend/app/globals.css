@@ -26,6 +26,9 @@
   --tint-control: #dd7a14;
   --tint-plant: #0f9d6b;
   --tint-scope: #2382e6;
+  --tint-math: #0c8a9e;
+  --tint-logic: #c23d80;
+  --tint-group: #4a5270;
   /* Matières des maquettes. */
   --rig-light: #d9deea;
   --rig-shade: #a9b2c6;
@@ -60,6 +63,9 @@
   --tint-control: #e88b2e;
   --tint-plant: #22b07d;
   --tint-scope: #3f97f2;
+  --tint-math: #22a5ba;
+  --tint-logic: #e0609f;
+  --tint-group: #7f89ad;
   --rig-light: #8d97b0;
   --rig-shade: #5c667f;
   --rig-dark-1: #4a5269;
@@ -267,6 +273,22 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 }
 .react-flow__node:hover .block-face:not(.block-selected) {
   border-color: color-mix(in oklab, var(--tint) 75%, var(--line));
+}
+/* Un sous-système : une seconde feuille dépasse derrière la première. */
+.block-group.block-face {
+  box-shadow: 5px 5px 0 -1.5px var(--surface), 5px 5px 0 0 color-mix(in oklab, var(--tint) 35%, var(--line)), var(--shadow-panel);
+}
+[data-picking] .react-flow__pane {
+  cursor: crosshair;
+}
+/* Les blocs choisis sont déjà entourés : ce cadre les couvrirait et prendrait leurs clics. */
+.react-flow__nodesselection {
+  display: none;
+}
+.react-flow__selection {
+  border: 1.5px dashed var(--accent);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--accent) 7%, transparent);
 }
 .block-selected.block-face {
   border-color: var(--accent);
