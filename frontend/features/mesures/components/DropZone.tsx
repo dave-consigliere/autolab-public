@@ -15,7 +15,7 @@ export function DropZone({ onText, onError }: { onText: (text: string, name: str
   const input = useRef<HTMLInputElement>(null);
   const read = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > MAX_BYTES) onError("Ce fichier dépasse 20 Mo. Gardez une partie de l'essai.");
+    if (file.size > MAX_BYTES) onError("Ce fichier dépasse 20 Mo. Gardez une partie de l’essai.");
     else {
       try {
         const bytes = await file.arrayBuffer();
@@ -24,7 +24,7 @@ export function DropZone({ onText, onError }: { onText: (text: string, name: str
         if (text.includes("\ufffd")) text = new TextDecoder("windows-1252").decode(bytes);
         onText(text, file.name);
       } catch {
-        onError("Ce fichier n'a pas pu être lu.");
+        onError("Ce fichier n’a pas pu être lu.");
       }
     }
   };
@@ -83,7 +83,7 @@ export function DropZone({ onText, onError }: { onText: (text: string, name: str
           {SAMPLES.map((s) => (
             <li key={s.id}>
               <button type="button" onClick={() => onText(s.csv(), `Exemple : ${s.title.toLowerCase()}`)}
-                className={clsx("panel group h-full w-full p-4 text-left transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-accent hover:shadow-float", FOCUS)}>
+                className={clsx("panel group flex h-full w-full flex-col p-4 text-left transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-accent hover:shadow-float", FOCUS)}>
                 <span className="block font-semibold tracking-tight group-hover:text-accent">{s.title}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-ink-2">{s.text}</span>
               </button>

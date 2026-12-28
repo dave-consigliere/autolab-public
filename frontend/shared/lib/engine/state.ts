@@ -227,7 +227,7 @@ export function designState(m: StateModel, tuning: StateTuning, integral: boolea
     const statics = x && dot(m.c.map((v, i) => v - m.d * k[i]), x.map((row) => row[0]));
     const size = x ? dot(m.c.map(Math.abs), x.map((row) => Math.abs(row[0]))) : 0;
     const g = statics === null ? 0 : statics + m.d;
-    if (Math.abs(g) <= 1e-9 * (size + Math.abs(m.d))) return { ok: false, error: "La sortie ne peut pas suivre une consigne constante : le système a un zéro à l'origine, ou un pôle choisi vaut zéro." };
+    if (Math.abs(g) <= 1e-9 * (size + Math.abs(m.d))) return { ok: false, error: "La sortie ne peut pas suivre une consigne constante : le système a un zéro à l’origine, ou un pôle choisi vaut zéro." };
     n = 1 / g;
   }
   const poles = eigenvalues(feedback(full.a, full.b, gains));

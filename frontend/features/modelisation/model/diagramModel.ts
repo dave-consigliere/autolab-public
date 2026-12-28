@@ -70,7 +70,7 @@ function blockOp(kind: BlockKind, p: Params): Op | string | null {
     case "function": return { type: "function", fn: p.fn } as Op;
     case "minmax": return { type: p.keep === "max" ? "max" : "min" };
     case "dead-zone": return n("min") < n("max") ? { type: "dead-zone", low: n("min"), high: n("max") } : "le seuil bas doit être inférieur au seuil haut.";
-    case "relay": return n("off") <= n("on") ? { type: "relay", on: n("on"), off: n("off"), high: n("high"), low: n("low") } : "le relâchement doit se faire sous le seuil d'enclenchement.";
+    case "relay": return n("off") <= n("on") ? { type: "relay", on: n("on"), off: n("off"), high: n("high"), low: n("low") } : "le relâchement doit se faire sous le seuil d’enclenchement.";
     case "compare": return { type: "compare", test: p.test } as Op;
     case "gate": return { type: "gate", gate: p.gate } as Op;
     case "switch": case "latch": return { type: kind };
@@ -151,7 +151,7 @@ export function runModel(model: Model): ModelResult {
   }
 
   const notices = nodes.filter((n) => !used.has(n.id)).map((n) =>
-    n.kind === "scope" ? `« ${name(n.id)} » n'est reliée à rien.` : `« ${name(n.id)} » ne mène à aucune sortie : ce bloc est ignoré.`);
+    n.kind === "scope" ? `« ${name(n.id)} » n’est reliée à rien.` : `« ${name(n.id)} » ne mène à aucune sortie : ce bloc est ignoré.`);
 
   const diagram: Diagram = { sources: [], blocks: [], probes: wired.map((s) => s.id) };
   for (const n of nodes) {
@@ -186,10 +186,10 @@ export function runModel(model: Model): ModelResult {
       })),
     });
     if (n.kind === "pid" && !inLoop(n.id, edges)) {
-      notices.push(`« ${name(n.id)} » n'est pas dans une boucle : il ne corrige pas la sortie. Ramenez-la vers l'entrée « − » d'un sommateur.`);
+      notices.push(`« ${name(n.id)} » n’est pas dans une boucle : il ne corrige pas la sortie. Ramenez-la vers l’entrée « − » d’un sommateur.`);
     }
   }
-  if (diagram.sources.length === 0) return { ok: false, error: "Aucune source n'alimente la sortie. Reliez un bloc source, par exemple « Entrée échelon »." };
+  if (diagram.sources.length === 0) return { ok: false, error: "Aucune source n’alimente la sortie. Reliez un bloc source, par exemple « Entrée échelon »." };
   if (notices.length > MAX_NOTICES) notices.splice(MAX_NOTICES - 1, Infinity, `Et ${notices.length - MAX_NOTICES + 1} autres blocs à relier.`);
 
   const r = simulateDiagram(diagram, model.duration);

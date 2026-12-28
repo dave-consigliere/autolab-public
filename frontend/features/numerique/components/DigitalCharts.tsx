@@ -47,7 +47,7 @@ export function DigitalCharts({ a, d, period }: { a: Analysis; d: SampledAnalysi
   return (
     <>
       <div className="mb-1 flex flex-wrap gap-x-5 gap-y-1 px-1 text-xs text-ink-2"><LineKey color={DIGITAL} width={2.25}>Numérique</LineKey><LineKey color={CONTINUOUS} width={2} dash={DASH}>Continu</LineKey></div>
-      <div className="h-60 lg:h-80">
+      <div className="h-60 lg:h-80 xl:h-auto xl:min-h-80 xl:grow">
         <Plot label="Sortie de la boucle, en continu et en numérique" xLabel="Temps (s)" yLabel="Sortie y(t)" x={x} y={y} onHover={hover} hLines={[{ y: 1, label: "consigne" }]} vLines={marks} markers={samples}
           series={[{ x: a.time.t, y: a.time.y, color: CONTINUOUS, dash: DASH }, { x: d.time.t, y: d.time.y, color: DIGITAL, width: 2.25 }]} cursor={cursor(a.time.y, d.time.y)} />
       </div>

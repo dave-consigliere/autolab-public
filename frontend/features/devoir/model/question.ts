@@ -31,7 +31,7 @@ export function readFormula(text: string): { ok: true; math: string } | { ok: fa
   const sides: string[] = [];
   for (const side of text.split("=")) {
     const r = parseExpr(side, { free: true });
-    if (!r.ok) return { ok: false, error: side.trim() ? r.error : "Il manque un côté de l'égalité." };
+    if (!r.ok) return { ok: false, error: side.trim() ? r.error : "Il manque un côté de l’égalité." };
     sides.push(formulaOf(r.expr));
   }
   return { ok: true, math: sides.join(" = ") };

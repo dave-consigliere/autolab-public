@@ -29,7 +29,7 @@ function compute(form: Form): State {
     return { ok: true, a: analyse(built.scenario) };
   } catch (e) {
     console.error(e);
-    return { ok: false, error: "Ce système n'a pas pu être calculé. Vérifiez les ordres de grandeur saisis." };
+    return { ok: false, error: "Ce système n’a pas pu être calculé. Vérifiez les ordres de grandeur saisis." };
   }
 }
 

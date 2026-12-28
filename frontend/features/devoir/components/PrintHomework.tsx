@@ -14,7 +14,7 @@ export function PrintHomework({ homework, solved, onDone }: { homework: Homework
   return createPortal(
     <article className="paper" aria-hidden>
       <header className="mb-5 border-b border-line pb-3">
-        <h1 className="text-xl font-semibold tracking-tight">{homework.title || "Devoir d'automatique"}{solved && " : corrigé"}</h1>
+        <h1 className="text-xl font-semibold tracking-tight">{homework.title || "Devoir d’automatique"}{solved && " : corrigé"}</h1>
         {!solved && <p className="mt-4 flex gap-6 text-sm"><Blank label="Nom" /><Blank label="Groupe" /></p>}
         <p className="mt-3 text-sm text-ink-2">Total : {points(total(homework))} points</p>
       </header>

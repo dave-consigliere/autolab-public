@@ -7,7 +7,7 @@ const right = (h: Homework, name: string) => problems(h, name).map((p) => p.fiel
 const copy = (name: string, answers?: string[][], h = H, at = 100): Copy => ({ homework: h, name, answers: answers ?? right(h, name), at });
 
 describe("liens", () => {
-  it("un devoir et une copie se relisent à l'identique", () => {
+  it("un devoir et une copie se relisent à l’identique", () => {
     expect(decodeHomework(encodeHomework(H))).toEqual(H);
     expect(decodeHomework(homeworkCode(homeworkLink(H).slice("/devoir".length))!)).toEqual(H);
     const c = copy("Awa Ouédraogo 🇧🇫");
@@ -46,7 +46,7 @@ describe("valeurs", () => {
     expect(seen.size).toBeGreaterThan(24);
   });
   it("lit les noms sans accents ni casse, dans toutes les écritures", () => {
-    expect(personKey("  Jean-Émile  N'DIAYE ")).toBe("jean emile n diaye");
+    expect(personKey("  Jean-Émile  N’DIAYE ")).toBe("jean emile n diaye");
     expect(personKey("محمد")).not.toBe("");
   });
 });

@@ -67,7 +67,7 @@ describe.each(RIGS.map((r) => [r.name, r] as const))("%s", (_, rig) => {
 });
 
 describe("comportements attendus", () => {
-  it("le pendule tombe au-delà de l'angle où le couple ne suffit plus, et pas en deçà", () => {
+  it("le pendule tombe au-delà de l’angle où le couple ne suffit plus, et pas en deçà", () => {
     const rig = rigOf("pendule");
     const c = order(rig);
     const limit = pointOfNoReturn(c.values)!;
@@ -77,7 +77,7 @@ describe("comportements attendus", () => {
     expect(pointOfNoReturn({ ...c.values, umax: 2 })).toBeNull();
   });
 
-  it("sans intégrale, le moteur retenu garde un écart ; avec, il l'annule", () => {
+  it("sans intégrale, le moteur retenu garde un écart ; avec, il l’annule", () => {
     const rig = rigOf("moteur");
     const held = (ki: number) => {
       const c = order(rig, { pid: { ...rig.gains, ki } });

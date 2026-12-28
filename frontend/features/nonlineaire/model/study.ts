@@ -42,15 +42,15 @@ export const place = ([x, y]: Pair): string => `(${n(x)} ; ${n(y)})`;
 
 export function nature(e: Equilibrium): { name: string; text: string; tone: "good" | "bad" | "warn" } {
   switch (e.kind) {
-    case "saddle": return { name: "Col", tone: "bad", text: "Instable : on s'en approche dans une direction, on s'en éloigne dans l'autre." };
+    case "saddle": return { name: "Col", tone: "bad", text: "Instable : on s’en approche dans une direction, on s’en éloigne dans l’autre." };
     case "center": return { name: "Centre", tone: "warn", text: "Pôles imaginaires purs. Le modèle linéarisé tourne sans fin, mais il ne suffit pas à conclure pour le vrai système." };
     case "degenerate": return { name: "Cas limite", tone: "warn", text: "Un pôle est nul. Le modèle linéarisé ne suffit pas à conclure : regardez les trajectoires." };
     case "focus": return e.stable
       ? { name: "Foyer stable", tone: "good", text: "Pôles complexes à partie réelle négative : on y arrive en tournant." }
-      : { name: "Foyer instable", tone: "bad", text: "Pôles complexes à partie réelle positive : on s'en éloigne en tournant." };
+      : { name: "Foyer instable", tone: "bad", text: "Pôles complexes à partie réelle positive : on s’en éloigne en tournant." };
     case "node": return e.stable
       ? { name: "Nœud stable", tone: "good", text: "Pôles réels négatifs : on y arrive sans tourner." }
-      : { name: "Nœud instable", tone: "bad", text: "Pôles réels positifs : on s'en éloigne sans tourner." };
+      : { name: "Nœud instable", tone: "bad", text: "Pôles réels positifs : on s’en éloigne sans tourner." };
   }
 }
 
@@ -59,15 +59,15 @@ const inside = ([x, y]: Pair, view: Window) => x >= view.x[0] && x <= view.x[1] 
 /** Une phrase sur ce que devient la dernière trajectoire. */
 export function outcome(f: Fate, view: Window): { title: string; text: string; tone: "good" | "bad" | "warn" } {
   switch (f.kind) {
-    case "rests": return { title: "Reste sur place", tone: f.at.stable ? "good" : "warn", text: f.at.stable ? "Le départ est un équilibre." : "Le départ est un équilibre, mais la moindre poussée l'en éloigne." };
-    case "settles": return { title: "Se pose", tone: "good", text: `La trajectoire rejoint l'équilibre ${place(f.at.at)}${inside(f.at.at, view) ? "" : ", hors du cadre"}.` };
+    case "rests": return { title: "Reste sur place", tone: f.at.stable ? "good" : "warn", text: f.at.stable ? "Le départ est un équilibre." : "Le départ est un équilibre, mais la moindre poussée l’en éloigne." };
+    case "settles": return { title: "Se pose", tone: "good", text: `La trajectoire rejoint l’équilibre ${place(f.at.at)}${inside(f.at.at, view) ? "" : ", hors du cadre"}.` };
     case "cycle": return f.limit
       ? { title: "Cycle limite", tone: "warn", text: `Les départs voisins rejoignent la même oscillation : période ${n(f.period)} s, x1 entre ${n(f.low[0])} et ${n(f.high[0])}.` }
-      : { title: "Orbite fermée", tone: "warn", text: `L'oscillation revient à son départ toutes les ${n(f.period)} s, avec x1 entre ${n(f.low[0])} et ${n(f.high[0])}. Un autre départ donne une autre orbite.` };
+      : { title: "Orbite fermée", tone: "warn", text: `L’oscillation revient à son départ toutes les ${n(f.period)} s, avec x1 entre ${n(f.low[0])} et ${n(f.high[0])}. Un autre départ donne une autre orbite.` };
     case "escapes": return f.undefined
-      ? { title: "S'arrête", tone: "bad", text: `Après ${n(f.t)} s, les équations n'ont plus de valeur, comme la racine d'un nombre négatif.` }
-      : { title: "Diverge", tone: "bad", text: "La trajectoire s'éloigne sans limite." };
-    case "unsettled": return { title: "Pas encore fixée", tone: "warn", text: "Même bien plus tard, la trajectoire n'a rejoint ni équilibre ni oscillation régulière." };
+      ? { title: "S’arrête", tone: "bad", text: `Après ${n(f.t)} s, les équations n’ont plus de valeur, comme la racine d’un nombre négatif.` }
+      : { title: "Diverge", tone: "bad", text: "La trajectoire s’éloigne sans limite." };
+    case "unsettled": return { title: "Pas encore fixée", tone: "warn", text: "Même bien plus tard, la trajectoire n’a rejoint ni équilibre ni oscillation régulière." };
   }
 }
 
@@ -95,11 +95,11 @@ export function linearSteps(f: [Expr, Expr], e: Equilibrium, r: Reading): Step[]
   const effect = jacobian(["u"]);
   const effectValues = numbers(e.b.map((v) => [v]));
   return [
-    { text: "À l'équilibre, rien ne bouge : les deux dérivées sont nulles.", math: [`x_{1} = ${n(e.at[0])},   x_{2} = ${n(e.at[1])}`] },
+    { text: "À l’équilibre, rien ne bouge : les deux dérivées sont nulles.", math: [`x_{1} = ${n(e.at[0])},   x_{2} = ${n(e.at[1])}`] },
     { text: "Tout près, chaque équation se remplace par ses pentes :", math: [`A = ${slopes}`] },
-    ...(slopes === values ? [] : [{ text: "Avec les valeurs de l'équilibre :", math: [`A = ${values}`] }]),
-    ...(r.input ? [{ text: "Et l'effet de la commande :", math: [`B = ${effect}${effect === effectValues ? "" : ` = ${effectValues}`}`] }] : []),
-    { text: "Les pôles sont les valeurs propres de A. Ils donnent la nature de l'équilibre :", math: [poles(e)] },
+    ...(slopes === values ? [] : [{ text: "Avec les valeurs de l’équilibre :", math: [`A = ${values}`] }]),
+    ...(r.input ? [{ text: "Et l’effet de la commande :", math: [`B = ${effect}${effect === effectValues ? "" : ` = ${effectValues}`}`] }] : []),
+    { text: "Les pôles sont les valeurs propres de A. Ils donnent la nature de l’équilibre :", math: [poles(e)] },
   ];
 }
 

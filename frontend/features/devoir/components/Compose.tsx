@@ -51,11 +51,21 @@ export function Compose() {
             </section>
           ))}
         </div>
+        {/* Sur téléphone, le devoir est sous la liste : cette barre le suit et y mène. */}
+        {ready && (
+          <div className="panel sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 py-2.5 pr-2.5 pl-4 !shadow-float lg:hidden">
+            <p className="text-sm font-medium tabular-nums" aria-live="polite">{h.items.length} question{h.items.length > 1 && "s"}<span className="font-normal text-ink-2">, {points(total(h))} points</span></p>
+            <a href="#le-devoir" className={PRIMARY} onClick={(e) => {
+              e.preventDefault();
+              document.getElementById("le-devoir")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}>Continuer</a>
+          </div>
+        )}
       </div>
 
-      <section aria-label="Le devoir" className="panel p-5 lg:sticky lg:top-4">
+      <section id="le-devoir" aria-label="Le devoir" className="panel scroll-mt-4 p-5 lg:sticky lg:top-4">
         <label className="block text-sm font-medium">Titre
-          <input value={title} maxLength={80} placeholder="Devoir d'automatique" onChange={(e) => {
+          <input value={title} maxLength={80} placeholder="Devoir d’automatique" onChange={(e) => {
             setTitle(e.target.value);
             set({ title: e.target.value });
           }} className="mt-1.5 block h-10 w-full rounded-xl border border-line bg-field px-3 text-[15px] font-normal outline-none placeholder:text-ink-2 focus:ring-2 focus:ring-accent" />
@@ -74,7 +84,7 @@ export function Compose() {
           <label className="flex cursor-pointer items-center justify-between gap-4"><span>Valeurs différentes pour chaque étudiant</span><input type="checkbox" checked={h.own} onChange={(e) => set({ own: e.target.checked })} /></label>
           <label className="flex cursor-pointer items-center justify-between gap-4"><span>Corrigé affiché après la remise</span><input type="checkbox" checked={h.reveal} onChange={(e) => set({ reveal: e.target.checked })} /></label>
         </div>
-        <button type="button" disabled={!ready} aria-live="polite" className={clsx(PRIMARY, "mt-5 h-11 w-full justify-center gap-2")} onClick={() => void share.send(link, h.title || "Devoir d'automatique")}>
+        <button type="button" disabled={!ready} aria-live="polite" className={clsx(PRIMARY, "mt-5 h-11 w-full justify-center gap-2")} onClick={() => void share.send(link, h.title || "Devoir d’automatique")}>
           <Icon name={share.copied === link ? "check" : "link"} className="h-4 w-4" />{share.copied === link ? "Lien copié" : "Partager le devoir"}
         </button>
         {ready && (
@@ -90,7 +100,7 @@ export function Compose() {
             )}
           </div>
         )}
-        {ready && !h.own && <button type="button" className={clsx("mt-3 rounded text-sm font-medium text-accent", FOCUS)} onClick={() => set({ number: draw() })}>Tirer d&apos;autres valeurs</button>}
+        {ready && !h.own && <button type="button" className={clsx("tap mt-3 rounded text-sm font-medium text-accent", FOCUS)} onClick={() => set({ number: draw() })}>Tirer d’autres valeurs</button>}
       </section>
       {paper && <PrintHomework homework={h} solved={paper.solved} onDone={() => setPaper(null)} />}
     </div>

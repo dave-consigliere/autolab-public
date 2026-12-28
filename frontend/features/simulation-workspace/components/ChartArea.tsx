@@ -62,7 +62,7 @@ export function DetailPanels({ runs, view, cursor, onCursor, onPickGain }: {
         </div>
       )}
       {shows("evans") && (
-        <ChartPanel title="Lieu d'Evans" file="evans" className={wide} heights={all ? "h-80 2xl:h-[29.75rem]" : BIG}
+        <ChartPanel title="Lieu d’Evans" file="evans" className={wide} heights={all ? "h-80 2xl:h-[29.75rem]" : BIG}
           note={a.locus.approximated ? "Retard approché (Padé, ordre 3)" : undefined}
           toggle={{ label: "Pôles dominants", on: zoomEvans, set: setZoomEvans }}>
           <LocusChart runs={runs} zoom={zoomEvans} onPick={onPickGain} />

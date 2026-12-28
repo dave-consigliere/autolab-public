@@ -1,5 +1,6 @@
 "use client";
 
+import { clsx } from "clsx";
 import { useMemo, useState } from "react";
 import { LineKey, Row } from "@/features/charts/components/charts";
 import Plot from "@/features/charts/components/Plot";
@@ -46,7 +47,7 @@ export function StateCharts({ s, result: { time, duration } }: { s: Setup; resul
           <h2 className="mr-auto text-sm font-semibold tracking-tight">États</h2>
           {time.estimate && <div className="flex gap-5 text-xs text-ink-2"><LineKey color={MAIN} width={2.25}>Réel</LineKey><LineKey color={ESTIMATE} width={2} dash={DASH}>Estimé</LineKey></div>}
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-3 gap-y-4 sm:grid-cols-2">
+        <div className={clsx("grid grid-cols-[minmax(0,1fr)] gap-x-3 gap-y-4 sm:grid-cols-2", time.x.length === 3 && "lg:grid-cols-3")}>
           {time.x.map((v, k) => {
             const estimate = time.estimate?.[k];
             return (

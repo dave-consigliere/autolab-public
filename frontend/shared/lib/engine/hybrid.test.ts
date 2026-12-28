@@ -31,7 +31,7 @@ describe("blocs mathématiques, logiques et à seuil, contre scipy", () => {
   });
 });
 
-describe("lecture d'un schéma non linéaire", () => {
+describe("lecture d’un schéma non linéaire", () => {
   const relay = (h: number): Diagram => ({
     sources: [source("r", 1)], probes: ["g"],
     blocks: [linear("e", [1], [1], ["r"], ["g", -1]), op("k", { type: "relay", on: h, off: -h, high: 1, low: -1 }, "e"), linear("g", [2], [1, 1, 0], ["k"])],
@@ -45,7 +45,7 @@ describe("lecture d'un schéma non linéaire", () => {
     expect(r.probes[0].cycle!.period).toBeCloseTo(b - a, 2);
   });
 
-  it("garde les pôles d'une boucle linéaire dont une opération est à l'extérieur", () => {
+  it("garde les pôles d’une boucle linéaire dont une opération est à l’extérieur", () => {
     const r = run({
       sources: [source("r", 1)], probes: ["s"],
       blocks: [linear("g", [2], [1, 1], ["r"], ["g", -1]), op("s", { type: "function", fn: "square" }, "g")],

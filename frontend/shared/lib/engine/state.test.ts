@@ -65,7 +65,7 @@ describe("commandabilité et observabilité", () => {
     expect(observability([[0, 1], [-2, -3]], [1, 0])).toEqual([[1, 0], [0, 1]]);
   });
 
-  it("nomme le mode que la commande n'atteint pas", () => {
+  it("nomme le mode que la commande n’atteint pas", () => {
     const { rank, hidden, place } = reach([[-1, 0, 0], [0, -2, 0], [0, 0, -3]], [1, 0, 4]);
     expect(rank).toBe(2);
     same(hidden, [cx(-2)], 1e-9);
@@ -86,7 +86,7 @@ describe("commandabilité et observabilité", () => {
   });
 });
 
-describe("passage entre G(s) et l'état", () => {
+describe("passage entre G(s) et l’état", () => {
   it.each(["controllable", "observable"] as const)("retrouve G(s) depuis la forme %s", (form) => {
     const g = { num: [3, 2, 5], den: [2, 4, 6] };
     const back = transferOf(realize(g, form));
@@ -125,13 +125,13 @@ describe("loi de commande", () => {
     near(law.n, 8, 1e-12);
   });
 
-  it("annule l'effet d'une perturbation constante seulement avec l'intégrale", () => {
+  it("annule l’effet d’une perturbation constante seulement avec l’intégrale", () => {
     const end = (integral: boolean) => simulateState(spring, design(spring, integral, null), { setpoint: 1, x0: [0, 0], disturbance: 2 }, 20).y.at(-1)!;
     near(end(true), 1, 1e-6);
     near(end(false), 1.25, 1e-6);
   });
 
-  it("l'observateur ne change pas la réponse à la consigne et son erreur s'annule", () => {
+  it("l’observateur ne change pas la réponse à la consigne et son erreur s’annule", () => {
     const [with_, without] = [design(spring, false, 5), design(spring, false, null)];
     near(stateMetrics(spring, with_, 5).overshoot!, stateMetrics(spring, without, 5).overshoot!, 1e-6);
     near(stateMetrics(spring, without, 5).overshoot!, 100 * Math.exp(-Math.PI), 1e-3);

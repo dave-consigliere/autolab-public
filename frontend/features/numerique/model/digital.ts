@@ -88,7 +88,7 @@ export function digitalSteps({ plant, pid }: Loop, s: Sampling, d: SampledAnalys
       text: `La commande est tenue constante pendant $T_{e} = ${T}\u202fs$. Vu du calculateur, le système${plant.delay > 0 ? ", son retard" : ""} et ce blocage deviennent :`,
       math: ["G(z) = (1 − z^{−1})·Z({G(s)|s})", `G(z) = ${lag}${fraction(d.g.num, d.g.den)}`],
     },
-    { text: `Le régulateur est écrit avec la méthode ${s.method === "tustin" ? "de Tustin" : `d'${METHODS.find(([id]) => id === s.method)![1]}`} :`, math: [`s → ${swap}`, `C(z) = ${fraction(d.c.num, d.c.den)}`] },
+    { text: `Le régulateur est écrit avec la méthode ${s.method === "tustin" ? "de Tustin" : `d’${METHODS.find(([id]) => id === s.method)![1]}`} :`, math: [`s → ${swap}`, `C(z) = ${fraction(d.c.num, d.c.den)}`] },
   ];
   const math = ["e_{k} = r_{k} − y_{k}", ...(ki !== 0 ? [integral] : [])];
   if (kd !== 0) {

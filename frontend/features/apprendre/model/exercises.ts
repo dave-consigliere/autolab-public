@@ -66,24 +66,24 @@ const overshoot = (z: number) => 100 * Math.exp((-Math.PI * z) / Math.sqrt(1 - z
 
 export const EXERCISES: Exercise[] = [
   {
-    id: "premier-ordre", title: "Valeur finale et temps de réponse", theme: "Réponse temporelle", text: "Prévoir la réponse d'un premier ordre sans la tracer.",
+    id: "premier-ordre", title: "Valeur finale et temps de réponse", theme: "Réponse temporelle", text: "Prévoir la réponse d’un premier ordre sans la tracer.",
     make: ({ pick }) => {
       const K = pick([0.5, 1.5, 2, 3, 4, 5]);
       const tau = pick([0.2, 0.5, 0.8, 1.5, 2, 4]);
       const E = pick([2, 3, 4, 5]);
       return {
-        text: `On applique un échelon d'amplitude ${n(E)} à l'entrée du système :`, math: [`G(s) = {${n(K)}|${n(tau)} s + 1}`],
+        text: `On applique un échelon d’amplitude ${n(E)} à l’entrée du système :`, math: [`G(s) = {${n(K)}|${n(tau)} s + 1}`],
         fields: [
-          { label: "Valeur finale de la sortie", answer: K * E, tolerance: 0.02, traps: [{ value: K, message: "C'est le gain statique. Il faut encore le multiplier par l'amplitude de l'échelon." }] },
+          { label: "Valeur finale de la sortie", answer: K * E, tolerance: 0.02, traps: [{ value: K, message: "C’est le gain statique. Il faut encore le multiplier par l’amplitude de l’échelon." }] },
           {
             label: "Temps de réponse à 5 %", unit: "s", answer: 3 * tau, tolerance: 0.03,
-            traps: [{ value: tau, message: "C'est la constante de temps : la sortie n'est alors qu'à 63 %." }, { value: 5 * tau, message: "À 5τ, l'écart n'est plus que de 1 %. Pour 5 %, 3τ suffisent." }],
+            traps: [{ value: tau, message: "C’est la constante de temps : la sortie n’est alors qu’à 63 %." }, { value: 5 * tau, message: "À 5τ, l’écart n’est plus que de 1 %. Pour 5 %, 3τ suffisent." }],
           },
         ],
-        hint: "Le gain statique est $G(0)$. L'écart à la valeur finale décroît comme $e^{−t/τ}$.",
+        hint: "Le gain statique est $G(0)$. L’écart à la valeur finale décroît comme $e^{−t/τ}$.",
         solution: [
-          { text: "La valeur finale est le gain statique multiplié par l'amplitude :", math: [`y(∞) = G(0) × ${n(E)} = ${n(K)} × ${n(E)} = ${n(K * E)}`] },
-          { text: "Il reste 5 % d'écart quand $e^{−t/τ} = 0,05$, donc $t = τ·ln(20) ≈ 3τ$ :", math: [`t_{r} = 3 × ${n(tau)} = ${n(3 * tau)}\u202fs`] },
+          { text: "La valeur finale est le gain statique multiplié par l’amplitude :", math: [`y(∞) = G(0) × ${n(E)} = ${n(K)} × ${n(E)} = ${n(K * E)}`] },
+          { text: "Il reste 5 % d’écart quand $e^{−t/τ} = 0,05$, donc $t = τ·ln(20) ≈ 3τ$ :", math: [`t_{r} = 3 × ${n(tau)} = ${n(3 * tau)}\u202fs`] },
         ],
         lab: { form: { kind: "first", K, tau }, view: "time" },
       };
@@ -95,22 +95,22 @@ export const EXERCISES: Exercise[] = [
       const K = pick([0.8, 1.6, 2, 2.5, 3.2, 4]);
       const tau = pick([0.5, 0.8, 1, 1.5, 2, 3]);
       return {
-        text: "Voici la réponse d'un premier ordre à un échelon unité. Promenez le curseur sur la courbe pour lire ses valeurs.", curve: true,
+        text: "Voici la réponse d’un premier ordre à un échelon unité. Promenez le curseur sur la courbe pour lire ses valeurs.", curve: true,
         fields: [
           { label: "Gain statique K", answer: K, tolerance: 0.04 },
-          { label: "Constante de temps τ", unit: "s", answer: tau, tolerance: 0.1, traps: [{ value: 3 * tau, message: "C'est le temps de réponse à 5 %. La constante de temps se lit à 63 %." }] },
+          { label: "Constante de temps τ", unit: "s", answer: tau, tolerance: 0.1, traps: [{ value: 3 * tau, message: "C’est le temps de réponse à 5 %. La constante de temps se lit à 63 %." }] },
         ],
-        hint: "À l'instant $t = τ$, la sortie a parcouru 63 % de son chemin.",
+        hint: "À l’instant $t = τ$, la sortie a parcouru 63 % de son chemin.",
         solution: [
-          { text: "L'entrée est un échelon unité, donc la valeur finale est directement le gain :", math: [`K = y(∞) = ${n(K)}`] },
-          { text: "On cherche l'instant où la courbe atteint 63 % de cette valeur :", math: [`0,63 × ${n(K)} = ${n(0.63 * K)}`, `τ = ${n(tau)}\u202fs`] },
+          { text: "L’entrée est un échelon unité, donc la valeur finale est directement le gain :", math: [`K = y(∞) = ${n(K)}`] },
+          { text: "On cherche l’instant où la courbe atteint 63 % de cette valeur :", math: [`0,63 × ${n(K)} = ${n(0.63 * K)}`, `τ = ${n(tau)}\u202fs`] },
         ],
         lab: { form: { kind: "first", K, tau }, view: "time" },
       };
     },
   },
   {
-    id: "forme-second-ordre", title: "Reconnaître un second ordre", theme: "Réponse temporelle", text: "Tirer le gain, la pulsation et l'amortissement d'une fonction de transfert.",
+    id: "forme-second-ordre", title: "Reconnaître un second ordre", theme: "Réponse temporelle", text: "Tirer le gain, la pulsation et l’amortissement d’une fonction de transfert.",
     make: ({ pick }) => {
       const wn = pick([2, 3, 4, 5, 8, 10]);
       const zeta = pick([0.2, 0.3, 0.4, 0.5, 0.6, 0.8]);
@@ -126,7 +126,7 @@ export const EXERCISES: Exercise[] = [
         hint: "Comparez avec $K·ω_{n}²/(s² + 2ζω_{n}·s + ω_{n}²)$.",
         solution: [
           { text: "Le terme constant du dénominateur donne la pulsation propre :", math: [`ω_{n} = √{${n(c)}} = ${n(wn)}\u202frad/s`] },
-          { text: "Le terme en $s$ donne l'amortissement :", math: [`ζ = {${n(b)}|2 × ${n(wn)}} = ${n(zeta)}`] },
+          { text: "Le terme en $s$ donne l’amortissement :", math: [`ζ = {${n(b)}|2 × ${n(wn)}} = ${n(zeta)}`] },
           { text: "Le gain statique est $G(0)$ :", math: [`K = {${n(K * c)}|${n(c)}} = ${n(K)}`] },
         ],
         lab: { form: { kind: "second", K, zeta, wn }, view: "time" },
@@ -134,7 +134,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: "depassement", title: "Prévoir un dépassement", theme: "Réponse temporelle", text: "Dépassement et temps de pic d'un second ordre.",
+    id: "depassement", title: "Prévoir un dépassement", theme: "Réponse temporelle", text: "Dépassement et temps de pic d’un second ordre.",
     make: ({ pick }) => {
       const zeta = pick([0.2, 0.3, 0.4, 0.5, 0.6]);
       const wn = pick([2, 4, 5, 8, 10]);
@@ -145,10 +145,10 @@ export const EXERCISES: Exercise[] = [
           { label: "Premier dépassement", unit: "%", answer: overshoot(zeta), tolerance: 0.04, traps: [{ value: overshoot(zeta) / 100, message: "Le calcul est bon, mais la réponse est attendue en %." }] },
           { label: "Instant du premier pic", unit: "s", answer: Math.PI / wd, tolerance: 0.015, traps: [
             { value: Math.PI / wn, message: "Les oscillations se font à la pulsation amortie ωd, plus lente que ωn." },
-            { value: (2 * Math.PI) / wd, message: "C'est une période entière. Le premier pic arrive au bout d'une demi-période." },
+            { value: (2 * Math.PI) / wd, message: "C’est une période entière. Le premier pic arrive au bout d’une demi-période." },
           ] },
         ],
-        hint: "Le dépassement ne dépend que de $ζ$. Le pic arrive au bout d'une demi-période de la pulsation amortie $ω_{d} = ω_{n}·√{1 − ζ²}$.",
+        hint: "Le dépassement ne dépend que de $ζ$. Le pic arrive au bout d’une demi-période de la pulsation amortie $ω_{d} = ω_{n}·√{1 − ζ²}$.",
         solution: [
           { text: "Dépassement :", math: [`D = 100·e^{−π·ζ/√{1 − ζ²}} = 100·e^{−${n((Math.PI * zeta) / Math.sqrt(1 - zeta * zeta))}} = ${n(overshoot(zeta))}\u202f%`] },
           { text: "Pulsation amortie, puis demi-période :", math: [`ω_{d} = ${n(wn)} × √{1 − ${n(zeta)}²} = ${n(wd)}\u202frad/s`, `t_{pic} = {π|ω_{d}} = ${n(Math.PI / wd)}\u202fs`] },
@@ -158,7 +158,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: "lire-second-ordre", title: "Identifier un second ordre", theme: "Réponse temporelle", text: "Du dépassement lu sur la courbe à l'amortissement et à la pulsation.",
+    id: "lire-second-ordre", title: "Identifier un second ordre", theme: "Réponse temporelle", text: "Du dépassement lu sur la courbe à l’amortissement et à la pulsation.",
     make: ({ pick }) => {
       const zeta = pick([0.2, 0.25, 0.3, 0.4, 0.5]);
       const wn = pick([1, 2, 3, 4, 5]);
@@ -166,10 +166,10 @@ export const EXERCISES: Exercise[] = [
       const D = overshoot(zeta) / 100;
       const tp = Math.PI / (wn * Math.sqrt(1 - zeta * zeta));
       return {
-        text: "Voici la réponse d'un second ordre à un échelon unité. Lisez le premier pic, puis remontez aux paramètres.", curve: true,
+        text: "Voici la réponse d’un second ordre à un échelon unité. Lisez le premier pic, puis remontez aux paramètres.", curve: true,
         fields: [
           { label: "Amortissement ζ", answer: zeta, tolerance: 0.1 },
-          { label: "Pulsation propre ωn", unit: "rad/s", answer: wn, tolerance: 0.1, traps: [{ value: (2 * Math.PI) / (tp * Math.sqrt(1 - zeta * zeta)), message: "Le premier pic arrive au bout d'une demi-période, pas d'une période." }] },
+          { label: "Pulsation propre ωn", unit: "rad/s", answer: wn, tolerance: 0.1, traps: [{ value: (2 * Math.PI) / (tp * Math.sqrt(1 - zeta * zeta)), message: "Le premier pic arrive au bout d’une demi-période, pas d’une période." }] },
         ],
         hint: "Avec le dépassement $D$ entre 0 et 1 : $ζ = −ln(D)/√{π² + ln²(D)}$.",
         solution: [
@@ -182,17 +182,17 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: "poles", title: "Stable ou instable ?", theme: "Stabilité", text: "Juger un système d'après ses pôles.",
+    id: "poles", title: "Stable ou instable ?", theme: "Stabilité", text: "Juger un système d’après ses pôles.",
     make: ({ pick }) => {
       const a = pick([1, 2, 3]);
       const b = pick([4, 5, 6]);
       const den = pick([
         { shown: `(s + ${a})(s + ${b})`, text: `(s+${a})(s+${b})`, verdict: 0, poles: `−${a} et −${b}`, why: "Tous les pôles ont une partie réelle négative." },
         { shown: `(s − ${a})(s + ${b})`, text: `(s-${a})(s+${b})`, verdict: 2, poles: `${a} et −${b}`, why: "Un seul pôle à partie réelle positive suffit à rendre le système instable." },
-        { shown: `s(s + ${b})`, text: `s(s+${b})`, verdict: 1, poles: `0 et −${b}`, why: "Le pôle en 0 est sur l'axe imaginaire : la sortie monte sans fin sous un échelon." },
-        { shown: `s² + ${b * b}`, text: `s^2+${b * b}`, verdict: 1, poles: `±${b}j`, why: "Les pôles sont sur l'axe imaginaire : la sortie oscille sans s'amortir." },
-        { shown: `s² − ${2 * a} s + ${b * b}`, text: `s^2-${2 * a}s+${b * b}`, verdict: 2, poles: `${a} ± ${n(Math.sqrt(b * b - a * a))}j`, why: "La partie réelle est positive : les oscillations s'amplifient." },
-        { shown: `s² + ${2 * a} s + ${b * b}`, text: `s^2+${2 * a}s+${b * b}`, verdict: 0, poles: `−${a} ± ${n(Math.sqrt(b * b - a * a))}j`, why: "La partie réelle est négative : les oscillations s'amortissent." },
+        { shown: `s(s + ${b})`, text: `s(s+${b})`, verdict: 1, poles: `0 et −${b}`, why: "Le pôle en 0 est sur l’axe imaginaire : la sortie monte sans fin sous un échelon." },
+        { shown: `s² + ${b * b}`, text: `s^2+${b * b}`, verdict: 1, poles: `±${b}j`, why: "Les pôles sont sur l’axe imaginaire : la sortie oscille sans s’amortir." },
+        { shown: `s² − ${2 * a} s + ${b * b}`, text: `s^2-${2 * a}s+${b * b}`, verdict: 2, poles: `${a} ± ${n(Math.sqrt(b * b - a * a))}j`, why: "La partie réelle est positive : les oscillations s’amplifient." },
+        { shown: `s² + ${2 * a} s + ${b * b}`, text: `s^2+${2 * a}s+${b * b}`, verdict: 0, poles: `−${a} ± ${n(Math.sqrt(b * b - a * a))}j`, why: "La partie réelle est négative : les oscillations s’amortissent." },
       ]);
       return {
         text: "Que peut-on dire de ce système ?", math: [`G(s) = {${b}|${den.shown}}`],
@@ -212,9 +212,9 @@ export const EXERCISES: Exercise[] = [
         text: "Ce système est bouclé avec un retour unitaire et un gain $K$ positif :", math: [`G(s) = {K|s(s² + ${a} s + ${b})}`],
         fields: [
           { label: "Gain limite de stabilité", answer: a * b, tolerance: 0.02, traps: [{ value: b, message: "Vérifiez la ligne s¹ du tableau : son premier terme est (a·b − K)/a." }] },
-          { label: "Pulsation d'oscillation à la limite", unit: "rad/s", answer: Math.sqrt(b), tolerance: 0.03, traps: [{ value: b, message: "C'est le carré de la pulsation." }] },
+          { label: "Pulsation d’oscillation à la limite", unit: "rad/s", answer: Math.sqrt(b), tolerance: 0.03, traps: [{ value: b, message: "C’est le carré de la pulsation." }] },
         ],
-        hint: "Écrivez l'équation caractéristique $1 + G(s) = 0$, puis la première colonne du tableau de Routh.",
+        hint: "Écrivez l’équation caractéristique $1 + G(s) = 0$, puis la première colonne du tableau de Routh.",
         solution: [
           { text: "Équation caractéristique de la boucle fermée :", math: [`s³ + ${a} s² + ${b} s + K = 0`] },
           { text: "Première colonne du tableau de Routh :", math: ["s³ : 1", `s² : ${a}`, `s¹ : {${a} × ${b} − K|${a}}`, "s⁰ : K"] },
@@ -237,8 +237,8 @@ export const EXERCISES: Exercise[] = [
         fields: [
           { label: "Pulsation où le gain vaut 0 dB", unit: "rad/s", answer: w, tolerance: 0.03, traps: K * tau > 0.3 ? [{ value: K, message: "Vous avez négligé le terme (τs + 1), qui compte à cette pulsation." }] : [] },
           { label: "Marge de phase", unit: "°", answer: 90 - lag, tolerance: 0.03, traps: [
-            { value: -90 - lag, message: "C'est la phase de L. La marge est son écart avec −180°." },
-            { value: 180 - lag, message: "N'oubliez pas les −90° apportés par l'intégrateur." },
+            { value: -90 - lag, message: "C’est la phase de L. La marge est son écart avec −180°." },
+            { value: 180 - lag, message: "N’oubliez pas les −90° apportés par l’intégrateur." },
           ] },
         ],
         hint: "Résolvez $|L(jω)| = 1$ en posant $x = ω²$. La marge est $M_{φ} = 180° + arg L(jω_{c})$.",
@@ -252,7 +252,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: "marge-gain", title: "Marge de gain", theme: "Fréquentiel", text: "Jusqu'où peut-on augmenter le gain ?",
+    id: "marge-gain", title: "Marge de gain", theme: "Fréquentiel", text: "Jusqu’où peut-on augmenter le gain ?",
     make: ({ pick }) => {
       const K = pick([1, 1.5, 2, 3, 4, 5]);
       const tau = pick([0.5, 1, 2]);
@@ -262,8 +262,8 @@ export const EXERCISES: Exercise[] = [
         fields: [
           { label: "Pulsation où la phase vaut −180°", unit: "rad/s", answer: w, tolerance: 0.03 },
           { label: "Marge de gain", unit: "dB", answer: 20 * Math.log10(8 / K), tolerance: 0.04, traps: [
-            { value: 8 / K, message: "C'est le facteur par lequel on peut multiplier le gain. Il reste à le convertir en dB." },
-            { value: 20 * Math.log10(K / 8), message: "C'est le gain de L en dB. La marge est son opposé." },
+            { value: 8 / K, message: "C’est le facteur par lequel on peut multiplier le gain. Il reste à le convertir en dB." },
+            { value: 20 * Math.log10(K / 8), message: "C’est le gain de L en dB. La marge est son opposé." },
           ] },
         ],
         hint: "Chacun des trois pôles apporte $−60°$ quand la phase totale vaut $−180°$.",
@@ -286,7 +286,7 @@ export const EXERCISES: Exercise[] = [
         fields: [
           { label: "Marge de phase sans retard", unit: "°", answer: 90, tolerance: 0.02 },
           { label: "Retard qui rend la boucle instable", unit: "s", answer: limit, tolerance: 0.03, traps: [
-            { value: 90 / w, message: "Convertissez d'abord la marge de phase en radians." },
+            { value: 90 / w, message: "Convertissez d’abord la marge de phase en radians." },
             { value: Math.PI / 2, message: "Il reste à diviser par la pulsation de coupure." },
           ] },
         ],
@@ -311,17 +311,17 @@ export const EXERCISES: Exercise[] = [
         text: `Ce procédé est bouclé avec un régulateur proportionnel $K_{p} = ${n(kp)}$ et une consigne en échelon unité :`, math: [`G(s) = {${n(K)}|${n(tau)} s + 1}`],
         fields: [
           { label: "Erreur statique", unit: "%", answer: 100 / (1 + kp * K), tolerance: 0.03, traps: [
-            { value: (100 * kp * K) / (1 + kp * K), message: "C'est la valeur finale de la sortie. L'erreur est ce qui manque pour atteindre 100 %." },
+            { value: (100 * kp * K) / (1 + kp * K), message: "C’est la valeur finale de la sortie. L’erreur est ce qui manque pour atteindre 100 %." },
             { value: 1 / (1 + kp * K), message: "Le calcul est bon, mais la réponse est attendue en %." },
           ] },
-          { label: `Kp nécessaire pour une erreur de ${target}\u202f%`, answer: need, tolerance: 0.03, traps: [{ value: (100 / target) / K, message: "Presque : l'erreur vaut 1/(1 + Kp·K), pas 1/(Kp·K)." }] },
+          { label: `Kp nécessaire pour une erreur de ${target}\u202f%`, answer: need, tolerance: 0.03, traps: [{ value: (100 / target) / K, message: "Presque : l’erreur vaut 1/(1 + Kp·K), pas 1/(Kp·K)." }] },
         ],
         hint: "En régime permanent, $ε = 1/(1 + K_{p}·G(0))$.",
         solution: [
           { text: "Le gain de boucle en régime permanent est :", math: [`K_{p}·G(0) = ${n(kp)} × ${n(K)} = ${n(kp * K)}`] },
-          { text: "D'où l'erreur statique :", math: [`ε = {1|1 + ${n(kp * K)}} = ${n(100 / (1 + kp * K))}\u202f%`] },
+          { text: "D’où l’erreur statique :", math: [`ε = {1|1 + ${n(kp * K)}} = ${n(100 / (1 + kp * K))}\u202f%`] },
           { text: `Pour une erreur de ${target} %, il faut $1 + K_{p}·K = ${n(100 / target)}$ :`, math: [`K_{p} = {${n(100 / target)} − 1|${n(K)}} = ${n(need)}`] },
-          { text: "Une action intégrale annulerait l'erreur sans demander un gain aussi élevé." },
+          { text: "Une action intégrale annulerait l’erreur sans demander un gain aussi élevé." },
         ],
         lab: { form: { kind: "first", K, tau, loop: true, kp, ki: 0, kd: 0 }, view: "time" },
       };
@@ -363,18 +363,18 @@ export const EXERCISES: Exercise[] = [
       const K = (2 * Math.sqrt(h)) / a;
       const tau = S * K;
       return {
-        text: `Une cuve de section ${n(S)} m² reçoit un débit $q$ et se vide par le fond. Le débit d'équilibre est $q_{0} = ${n(q)}$ m³/s, et on étudie les petites variations du niveau $h$ :`, math: [`${n(S)}·ḣ = q − ${n(a)}·√{h}`],
+        text: `Une cuve de section ${n(S)} m² reçoit un débit $q$ et se vide par le fond. Le débit d’équilibre est $q_{0} = ${n(q)}$ m³/s, et on étudie les petites variations du niveau $h$ :`, math: [`${n(S)}·ḣ = q − ${n(a)}·√{h}`],
         fields: [
-          { label: "Niveau d'équilibre", unit: "m", answer: h, tolerance: 0.03, traps: [{ value: q / a, message: "C'est la racine du niveau : il reste à l'élever au carré." }] },
+          { label: "Niveau d’équilibre", unit: "m", answer: h, tolerance: 0.03, traps: [{ value: q / a, message: "C’est la racine du niveau : il reste à l’élever au carré." }] },
           { label: "Gain K autour de ce point", answer: K, tolerance: 0.03, traps: [
             { value: Math.sqrt(h) / a, message: "Il manque le facteur 2 de la dérivée : la pente de √h est 1/(2√h)." },
-            { value: a / (2 * Math.sqrt(h)), message: "C'est la pente du débit de fuite. Le gain statique est son inverse." },
+            { value: a / (2 * Math.sqrt(h)), message: "C’est la pente du débit de fuite. Le gain statique est son inverse." },
           ] },
           { label: "Constante de temps", unit: "s", answer: tau, tolerance: 0.03, traps: [{ value: tau / 2, message: "Il manque le facteur 2 de la dérivée : la pente de √h est 1/(2√h)." }] },
         ],
-        hint: "À l'équilibre $ḣ = 0$. Ensuite, remplacez $√{h}$ par sa tangente, de pente $1/(2√{h_{0}})$.",
+        hint: "À l’équilibre $ḣ = 0$. Ensuite, remplacez $√{h}$ par sa tangente, de pente $1/(2√{h_{0}})$.",
         solution: [
-          { text: "À l'équilibre, ce qui entre est égal à ce qui sort :", math: [`√{h_{0}} = {${n(q)}|${n(a)}} = ${n(Math.sqrt(h))}`, `h_{0} = ${n(h)}\u202fm`] },
+          { text: "À l’équilibre, ce qui entre est égal à ce qui sort :", math: [`√{h_{0}} = {${n(q)}|${n(a)}} = ${n(Math.sqrt(h))}`, `h_{0} = ${n(h)}\u202fm`] },
           { text: "Près de ce point, le débit de fuite suit sa tangente :", math: [`R = {${n(a)}|2√{h_{0}}} = ${n(1 / K)}`] },
           { text: "Les petites variations obéissent à un premier ordre :", math: [`${n(S)}·ẋ = u − ${n(1 / K)}·x`] },
           { text: "On lit le gain et la constante de temps :", math: [`K = {1|R} = ${n(K)}`, `τ = {${n(S)}|R} = ${n(tau)}\u202fs`] },
@@ -385,7 +385,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: "nature-equilibre", title: "Nature d'un équilibre", theme: "Non linéaire", text: "Ce que les pôles disent des trajectoires voisines.",
+    id: "nature-equilibre", title: "Nature d’un équilibre", theme: "Non linéaire", text: "Ce que les pôles disent des trajectoires voisines.",
     make: ({ pick }) => {
       const i = pick([0, 1, 2]);
       const [trace, det] = [
@@ -395,15 +395,15 @@ export const EXERCISES: Exercise[] = [
       const delta = trace * trace - 4 * det;
       const roots = [(trace - Math.sqrt(Math.max(0, delta))) / 2, (trace + Math.sqrt(Math.max(0, delta))) / 2];
       return {
-        text: "Autour d'un équilibre, un système non linéaire se linéarise ainsi :", math: [`A = ⟦0&1;${n(q)}&${n(p)}⟧`],
+        text: "Autour d’un équilibre, un système non linéaire se linéarise ainsi :", math: [`A = ⟦0&1;${n(q)}&${n(p)}⟧`],
         fields: [{ label: "Quelle est la nature de cet équilibre ?", choices: ["Nœud stable", "Foyer stable", "Col, instable"], answer: i }],
         hint: "Les pôles sont les racines de $s^{2} − T·s + D$, avec $T$ la somme de la diagonale et $D$ le déterminant.",
         solution: [
           { text: "La somme de la diagonale et le déterminant donnent le polynôme caractéristique :", math: [`T = ${n(trace)},   D = ${n(det)}`, `s^{2} ${trace < 0 ? "+" : "−"} ${Math.abs(trace) === 1 ? "" : `${n(Math.abs(trace))} `}s ${det < 0 ? "−" : "+"} ${n(Math.abs(det))} = 0`] },
           { text: "Le discriminant :", math: [`Δ = T^{2} − 4D = ${n(delta)}`] },
           i === 1
-            ? { text: "Il est négatif : les pôles sont complexes, à partie réelle négative. Les trajectoires arrivent en tournant, c'est un foyer stable.", math: [`s = ${n(trace / 2)} ± ${n(Math.sqrt(-delta) / 2)}\u202fj`] }
-            : { text: i === 0 ? "Il est positif, et les deux pôles réels sont négatifs. Les trajectoires arrivent sans tourner, c'est un nœud stable." : "Il est positif, et les pôles réels sont de signes contraires. Les trajectoires approchent puis repartent : c'est un col, instable.", math: [`s_{1} = ${n(roots[0])},   s_{2} = ${n(roots[1])}`] },
+            ? { text: "Il est négatif : les pôles sont complexes, à partie réelle négative. Les trajectoires arrivent en tournant, c’est un foyer stable.", math: [`s = ${n(trace / 2)} ± ${n(Math.sqrt(-delta) / 2)}\u202fj`] }
+            : { text: i === 0 ? "Il est positif, et les deux pôles réels sont négatifs. Les trajectoires arrivent sans tourner, c’est un nœud stable." : "Il est positif, et les pôles réels sont de signes contraires. Les trajectoires approchent puis repartent : c’est un col, instable.", math: [`s_{1} = ${n(roots[0])},   s_{2} = ${n(roots[1])}`] },
         ],
         lab: { form: { kind: "general", numText: "1", denText: `1, ${-trace}, ${det}` }, view: "evans" },
       };
@@ -416,11 +416,11 @@ export type Feedback = { ok: true } | { ok: false; message: string; trap?: numbe
 
 /** Corrige une réponse, en reconnaissant les erreurs classiques. */
 export function correct(field: AnswerField, given: number): Feedback {
-  if ("choices" in field) return given === field.answer ? { ok: true } : { ok: false, message: "Ce n'est pas cela." };
+  if ("choices" in field) return given === field.answer ? { ok: true } : { ok: false, message: "Ce n’est pas cela." };
   const near = (target: number, tolerance: number) => Math.abs(given - target) <= Math.max(Math.abs(target) * tolerance, 1e-9);
   if (near(field.answer, field.tolerance)) return { ok: true };
   const trap = field.traps?.findIndex((t) => near(t.value, 0.02)) ?? -1;
   if (trap >= 0) return { ok: false, message: field.traps![trap].message, trap };
   if (field.answer !== 0 && near(-field.answer, field.tolerance)) return { ok: false, message: "La valeur est bonne, mais pas le signe." };
-  return { ok: false, message: given > field.answer ? "C'est trop grand." : "C'est trop petit." };
+  return { ok: false, message: given > field.answer ? "C’est trop grand." : "C’est trop petit." };
 }

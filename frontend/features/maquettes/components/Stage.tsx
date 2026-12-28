@@ -111,7 +111,7 @@ export function Stage({ rig, order }: { rig: Rig; order: Omit<Command, "grab"> }
         <div className="flex min-h-15 items-center gap-6 border-b border-line px-4 py-2">
           <dl className="flex shrink-0 gap-6 text-xs text-ink-2">
             {[{ ...rig.output, value: still(y, rig.typical(order.values)) * rig.output.factor }, { ...rig.input, value: still(u, Math.max(hi, -lo)) }].map(({ name, unit, value }) => (
-              <div key={name} className="min-w-20"><dt>{name}</dt><dd className="text-lg leading-tight font-semibold whitespace-nowrap text-ink tabular-nums">{fmt(value)} {unit}</dd></div>
+              <div key={name} className="min-w-20"><dt>{name}</dt><dd className="text-lg leading-tight font-semibold whitespace-nowrap text-ink tabular-nums">{fmt(value)}{unit !== "°" && "\u00a0"}{unit}</dd></div>
             ))}
           </dl>
           <p role="status" className={clsx("ml-auto text-right text-sm font-medium max-sm:text-xs", fallen ? "text-bad" : "text-warn")}>{message}</p>
@@ -138,10 +138,10 @@ export function Stage({ rig, order }: { rig: Rig; order: Omit<Command, "grab"> }
           <div role="group" aria-label="Vitesse du temps" className="segmented">
             {RATES.map(([k, name]) => <button key={k} type="button" aria-pressed={rate === k} onClick={() => setRate(k)} className={clsx("px-2.5 py-1 tabular-nums", FOCUS)}>{name}</button>)}
           </div>
-          {rig.speed > 1 && <span className="px-2 text-xs text-ink-2">1 s à l&apos;écran = {rig.speed * rate} s</span>}
+          {rig.speed > 1 && <span className="px-2 text-xs text-ink-2">1 s à l’écran = {rig.speed * rate} s</span>}
           <div className="ml-auto flex flex-wrap items-center gap-1">
             {rig.id === "suspension" && <button type="button" className={TOOL} disabled={machine.bump !== null} onClick={() => act({ ...live.current.machine, bump: live.current.machine.t + BUMP.notice })}>Passer une bosse</button>}
-            {(rig.id === "cuve" ? ["Retirer de l'eau", "Verser de l'eau"] : rig.id === "suspension" ? ["Appuyer", "Soulever"] : ["Pousser à gauche", "Pousser à droite"]).map((name, i) => (
+            {(rig.id === "cuve" ? ["Retirer de l’eau", "Verser de l’eau"] : rig.id === "suspension" ? ["Appuyer", "Soulever"] : ["Pousser à gauche", "Pousser à droite"]).map((name, i) => (
               <button key={name} type="button" className={TOOL} onClick={() => push(i ? 1 : -1)}>{name}</button>
             ))}
           </div>

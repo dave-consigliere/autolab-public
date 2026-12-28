@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx";
 import { useId, useState } from "react";
-import { readNumber } from "@/shared/lib/number";
+import { readNumber, writeNumber } from "@/shared/lib/number";
 
 export interface NumberInputProps {
   label: string;
@@ -38,18 +38,19 @@ export function NumberInput({ label, value, onChange, unit, above, atLeast, atMo
     <div>
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={id} className="text-sm">{label}</label>
-        <span className="flex items-center gap-1">
+        {/* L'unité est dans le cadre : tous les champs d'un panneau s'alignent à droite. */}
+        <span onClick={(e) => e.currentTarget.querySelector("input")?.focus()} className={clsx("flex h-8 w-[6.25rem] shrink-0 cursor-text items-center rounded-lg border bg-field pr-2 focus-within:ring-2 focus-within:ring-accent pointer-coarse:h-10 pointer-coarse:w-[7.5rem]", invalid ? "border-bad" : "border-line")}>
           <input
-            id={id} type="text" inputMode="decimal" value={draft ?? String(value).replace(".", ",")} aria-invalid={invalid}
+            id={id} type="text" inputMode="decimal" value={draft ?? writeNumber(value)} aria-invalid={invalid}
             onChange={(e) => {
               setDraft(e.target.value);
               const v = parse(e.target.value);
               if (v !== null) onChange(v);
             }}
             onBlur={() => setDraft(null)}
-            className={clsx("w-[4.5rem] rounded-lg border bg-field px-2 py-1 text-right text-sm tabular-nums outline-none focus:ring-2 focus:ring-accent", invalid ? "border-bad" : "border-line")}
+            className="h-full w-full min-w-0 bg-transparent pl-2 text-right text-sm tabular-nums outline-none"
           />
-          <span className="w-9 text-xs text-ink-2">{unit}</span>
+          {unit && <span className="pl-1 text-xs whitespace-nowrap text-ink-2">{unit}</span>}
         </span>
       </div>
       {invalid && <p className="mt-1 text-xs text-bad" role="alert">Entrez un nombre{limits && ` ${limits}`}.</p>}

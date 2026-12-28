@@ -110,7 +110,7 @@ class Parser {
       return { k: "num", v };
     }
     const word = /^\p{L}+\d*/u.exec(rest);
-    if (!word) throw new Error(c === "" || ")+*/^".includes(c) ? "Il manque quelque chose dans l'équation." : `Caractère inattendu : « ${c} ».`);
+    if (!word) throw new Error(c === "" || ")+*/^".includes(c) ? "Il manque quelque chose dans l’équation." : `Caractère inattendu : « ${c} ».`);
     const written = word[0];
     this.i += written.length;
     const name: string = ALIASES[written.toLowerCase()] ?? written.toLowerCase();
@@ -121,7 +121,7 @@ class Parser {
     if (name === "pi" || written === "π") return { k: "num", v: Math.PI };
     if ((VARIABLES as readonly string[]).includes(name)) return { k: "sym", name };
     if (this.free) return { k: "sym", name: written };
-    if (/^[xyt]$/.test(name)) throw new Error(name === "t" ? "Le temps n'apparaît pas dans ces équations : utilisez x1, x2 et u." : "Les deux états s'appellent x1 et x2.");
+    if (/^[xyt]$/.test(name)) throw new Error(name === "t" ? "Le temps n’apparaît pas dans ces équations : utilisez x1, x2 et u." : "Les deux états s’appellent x1 et x2.");
     if (/^x\d+$/.test(name)) throw new Error("Cette page étudie deux états : x1 et x2.");
     const glued = /^(.+)(x[12])$/.exec(name);
     if (glued) throw new Error(Object.hasOwn(FUNCTIONS, glued[1]) ? `Mettez des parenthèses : ${glued[1]}(${glued[2]}).` : `Séparez les facteurs : ${glued[1]}*${glued[2]}.`);

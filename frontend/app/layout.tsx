@@ -13,9 +13,9 @@ const host = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJEC
 
 export const metadata: Metadata = {
   metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
-  title: "AutoLab Pro : laboratoire d'automatique",
+  title: "AutoLab Pro : laboratoire d’automatique",
   description:
-    "Simulez et analysez un système asservi en temps réel, sans code : réponse temporelle, Bode, Nyquist, Black, lieu d'Evans et marges de stabilité.",
+    "Simulez et analysez un système asservi en temps réel, sans code : réponse temporelle, Bode, Nyquist, Black, lieu d’Evans et marges de stabilité.",
   // Aperçu d'un lien partagé. L'adresse, le titre et l'image de chaque page s'y ajoutent.
   openGraph: { type: "website", siteName: "AutoLab Pro", locale: "fr_FR", url: "./" },
   twitter: { card: "summary_large_image" },

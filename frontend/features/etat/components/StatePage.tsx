@@ -29,7 +29,7 @@ function receive(hash: string): { s?: Setup; notice?: string } {
   if (!built.ok) return { notice: `${built.error} Voici un exemple.` };
   const r = fromTransfer(built.scenario.plant);
   if (!r.ok) return { notice: `${r.error} Voici un exemple.` };
-  return { s: setup(r.model), notice: built.scenario.plant.delay > 0 ? "Le retard pur n'est pas repris : il demanderait une infinité d'états." : undefined };
+  return { s: setup(r.model), notice: built.scenario.plant.delay > 0 ? "Le retard pur n’est pas repris : il demanderait une infinité d’états." : undefined };
 }
 
 /** Espace d'état : modèle, retour d'état, observateur et essai, sur une seule page. */
@@ -74,7 +74,7 @@ export default function StatePage() {
     <>
       <AppNav space="state" />
       <main className="mx-auto max-w-[1500px] px-4 py-5">
-        <PageHead title="Espace d'état" text="Écrivez les matrices, déplacez les pôles, et voyez tous les états répondre." />
+        <PageHead title="Espace d’état" text="Écrivez les matrices, déplacez les pôles, et voyez tous les états répondre." />
         {notice && <p role="status" className="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm">{notice}</p>}
         <ModelCard s={s} study={current} onChange={change} />
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_22rem]">
@@ -85,7 +85,7 @@ export default function StatePage() {
           <aside aria-label="Résultats" className="order-1 grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2 xl:order-2 xl:grid-cols-[minmax(0,1fr)]">
             <section aria-label="Pôles" className="panel min-w-0 p-3">
               <h2 className="px-1 text-sm font-semibold tracking-tight">Pôles</h2>
-              <p className="px-1 text-xs leading-relaxed text-ink-2">{late.method === "place" ? "Faites glisser les points : plus à gauche, plus rapide ; plus près de l'axe horizontal, mieux amorti." : "Ces pôles viennent des poids choisis."}</p>
+              <p className="px-1 text-xs leading-relaxed text-ink-2">{late.method === "place" ? "Faites glisser les points : plus à gauche, plus rapide ; plus près de l’axe horizontal, mieux amorti." : "Ces pôles viennent des poids choisis."}</p>
               <div className="mt-1 h-72"><PoleMap open={analysis.stability.poles} closed={law?.poles ?? []} items={late.method === "place" ? poles : null} onChange={(p) => patch({ poles: p })} /></div>
               <p className="flex flex-wrap gap-x-4 px-1 text-xs text-ink-2"><span>✕ sans commande</span><span><span className="text-[var(--s1)]">●</span> avec commande</span>{current.fixed.length > 0 && <span>■ non commandable</span>}</p>
             </section>
@@ -124,7 +124,7 @@ function Results({ study: st, value }: { study: ReturnType<typeof study>; value:
       <div className="mt-1 grid gap-2 border-t border-line pt-3 text-[17px]">
         {gains.map((g) => <p key={g} className="overflow-x-auto py-0.5"><Formula>{g}</Formula></p>)}
       </div>
-      {law.l && <p className="mt-2 text-xs leading-relaxed text-ink-2">Pôles de l&apos;observateur : {polesText(law.observer)}.</p>}
+      {law.l && <p className="mt-2 text-xs leading-relaxed text-ink-2">Pôles de l’observateur : {polesText(law.observer)}.</p>}
     </section>
   );
 }

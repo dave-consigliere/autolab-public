@@ -80,7 +80,7 @@ export default function NonlinearPage() {
   const said = end && outcome(end, late.view);
   const axis = (i: 0 | 1) => {
     const { name, unit } = reading.states[i];
-    return `x${i + 1}${name && ` : ${name}`}${unit && ` (${unit})`}`;
+    return `${["x₁", "x₂"][i]}${name && ` : ${name}`}${unit && ` (${unit})`}`;
   };
 
   return (
@@ -99,9 +99,9 @@ export default function NonlinearPage() {
 
           <div className="order-1 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:order-none">
             <section aria-label="Plan de phase" className="panel min-w-0 p-3">
-              <div className="mb-1 flex flex-wrap items-center gap-x-1 gap-y-1 pl-1">
+              <div className="mb-1 flex items-center gap-1 pl-1">
                 <p className="mr-auto min-w-0 text-sm text-ink-2">Touchez le plan pour lancer une trajectoire.</p>
-                {starts.length > 1 && <button type="button" onClick={() => change({ starts: starts.slice(-1) })} className={TOOL}>Garder la dernière</button>}
+                {starts.length > 1 && <button type="button" onClick={() => change({ starts: starts.slice(-1) })} className={clsx(TOOL, "shrink-0")}>Garder la dernière</button>}
                 <button type="button" aria-label="Élargir le cadre" title="Élargir le cadre" onClick={() => change({ view: zoom(view, 1.5, Boolean(known)) })} className={TOOL}><Icon name="minus" /></button>
                 <button type="button" aria-label="Resserrer le cadre" title="Resserrer le cadre" onClick={() => change({ view: zoom(view, 1 / 1.5, Boolean(known)) })} className={TOOL}><Icon name="plus" /></button>
               </div>

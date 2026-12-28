@@ -37,7 +37,7 @@ export function ColumnSettings({ table, settings: s, end, patch }: { table: Tabl
         <Select label="Commande (entrée)" value={String(s.input ?? NONE)} options={[...columns, [NONE, "Pas dans le fichier"]]} onChange={(v) => patch({ input: read(v) })} />
         {s.input === null && (
           <div className="grid gap-3 border-l-2 border-line pl-3">
-            <p className="text-xs leading-relaxed text-ink-2">Indiquez l&apos;échelon que vous avez appliqué.</p>
+            <p className="text-xs leading-relaxed text-ink-2">Indiquez l’échelon que vous avez appliqué.</p>
             <NumberInput label="Amplitude" value={s.amplitude} onChange={(amplitude) => patch({ amplitude })} />
             <NumberInput label="Instant" unit="s" atLeast={0} value={s.stepAt} onChange={(stepAt) => patch({ stepAt })} />
           </div>

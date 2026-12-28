@@ -27,10 +27,10 @@ export function ModelCard({ s, study, onChange }: { s: Setup; study: Study; onCh
     <section aria-label="Modèle" className="panel min-w-0 p-4 lg:p-5">
       <div className="-mt-1 mb-3 flex flex-wrap items-center gap-1">
         <h2 className="mr-auto text-sm font-semibold tracking-tight">Modèle</h2>
-        <div role="group" aria-label="Nombre d'états" className="flex items-center gap-1 text-sm">
-          <button type="button" aria-label="Retirer un état" disabled={order === 1} onClick={() => onChange(resize(s, order - 1))} className={TOOL}>−</button>
+        <div role="group" aria-label="Nombre d’états" className="flex items-center gap-1 text-sm">
+          <button type="button" aria-label="Retirer un état" disabled={order === 1} onClick={() => onChange(resize(s, order - 1))} className={TOOL}><Icon name="minus" className="h-4 w-4" /></button>
           <span className="min-w-16 text-center tabular-nums" aria-live="polite">{order} état{order > 1 && "s"}</span>
-          <button type="button" aria-label="Ajouter un état" disabled={order === MAX_STATES} onClick={() => onChange(resize(s, order + 1))} className={TOOL}>+</button>
+          <button type="button" aria-label="Ajouter un état" disabled={order === MAX_STATES} onClick={() => onChange(resize(s, order + 1))} className={TOOL}><Icon name="plus" className="h-4 w-4" /></button>
         </div>
         <Menu label="Exemples" icon="examples" compact align="right">
           {(close) => EXAMPLES.map((e) => (
@@ -77,7 +77,7 @@ export function ModelCard({ s, study, onChange }: { s: Setup; study: Study; onCh
           </ul>
           <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-3">
             <span className="flex max-w-full items-center gap-2 overflow-x-auto font-math text-[17px]"><span><i>G</i>(<i>s</i>) =</span> <Fraction num={formatPoly(g.num)} den={formatPoly(g.den)} /></span>
-            {g.num.some((v) => v !== 0) && <Link href={labOf(g)} className={clsx("group flex items-center gap-1.5 rounded text-sm font-medium text-accent", FOCUS)}>Ouvrir dans le laboratoire<Icon name="chevron" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>}
+            {g.num.some((v) => v !== 0) && <Link href={labOf(g)} className={clsx("tap group flex items-center gap-1.5 rounded text-sm font-medium text-accent", FOCUS)}>Ouvrir dans le laboratoire<Icon name="chevron" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>}
           </div>
         </div>
       </div>

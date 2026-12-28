@@ -73,9 +73,9 @@ export function parseMatrix(text: string): number[][] | null {
 /** Modèle d'état d'une fonction de transfert, ou la raison pour laquelle il n'existe pas. */
 export function fromTransfer(g: TransferFunction, form?: "controllable" | "observable"): { ok: true; model: StateModel } | { ok: false; error: string } {
   const n = degree(g.den);
-  if (isZero(g.den) || degree(g.num) > n) return { ok: false, error: "Ce système n'a pas de modèle d'état : le numérateur est de degré trop élevé." };
-  if (n < 1) return { ok: false, error: "Un simple gain n'a pas d'état." };
-  if (n > MAX_STATES) return { ok: false, error: `Cette page va jusqu'à l'ordre ${MAX_STATES}. Le système est d'ordre ${n}.` };
+  if (isZero(g.den) || degree(g.num) > n) return { ok: false, error: "Ce système n’a pas de modèle d’état : le numérateur est de degré trop élevé." };
+  if (n < 1) return { ok: false, error: "Un simple gain n’a pas d’état." };
+  if (n > MAX_STATES) return { ok: false, error: `Cette page va jusqu’à l’ordre ${MAX_STATES}. Le système est d’ordre ${n}.` };
   const m = realize(g, form);
   const short = (v: number) => Number(v.toPrecision(7));
   return { ok: true, model: { a: m.a.map((r) => r.map(short)), b: m.b.map(short), c: m.c.map(short), d: short(m.d) } };

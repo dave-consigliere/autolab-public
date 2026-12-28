@@ -17,7 +17,7 @@ const DOORS: { id: string; want: string; art: ReactNode }[] = [
   { id: "learn", want: "Apprendre pas à pas", art: <LearnArt /> },
 ];
 const MORE: { id: string; want: string }[] = [
-  { id: "measures", want: "Partir d'un essai réel" }, { id: "digital", want: "Programmer une carte Arduino" },
+  { id: "measures", want: "Partir d’un essai réel" }, { id: "digital", want: "Programmer une carte Arduino" },
   { id: "state", want: "Passer aux matrices" }, { id: "phase", want: "Explorer le non-linéaire" }, { id: "rigs", want: "Voir bouger une maquette" },
   { id: "teach", want: "Donner un devoir" },
 ];

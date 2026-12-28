@@ -58,7 +58,7 @@ function Attempt({ ex, number }: { ex: Exercise; number: number }) {
       <section aria-label="Énoncé" className="panel p-5 lg:p-6">
         <div className="mb-3 flex items-center justify-between gap-3 text-sm text-ink-2">
           <span className="tabular-nums">Énoncé n° {number}</span>
-          <button type="button" className={clsx("rounded font-medium text-accent", FOCUS)} onClick={() => {
+          <button type="button" className={clsx("tap rounded font-medium text-accent", FOCUS)} onClick={() => {
             window.location.hash = `n${1 + Math.floor(Math.random() * 999)}`;
           }}>Nouvelles valeurs</button>
         </div>

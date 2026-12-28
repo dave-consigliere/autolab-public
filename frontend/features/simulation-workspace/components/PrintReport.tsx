@@ -38,7 +38,7 @@ export function PrintReport({ a, runs, onDone }: { a: Analysis; runs: Run[]; onD
         {(saturation || disturbance) && (
           <p className="mt-2 text-sm">
             {saturation && `Commande limitée entre ${n(saturation.min)} et ${n(saturation.max)}. `}
-            {disturbance && `Perturbation de ${n(disturbance.amplitude)} à l'entrée du procédé, à ${n(disturbance.time)} s.`}
+            {disturbance && `Perturbation de ${n(disturbance.amplitude)} à l’entrée du procédé, à ${n(disturbance.time)} s.`}
           </p>
         )}
       </Part>

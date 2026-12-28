@@ -28,7 +28,7 @@ export function tuningSteps({ pid, wc, phaseMargin, g, ratio, n: filter, distanc
     { text: `À cette pulsation, le système${plant.delay > 0 ? ", retard compris," : ""} vaut :`, math: [`|G(jω_{c})| = ${n(gain)}`, `arg G(jω_{c}) = ${n(angle)}°`] },
     { text: "Le régulateur doit ramener le gain de la boucle à 1 et sa phase à $M_{φ} − 180°$ :", math: [`|C(jω_{c})| = {1|${n(gain)}} = ${n(1 / gain)}`, `arg C(jω_{c}) = ${n(need)}°`] },
     derivative
-      ? { text: `On choisit $T_{d} = ${n(ratio)}·T_{i}$ et une dérivée filtrée par $T_{f} = T_{d}/${filter}$. Il ne reste qu'une solution :`, math: [`K_{p} = ${n(pid.kp)}`, `T_{i} = {K_{p}|K_{i}} = ${n(pid.kp / pid.ki)}\u202fs`, `T_{d} = {K_{d}|K_{p}} = ${n(pid.kd / pid.kp)}\u202fs`] }
+      ? { text: `On choisit $T_{d} = ${n(ratio)}·T_{i}$ et une dérivée filtrée par $T_{f} = T_{d}/${filter}$. Il ne reste qu’une solution :`, math: [`K_{p} = ${n(pid.kp)}`, `T_{i} = {K_{p}|K_{i}} = ${n(pid.kp / pid.ki)}\u202fs`, `T_{d} = {K_{d}|K_{p}} = ${n(pid.kd / pid.kp)}\u202fs`] }
       : { text: "Avec un PI, ces deux conditions fixent les deux gains :", math: [`K_{p} = ${n(pid.kp)}`, `T_{i} = {K_{p}|K_{i}} = ${n(pid.kp / pid.ki)}\u202fs`] },
     { text: `La courbe de Nyquist passe alors à ${n(distance)} du point −1. Au moins 0,5 est conseillé.` },
   ];

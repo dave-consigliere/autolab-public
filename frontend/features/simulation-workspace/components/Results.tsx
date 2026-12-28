@@ -40,7 +40,7 @@ export default function Results({ a }: { a: Analysis }) {
         <VerdictBadge verdict={a.stability.verdict} /> {explain(a)}
       </p>
       <button type="button" aria-expanded={open === "stability"} onClick={() => toggle("stability")}
-        className={clsx("mt-1 mb-2 flex items-center gap-1 rounded-md text-sm font-medium text-accent", FOCUS)}>
+        className={clsx("tap mt-1 mb-2 flex items-center gap-1 rounded-md text-sm font-medium text-accent", FOCUS)}>
         Pourquoi ? <Chevron open={open === "stability"} />
       </button>
       {proof && <div className="explain"><Proof proof={proof} /></div>}

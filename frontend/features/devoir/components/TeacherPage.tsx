@@ -64,7 +64,7 @@ export default function TeacherPage() {
   return (
     <>
       <AppNav space="teach" />
-      <main className="mx-auto min-h-[70vh] max-w-6xl px-4 py-5 lg:py-8">
+      <main className="mx-auto max-w-6xl px-4 py-5 lg:py-8">
         <PageHead title="Espace enseignant" text="Composez un devoir, partagez son lien, et retrouvez ici les copies déjà corrigées.">
           <div role="group" aria-label="Rubriques" className="segmented">
             {TABS.map(([id, name]) => (

@@ -89,7 +89,7 @@ export function PhasePlane({ portrait: { system, points, borders }, orbits, line
           ...points.map((e) => ({ x: e.at[0], y: e.at[1], ...look(e) })),
           ...starts.map((x, i) => ({ x: x[0], y: x[1], shape: i === last ? ("handle" as const) : ("dot" as const), color: MAIN })),
         ]}
-        cursor={point ? { points: [], x: undefined, rows: <><Row name={nature(point).name}>{""}</Row><Row name="x1">{fmt(point.at[0])}</Row><Row name="x2">{fmt(point.at[1])}</Row></> } : marked ? { points: [{ x: marked[0], y: marked[1], color: MAIN }], rows: null } : null} />
+        cursor={point ? { points: [], x: undefined, rows: <><Row name={nature(point).name}>{""}</Row><Row name="x₁">{fmt(point.at[0])}</Row><Row name="x₂">{fmt(point.at[1])}</Row></> } : marked ? { points: [{ x: marked[0], y: marked[1], color: MAIN }], rows: null } : null} />
     </div>
   );
 }

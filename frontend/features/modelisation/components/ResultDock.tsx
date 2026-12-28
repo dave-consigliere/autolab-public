@@ -134,7 +134,7 @@ const Response = memo(function Response({ result, shown, onShow, kept, computed,
 
 function Metrics({ scope: { metrics: m, cycle } }: { scope: ScopeResult }) {
   const items: [string, number | null, string][] = cycle ? [["Crête à crête", cycle.swing, ""], ["Période", cycle.period, " s"]] : [
-    ["Valeur finale", m.finalValue, ""], ["Dépassement", m.overshoot, " %"], ["Montée 10-90 %", m.riseTime, " s"], ["Établissement à 5 %", m.settlingTime, " s"],
+    ["Valeur finale", m.finalValue, ""], ["Dépassement", m.overshoot, " %"], ["Montée 10-90 %", m.riseTime, " s"], ["Réponse à 5 %", m.settlingTime, " s"],
   ];
   return (
     <dl className="flex flex-wrap gap-x-5 gap-y-1">

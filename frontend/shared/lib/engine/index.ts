@@ -52,7 +52,7 @@ export function validate(s: Scenario): string | null {
   if (isZero(plant.den)) return "Le dénominateur ne peut pas être nul.";
   if (isZero(plant.num)) return "Le numérateur ne peut pas être nul.";
   if (degree(plant.num) > degree(plant.den)) {
-    return "Système impropre : le degré du numérateur dépasse celui du dénominateur. Un tel système n'est pas réalisable.";
+    return "Système impropre : le degré du numérateur dépasse celui du dénominateur. Un tel système n’est pas réalisable.";
   }
   if (plant.delay < 0) return "Le retard doit être positif ou nul.";
   if (duration <= 0) return "La durée doit être strictement positive.";
@@ -60,11 +60,11 @@ export function validate(s: Scenario): string | null {
     if (pid.kd !== 0 && pid.tf <= 0) return "La constante de filtrage Tf doit être strictement positive.";
     const l = series(pidTransfer(pid), plant);
     if (degree(characteristic(l)) < degree(l.den)) {
-      return "Boucle algébrique : 1 + C·G s'annule en haute fréquence. Modifiez légèrement un gain.";
+      return "Boucle algébrique : 1 + C·G s’annule en haute fréquence. Modifiez légèrement un gain.";
     }
   }
   if (saturation && saturation.min >= saturation.max) return "La limite basse de la commande doit être inférieure à la limite haute.";
-  if (disturbance && disturbance.time < 0) return "L'instant de la perturbation doit être positif ou nul.";
+  if (disturbance && disturbance.time < 0) return "L’instant de la perturbation doit être positif ou nul.";
   return null;
 }
 

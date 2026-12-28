@@ -53,7 +53,7 @@ export default function Controls({ a, form: f, patch, duration, tuner }: {
           </>
         )}
         <Field label="Retard pur L" {...num("delay")} min={0} max={2} step={0.05} unit="s" atLeast={0} />
-        {tuner && <Go href={tuner.state} icon="matrix">Passer en espace d&apos;état</Go>}
+        {tuner && <Go href={tuner.state} icon="matrix">Passer en espace d’état</Go>}
       </Group>
 
       <Group title="Régulation">
@@ -72,11 +72,11 @@ export default function Controls({ a, form: f, patch, duration, tuner }: {
             <Check label="Limiter la commande" checked={f.saturate} onChange={(saturate) => patch({ saturate })}>
               <Field label="Commande minimale" {...num("umin")} min={-10} max={10} step={0.1} slider={false} />
               <Field label="Commande maximale" {...num("umax")} min={-10} max={10} step={0.1} slider={false} />
-              <Check label="Anti-emballement de l'intégrale" checked={f.antiWindup} onChange={(antiWindup) => patch({ antiWindup })} />
+              <Check label="Anti-emballement de l’intégrale" checked={f.antiWindup} onChange={(antiWindup) => patch({ antiWindup })} />
             </Check>
             <Check label="Ajouter une perturbation" checked={f.disturb} onChange={(disturb) => patch(disturb ? { disturb, distTime: duration } : { disturb })}>
               <Field label="Instant" {...num("distTime")} min={0} max={50} step={0.5} unit="s" atLeast={0} slider={false} />
-              <Field label="Amplitude, à l'entrée du procédé" {...num("distAmp")} min={-2} max={2} step={0.1} slider={false} />
+              <Field label="Amplitude, à l’entrée du procédé" {...num("distAmp")} min={-2} max={2} step={0.1} slider={false} />
             </Check>
           </>
         )}

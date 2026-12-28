@@ -105,7 +105,7 @@ function Content() {
               {level !== undefined && <Trail path={trail(whole, level)} names={names} onGo={actions.enter} />}
               {several && !toast && <SelectionBar count={ws.chosen} actions={actions} onGroup={group} />}
               {picking && !several && <Hint>Glissez pour entourer les blocs à choisir.</Hint>}
-              {linking !== null && <Hint>Cliquez sur le bloc d&apos;arrivée, ou dans le vide pour en ajouter un.</Hint>}
+              {linking !== null && <Hint>Cliquez sur le bloc d’arrivée, ou dans le vide pour en ajouter un.</Hint>}
               {toast && <Hint>{toast}</Hint>}
               {whole.nodes.length === 0 && <EmptyState onOpen={() => actions.open(TEMPLATES[0].diagram)} />}
             </ModelingCanvas>

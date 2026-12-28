@@ -206,8 +206,8 @@ const range = (v: number[]) => v.reduce((m, x) => Math.max(m, x), -Infinity) - v
 /** Message si ces mesures ne peuvent pas donner de modèle, sinon null. */
 export function checkRecord({ t, u, y }: StepRecord): string | null {
   if (t.length < 8) return "Il faut au moins 8 mesures.";
-  if (!(range(y) > 0)) return "La sortie ne varie pas : il n'y a rien à identifier.";
-  if (!(range(u) > 0) && u[0] === 0) return "La commande reste nulle pendant tout l'essai.";
+  if (!(range(y) > 0)) return "La sortie ne varie pas : il n’y a rien à identifier.";
+  if (!(range(u) > 0) && u[0] === 0) return "La commande reste nulle pendant tout l’essai.";
   return null;
 }
 
@@ -239,8 +239,8 @@ export function reviewModel(data: StepRecord, m: IdentifiedModel): string[] {
   const slow = m.kind === "second" ? 1 / (m.wn * Math.min(m.zeta, 1 / (2 * m.zeta))) : m.tau;
   const fast = m.kind === "second" ? 1 / m.wn : m.tau;
   const out: string[] = [];
-  if (m.fit < 70) out.push("Le modèle suit mal les mesures. Vérifiez les colonnes choisies, ou gardez une partie de l'essai plus régulière.");
-  if (m.kind !== "integrator" && span - m.delay < 2.5 * slow) out.push("L'essai s'arrête avant que la sortie ne se stabilise. Le gain et la constante de temps restent incertains : prolongez l'essai.");
+  if (m.fit < 70) out.push("Le modèle suit mal les mesures. Vérifiez les colonnes choisies, ou gardez une partie de l’essai plus régulière.");
+  if (m.kind !== "integrator" && span - m.delay < 2.5 * slow) out.push("L’essai s’arrête avant que la sortie ne se stabilise. Le gain et la constante de temps restent incertains : prolongez l’essai.");
   if (fast < 2 * h) out.push("Les mesures sont trop espacées pour décrire le début de la réponse. Mesurez plus souvent.");
   return out;
 }

@@ -21,7 +21,7 @@ export function ModelPanel({ found, kind, onKind }: { found: Identification; kin
       <SectionTitle title="Modèle trouvé" />
       <div className="flex items-baseline gap-2">
         <span className="title text-4xl">{percent(m.fit)}</span>
-        <span className="text-sm text-ink-2">d&apos;accord avec les mesures</span>
+        <span className="text-sm text-ink-2">d’accord avec les mesures</span>
       </div>
       <p className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 font-math text-[17px] whitespace-nowrap">
         <span><i>G</i>(<i>s</i>) =</span><Fraction num={formatPoly(m.plant.num.map(round))} den={formatPoly(m.plant.den.map(round))} />

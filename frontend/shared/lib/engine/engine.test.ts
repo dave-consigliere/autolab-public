@@ -155,7 +155,7 @@ describe("théorie", () => {
     expect(closedLoopStability({ num: [8.01], den }, 0).verdict).toBe("unstable");
   });
 
-  it("retard critique d'un intégrateur : π/2", () => {
+  it("retard critique d’un intégrateur : π/2", () => {
     const l = { num: [1], den: [1, 0] };
     expect(closedLoopStability(l, 1.57).verdict).toBe("stable");
     expect(closedLoopStability(l, 1.572).verdict).toBe("unstable");
@@ -163,7 +163,7 @@ describe("théorie", () => {
     expect(f.margins(f.response()).delay).toBeCloseTo(Math.PI / 2, 6);
   });
 
-  it("classe les pôles de l'axe imaginaire", () => {
+  it("classe les pôles de l’axe imaginaire", () => {
     expect(polesStability([1, 0]).verdict).toBe("marginal");
     expect(polesStability([1, 0, 4]).verdict).toBe("marginal");
     expect(polesStability([1, 0, 0]).verdict).toBe("unstable");
@@ -176,7 +176,7 @@ describe("théorie", () => {
     expect(new LoopFrequency({ num, den }, 0).phase(1e-6)).toBeCloseTo(expected, 3);
   });
 
-  it("chaque point du lieu d'Evans vérifie D + kN = 0", () => {
+  it("chaque point du lieu d’Evans vérifie D + kN = 0", () => {
     const l = { num: [1, 2], den: [1, 3, 3, 1, 0] };
     const r = rootLocus(l, 0);
     r.k.forEach((k, i) => {

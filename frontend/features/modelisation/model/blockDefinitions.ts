@@ -50,7 +50,7 @@ export const BLOCKS: BlockDefinition[] = [
     inputs: 0, output: true, fields: [{ key: "amplitude", label: "Valeur", range: [-10, 10, 0.1] }], defaults: { amplitude: 1 },
   },
   {
-    kind: "ramp", label: "Rampe", short: "Rampe", description: "Consigne qui monte à vitesse constante. Elle révèle l'erreur de traînage.", badge: "Source",
+    kind: "ramp", label: "Rampe", short: "Rampe", description: "Consigne qui monte à vitesse constante. Elle révèle l’erreur de traînage.", badge: "Source",
     inputs: 0, output: true, fields: [{ key: "slope", label: "Pente", unit: "/s", range: [-5, 5, 0.1] }], defaults: { slope: 1 },
   },
   {
@@ -60,7 +60,7 @@ export const BLOCKS: BlockDefinition[] = [
     defaults: { amplitude: 1, omega: 2 },
   },
   {
-    kind: "pulse", label: "Créneaux", short: "Créneaux", description: "Alterne entre 0 et l'amplitude. Le rapport cyclique est la part de la période passée en haut.", badge: "Source",
+    kind: "pulse", label: "Créneaux", short: "Créneaux", description: "Alterne entre 0 et l’amplitude. Le rapport cyclique est la part de la période passée en haut.", badge: "Source",
     inputs: 0, output: true,
     fields: [
       { key: "amplitude", label: "Amplitude", range: [-5, 5, 0.1] }, { key: "period", label: "Période", unit: "s", above: 0, range: [0.1, 20, 0.1] },
@@ -123,7 +123,7 @@ export const BLOCKS: BlockDefinition[] = [
     inputs: 1, output: true, fields: [{ key: "L", label: "Retard L", unit: "s", atLeast: 0, range: [0, 5, 0.05] }], defaults: { L: 0.5 },
   },
   {
-    kind: "scope", label: "Sortie / Scope", short: "Sortie", description: "Trace le signal qu'elle reçoit. Quatre au maximum.", badge: "Mesure",
+    kind: "scope", label: "Sortie / Scope", short: "Sortie", description: "Trace le signal qu’elle reçoit. Quatre au maximum.", badge: "Mesure",
     inputs: 1, output: false, fields: [], defaults: {},
   },
   {
@@ -131,7 +131,7 @@ export const BLOCKS: BlockDefinition[] = [
     inputs: 2, output: true, fields: [{ key: "op", label: "Opération", options: [["mul", "a × b"], ["div", "a ÷ b"]] }], defaults: { op: "mul" }, marks: ["a", "b"],
   },
   {
-    kind: "function", label: "Fonction", short: "Fonction", description: "Applique une fonction au signal. La racine d'un nombre négatif vaut 0.", badge: "Maths",
+    kind: "function", label: "Fonction", short: "Fonction", description: "Applique une fonction au signal. La racine d’un nombre négatif vaut 0.", badge: "Maths",
     inputs: 1, output: true,
     fields: [{ key: "fn", label: "Fonction", options: [["abs", "|u|"], ["square", "u²"], ["sqrt", "√u"], ["sin", "sin u"], ["cos", "cos u"], ["exp", "eᵘ"]] }],
     defaults: { fn: "square" },
@@ -157,32 +157,32 @@ export const BLOCKS: BlockDefinition[] = [
     defaults: { gate: "and" },
   },
   {
-    kind: "relay", label: "Relais", short: "Relais", description: "Tout ou rien avec hystérésis : s'enclenche au-dessus d'un seuil, se relâche sous l'autre. Un thermostat, par exemple.", badge: "Logique",
+    kind: "relay", label: "Relais", short: "Relais", description: "Tout ou rien avec hystérésis : s’enclenche au-dessus d’un seuil, se relâche sous l’autre. Un thermostat, par exemple.", badge: "Logique",
     inputs: 1, output: true,
     fields: [
-      { key: "on", label: "Seuil d'enclenchement", range: [-5, 5, 0.1] }, { key: "off", label: "Seuil de relâchement", range: [-5, 5, 0.1] },
+      { key: "on", label: "Seuil d’enclenchement", range: [-5, 5, 0.1] }, { key: "off", label: "Seuil de relâchement", range: [-5, 5, 0.1] },
       { key: "high", label: "Sortie enclenchée", range: [-10, 10, 0.1] }, { key: "low", label: "Sortie relâchée", range: [-10, 10, 0.1] },
     ],
     defaults: { on: 0.2, off: -0.2, high: 1, low: 0 },
   },
   {
-    kind: "switch", label: "Commutateur", short: "Aiguillage", description: "Laisse passer l'entrée du haut si celle du milieu est vraie (au-dessus de 0,5), celle du bas sinon.", badge: "Logique",
+    kind: "switch", label: "Commutateur", short: "Aiguillage", description: "Laisse passer l’entrée du haut si celle du milieu est vraie (au-dessus de 0,5), celle du bas sinon.", badge: "Logique",
     inputs: 3, output: true, fields: [], defaults: {}, marks: ["oui", "si", "non"],
   },
   {
-    kind: "latch", label: "Bascule", short: "Bascule", description: "Mémoire : l'entrée S la met à 1, l'entrée R la remet à 0 et l'emporte.", badge: "Logique",
+    kind: "latch", label: "Bascule", short: "Bascule", description: "Mémoire : l’entrée S la met à 1, l’entrée R la remet à 0 et l’emporte.", badge: "Logique",
     inputs: 2, output: true, fields: [], defaults: {}, marks: ["S", "R"],
   },
   {
-    kind: "subsystem", label: "Sous-système", short: "Groupe", description: "Un schéma dans un bloc. Un double-clic l'ouvre.", badge: "Structure",
+    kind: "subsystem", label: "Sous-système", short: "Groupe", description: "Un schéma dans un bloc. Un double-clic l’ouvre.", badge: "Structure",
     inputs: 1, output: true, fields: [], defaults: { ins: 1, outs: 1 },
   },
   {
-    kind: "inport", label: "Entrée", short: "Port entrée", description: "Un signal qui arrive de l'extérieur du sous-système.", badge: "Structure",
+    kind: "inport", label: "Entrée", short: "Port entrée", description: "Un signal qui arrive de l’extérieur du sous-système.", badge: "Structure",
     inputs: 0, output: true, fields: [], defaults: { index: 99 },
   },
   {
-    kind: "outport", label: "Sortie", short: "Port sortie", description: "Un signal que le sous-système rend à l'extérieur.", badge: "Structure",
+    kind: "outport", label: "Sortie", short: "Port sortie", description: "Un signal que le sous-système rend à l’extérieur.", badge: "Structure",
     inputs: 1, output: false, fields: [], defaults: { index: 99 },
   },
 ];

@@ -27,7 +27,7 @@ function parseList(src: string): Poly {
   return parts.map((part) => {
     if (part === "") throw new Error("Il manque un coefficient entre deux séparateurs.");
     const v = Number(part);
-    if (!Number.isFinite(v)) throw new Error(`« ${part} » n'est pas un nombre.`);
+    if (!Number.isFinite(v)) throw new Error(`« ${part} » n’est pas un nombre.`);
     return v;
   });
 }
@@ -78,7 +78,7 @@ class Parser {
     this.i++;
     this.peek();
     const m = /^\d+/.exec(this.src.slice(this.i));
-    if (!m) throw new Error("L'exposant doit être un entier positif.");
+    if (!m) throw new Error("L’exposant doit être un entier positif.");
     this.i += m[0].length;
     const n = Number(m[0]);
     if (n * (base.length - 1) > MAX_DEGREE || n > 100) throw new Error(`Degré limité à ${MAX_DEGREE}.`);
@@ -102,7 +102,7 @@ class Parser {
     }
     const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(this.src.slice(this.i));
     if (!m) {
-      throw new Error(c ? `Caractère inattendu : « ${c} ».` : "L'expression est incomplète.");
+      throw new Error(c ? `Caractère inattendu : « ${c} ».` : "L’expression est incomplète.");
     }
     this.i += m[0].length;
     return [Number(m[0])];

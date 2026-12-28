@@ -13,7 +13,7 @@ import { Icon } from "@/shared/components/Icon";
 import { FOCUS } from "@/shared/components/ui";
 import { analyse, formatNumber } from "@/shared/lib/engine";
 
-const CALL = `inline-flex items-center gap-2 rounded-2xl px-5 py-3.5 text-[15px] font-semibold ${FOCUS}`;
+const CALL = `inline-flex items-center gap-2 rounded-2xl max-sm:w-full max-sm:justify-center px-5 py-3.5 text-[15px] font-semibold ${FOCUS}`;
 const W = 1200;
 const H = 320;
 const DURATION = 6;
