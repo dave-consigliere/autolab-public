@@ -112,8 +112,8 @@ export default function RigsPage() {
             <h2 className="mb-3 text-sm font-semibold tracking-tight">À essayer</h2>
             <ol className="grid gap-3 text-sm leading-relaxed text-ink-2 md:grid-cols-3 md:gap-6">{rig.tries.map((t) => <li key={t}>{t}</li>)}</ol>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4">
-              {([[`/apprendre/systemes/${rig.system.id}`, "D'où vient ce modèle"], [labOf(s), "Étudier cette boucle dans le laboratoire"]] as const).map(([href, text]) => (
-                <Link key={text} href={href} className={clsx("group flex items-center gap-1.5 rounded text-sm font-medium text-accent", FOCUS)}>{text}<Icon name="chevron" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>
+              {([[`/apprendre/systemes/${rig.system.id}`, "D’où vient ce modèle"], [labOf(s), "Étudier cette boucle dans le laboratoire"]] as const).map(([href, text]) => (
+                <Link key={text} href={href} className={clsx("tap group flex items-center gap-1.5 rounded text-sm font-medium text-accent", FOCUS)}>{text}<Icon name="chevron" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>
               ))}
             </div>
           </section>
@@ -141,7 +141,7 @@ function AutoButton({ request, current, onFound }: { request: () => TuneRequest;
   return (
     <div>
       <button type="button" disabled={busy} onClick={() => (value ? onFound({ ...value.pid, tf: Math.max(0.001, value.pid.tf) }) : setInput(request()))} className={clsx(BUTTON, "flex w-full items-center justify-center gap-2 !py-2")}><Icon name={done ? "check" : "wand"} />{busy ? "Recherche…" : done ? "Réglage appliqué" : "Régler automatiquement"}</button>
-      {(none || failed) && <p role="status" className="mt-2 text-xs leading-relaxed text-bad">Aucun réglage assez robuste n&apos;a été trouvé pour ces valeurs.</p>}
+      {(none || failed) && <p role="status" className="mt-2 text-xs leading-relaxed text-bad">Aucun réglage assez robuste n’a été trouvé pour ces valeurs.</p>}
     </div>
   );
 }

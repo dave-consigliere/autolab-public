@@ -17,11 +17,11 @@ const record = (text: string) => {
   return r.value;
 };
 
-describe("lecture d'un fichier de mesures", () => {
+describe("lecture d’un fichier de mesures", () => {
   it.each([
     ["point-virgule et virgule décimale", "Temps;Commande;Sortie\n0;1;0,5\n0,1;1;0,75\n"],
     ["virgule et point décimal", "time,u,y\n0,1,0.5\n0.1,1,0.75\n"],
-    ["tabulations d'un tableur", "t\tu\ty\n0\t1\t0,5\n0,1\t1\t0,75\n"],
+    ["tabulations d’un tableur", "t\tu\ty\n0\t1\t0,5\n0,1\t1\t0,75\n"],
     ["espaces, sans titre", "0 1 0,5\n0,1 1 0,75\n"],
     ["guillemets, retours Windows et commentaires", "\ufeff# essai 3\r\n\"t\",\"u\",\"y\"\r\n\"0\",\"1\",\"0.5\"\r\n\"0.1\",\"1\",\"0.75\"\r\n"],
   ])("%s", (_, text) => {

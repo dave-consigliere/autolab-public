@@ -14,7 +14,7 @@ const run = (d: Diagram, duration: number | null = 10) => {
 };
 const end = (p: ProbeResult) => p.time.y[p.time.y.length - 1];
 
-describe("schémas comparés à l'espace d'état (SciPy, python-control)", () => {
+describe("schémas comparés à l’espace d’état (SciPy, python-control)", () => {
   it.each(fixtures.diagrams)("$name", (c) => {
     const ids = c.blocks.map((_, i) => `b${i}`);
     const blocks = c.blocks.map((h, i): DiagramBlock => ({
@@ -126,7 +126,7 @@ describe("retards, saturations et autres sources", () => {
 });
 
 describe("schémas usuels", () => {
-  it("tient compte de l'amplitude de l'échelon", () => {
+  it("tient compte de l’amplitude de l’échelon", () => {
     const r = run({ sources: [step(5)], blocks: [block("g", [2], [1.5, 1], ["r"])], probes: ["g"] }, null);
     expect(r.probes[0].metrics.finalValue).toBeCloseTo(10, 9);
   });
@@ -167,7 +167,7 @@ describe("schémas usuels", () => {
     expect(run(loop([10], [1, 3, 3, 1], -1), null).stability).toMatchObject({ verdict: "unstable", unstable: 2 });
   });
 
-  it("n'est pas perturbé par une branche instable étrangère à la sortie", () => {
+  it("n’est pas perturbé par une branche instable étrangère à la sortie", () => {
     const r = run({
       sources: [step()], probes: ["a", "b"],
       blocks: [block("a", [1], [1, 1], ["r"]), block("b", [1], [1, -1], ["r"])],

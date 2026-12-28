@@ -29,7 +29,7 @@ export default function HomeworkPage() {
   return (
     <>
       <AppNav space="learn" />
-      <main className="mx-auto min-h-[70vh] max-w-3xl px-4 py-5 lg:py-8">
+      <main className="mx-auto max-w-3xl px-4 py-5 lg:py-8">
         {hash !== null && (code && homework?.items.length ? <Work key={code} code={code} homework={homework} /> : <Nothing broken={hash.length > 1} />)}
       </main>
     </>
@@ -38,10 +38,12 @@ export default function HomeworkPage() {
 
 function Nothing({ broken }: { broken: boolean }) {
   return (
-    <PageHead title={broken ? "Ce lien est incomplet" : "Un devoir s'ouvre par son lien"}
-      text={broken ? "Il a sans doute été coupé en route. Copiez-le en entier, ou demandez à votre enseignant de le renvoyer." : "Ouvrez le lien envoyé par votre enseignant. En attendant, les exercices libres sont ouverts à tous."}>
-      <Link href="/apprendre#exercices" className={PRIMARY}>S&apos;exercer librement</Link>
-    </PageHead>
+    <div className="grid justify-items-center pt-[14vh] text-center">
+      <span aria-hidden className="icon-tile h-16 w-16"><Icon duo name={broken ? "warning" : "link"} className="h-7 w-7" /></span>
+      <h1 className="title mt-6 text-[1.85rem] leading-[1.1] lg:text-[2.5rem]">{broken ? "Ce lien est incomplet" : "Un devoir s’ouvre par son lien"}</h1>
+      <p className="mt-3 max-w-md leading-relaxed text-balance text-ink-2">{broken ? "Il a sans doute été coupé en route. Copiez-le en entier, ou demandez à votre enseignant de le renvoyer." : "Ouvrez le lien envoyé par votre enseignant. En attendant, les exercices libres sont ouverts à tous."}</p>
+      <Link href="/apprendre#exercices" className={clsx(PRIMARY, "mt-7")}>S’exercer librement</Link>
+    </div>
   );
 }
 
@@ -80,7 +82,7 @@ function Cover({ homework, onStart }: { homework: Homework; onStart: (name: stri
   return (
     <div className="mx-auto max-w-lg pt-[8vh]">
       <p className="text-sm font-medium text-accent">Devoir</p>
-      <h1 className="title mt-2 text-[2rem] leading-[1.1] break-words lg:text-[2.75rem]">{homework.title || "Devoir d'automatique"}</h1>
+      <h1 className="title mt-2 text-[2rem] leading-[1.1] break-words lg:text-[2.75rem]">{homework.title || "Devoir d’automatique"}</h1>
       <p className="mt-3 text-ink-2">{count(homework.items.length, "exercice")}, {points(total(homework))} points</p>
       <form className="panel mt-8 p-5 lg:p-6" onSubmit={(e) => {
         e.preventDefault();
@@ -104,7 +106,7 @@ function Questions({ homework, draft, onChange }: { homework: Homework; draft: D
   const missing = all.length - given;
   return (
     <>
-      <PageHead title={homework.title || "Devoir d'automatique"} text={`${draft.name}, ${count(homework.items.length, "exercice")}, ${points(total(homework))} points`} />
+      <PageHead title={homework.title || "Devoir d’automatique"} text={`${draft.name}, ${count(homework.items.length, "exercice")}, ${points(total(homework))} points`} />
       <ol className="grid gap-4">
         {list.map((p, i) => (
           <li key={homework.items[i].id} className="panel p-5 lg:p-6">
@@ -152,7 +154,7 @@ function Done({ copy, onResume }: { copy: Copy; onResume: () => void }) {
   return (
     <>
       <section aria-label="Envoi de la copie" className="panel p-6 lg:p-8">
-        <p className="text-sm font-medium text-accent">{homework.title || "Devoir d'automatique"}</p>
+        <p className="text-sm font-medium text-accent">{homework.title || "Devoir d’automatique"}</p>
         <h1 className="title mt-2 text-[1.85rem] leading-[1.1] lg:text-[2.25rem]">Envoyez votre copie</h1>
         <p className="mt-2 leading-relaxed text-ink-2">Elle tient dans un lien. Envoyez-le à votre enseignant, par message ou par courriel : sans cela, il ne la reçoit pas.</p>
         <div className="mt-5 flex flex-wrap gap-2">

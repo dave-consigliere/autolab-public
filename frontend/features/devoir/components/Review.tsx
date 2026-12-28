@@ -15,7 +15,7 @@ function groups(copies: Copy[]): { key: string; title: string; copies: Copy[] }[
     const key = encodeHomework(c.homework);
     byKey.set(key, [...(byKey.get(key) ?? []), c]);
   }
-  return [...byKey].map(([key, list]) => ({ key, title: list[0].homework.title || "Devoir d'automatique", copies: list.toSorted((a, b) => personKey(a.name).localeCompare(personKey(b.name))) }))
+  return [...byKey].map(([key, list]) => ({ key, title: list[0].homework.title || "Devoir d’automatique", copies: list.toSorted((a, b) => personKey(a.name).localeCompare(personKey(b.name))) }))
     .sort((a, b) => Math.max(...b.copies.map((c) => c.at)) - Math.max(...a.copies.map((c) => c.at)));
 }
 
@@ -30,7 +30,7 @@ export function Review({ copies, note, onReceive, onRemove }: { copies: Copy[]; 
           <textarea rows={2} value="" placeholder="Collez ici les liens reçus, ou toute la conversation" onChange={(e) => e.target.value.trim() && onReceive(e.target.value)}
             className="mt-2.5 block w-full resize-none rounded-xl border border-line bg-field px-3 py-2.5 text-[15px] font-normal tracking-normal outline-none placeholder:text-ink-2 focus:ring-2 focus:ring-accent" />
         </label>
-        <p aria-live="polite" className={clsx("mt-2 text-sm", note ? "font-medium" : "text-ink-2")}>{note ?? "Un clic sur le lien d'une copie l'ajoute aussi. Les copies restent sur cet appareil."}</p>
+        <p aria-live="polite" className={clsx("mt-2 text-sm", note ? "font-medium" : "text-ink-2")}>{note ?? "Un clic sur le lien d’une copie l’ajoute aussi. Les copies restent sur cet appareil."}</p>
       </div>
       {list.length > 1 && (
         <select aria-label="Devoir affiché" value={shown.key} onChange={(e) => setPicked(e.target.value)} className={clsx("mt-4 h-10 max-w-full rounded-xl border border-line bg-surface px-3 text-[15px] font-medium", FOCUS)}>

@@ -214,7 +214,7 @@ export function simulateDiagram({ sources, blocks: all, probes }: Diagram, durat
   const hybrid = blocks.length < used.length;
   if (blocks.length > MAX_BLOCKS) return { ok: false, error: `Le schéma dépasse ${MAX_BLOCKS} blocs linéaires reliés.` };
   if (used.length > 3 * MAX_BLOCKS) return { ok: false, error: `Le schéma dépasse ${3 * MAX_BLOCKS} blocs reliés.` };
-  if (order(blocks) > MAX_DIAGRAM_ORDER) return { ok: false, error: `L'ordre total du schéma dépasse ${MAX_DIAGRAM_ORDER}.` };
+  if (order(blocks) > MAX_DIAGRAM_ORDER) return { ok: false, error: `L’ordre total du schéma dépasse ${MAX_DIAGRAM_ORDER}.` };
   const delays = blocks.filter((b) => b.delay);
   if (delays.length > MAX_DELAYS) return { ok: false, error: `Le schéma dépasse ${MAX_DELAYS} retards.` };
 
@@ -348,7 +348,7 @@ function solveStepwise(
 }
 
 function failure(issue: StepwiseIssue): DiagramResult {
-  if (issue.type === "infinite") return { ok: false, at: issue.id, error: `division par zéro à t = ${formatNumber(issue.t)} s. Le diviseur ne doit pas s'annuler.` };
+  if (issue.type === "infinite") return { ok: false, at: issue.id, error: `division par zéro à t = ${formatNumber(issue.t)} s. Le diviseur ne doit pas s’annuler.` };
   return { ok: false, error: issue.type === "logic" ? LOGIC : ALGEBRAIC };
 }
 

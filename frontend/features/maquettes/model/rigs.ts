@@ -56,7 +56,7 @@ export function pointOfNoReturn({ m, l, umax }: Values): number | null {
 
 export const RIGS: Rig[] = [
   {
-    id: "pendule", name: "Pendule", text: "Un moteur au pivot tient la tige debout. Poussez-la : jusqu'où peut-il la rattraper ?", system: system("pendule"),
+    id: "pendule", name: "Pendule", text: "Un moteur au pivot tient la tige debout. Poussez-la : jusqu’où peut-il la rattraper ?", system: system("pendule"),
     actuator: { key: "umax", label: "Couple maximal", unit: "N·m", value: 0.8, min: 0.1, max: 10, step: 0.1 },
     output: { name: "Angle", unit: "°", factor: DEG }, input: { name: "Couple", unit: "N·m" },
     setpoint: () => ({ min: -30, max: 30, step: 1, value: 0 }),
@@ -67,13 +67,13 @@ export const RIGS: Rig[] = [
     hand: ({ m, l }) => ({ max: 1.3 * m * G * l, reach: 0.5 }),
     gains: { kp: 8, ki: 5, kd: 1.2, tf: 0.01 }, speed: 1, typical: () => 0.17,
     tries: [
-      "Passez « À la main » et essayez de tenir la tige avec le curseur. C'est le travail que fait le PID.",
-      "Mettez Kd à zéro : plus rien n'amortit le mouvement et la tige oscille jusqu'à tomber.",
-      "Baissez le couple maximal : la zone rouge s'élargit. Au-delà, aucun réglage ne rattrape la chute.",
+      "Passez « À la main » et essayez de tenir la tige avec le curseur. C’est le travail que fait le PID.",
+      "Mettez Kd à zéro : plus rien n’amortit le mouvement et la tige oscille jusqu’à tomber.",
+      "Baissez le couple maximal : la zone rouge s’élargit. Au-delà, aucun réglage ne rattrape la chute.",
     ],
   },
   {
-    id: "moteur", name: "Moteur", text: "Un bras monté sur un moteur électrique rejoint l'angle demandé. Retenez-le pour sentir sa raideur.", system: system("moteur-position"),
+    id: "moteur", name: "Moteur", text: "Un bras monté sur un moteur électrique rejoint l’angle demandé. Retenez-le pour sentir sa raideur.", system: system("moteur-position"),
     actuator: { key: "umax", label: "Tension maximale", unit: "V", value: 12, min: 1, max: 48, step: 1 },
     output: { name: "Angle", unit: "°", factor: DEG }, input: { name: "Tension", unit: "V" },
     setpoint: () => ({ min: -180, max: 180, step: 5, value: 90 }),
@@ -86,11 +86,11 @@ export const RIGS: Rig[] = [
     tries: [
       "Retenez le bras à la souris ou au doigt : sans action intégrale, il garde un écart tant que vous tirez.",
       "Ajoutez Ki et recommencez : le moteur force de plus en plus pour revenir à la consigne.",
-      "Augmentez l'inertie J : le même réglage dépasse et oscille.",
+      "Augmentez l’inertie J : le même réglage dépasse et oscille.",
     ],
   },
   {
-    id: "cuve", name: "Cuve", text: "Une pompe remplit la cuve pendant qu'elle se vide par le bas. Versez ou retirez de l'eau.", system: system("cuve"),
+    id: "cuve", name: "Cuve", text: "Une pompe remplit la cuve pendant qu’elle se vide par le bas. Versez ou retirez de l’eau.", system: system("cuve"),
     actuator: { key: "umax", label: "Débit maximal de la pompe", unit: "L/s", value: 15, min: 1, max: 100, step: 1 },
     output: { name: "Niveau", unit: "m", factor: 1 }, input: { name: "Débit ajouté", unit: "L/s" },
     setpoint: ({ H }) => ({ min: 0, max: Number((1.8 * H).toPrecision(2)), step: 0.05, value: H }),
@@ -102,9 +102,9 @@ export const RIGS: Rig[] = [
     hand: ({ Q }) => ({ max: 2 * Q, reach: 0.3 }),
     gains: { kp: 20, ki: 0.15, kd: 0, tf: 1 }, speed: 30, typical: ({ H }) => 0.5 * H,
     tries: [
-      "Montez la consigne d'un coup : la pompe sature, et le niveau grimpe en ligne droite quel que soit le réglage.",
-      "Demandez un niveau bas : la pompe s'arrête, mais la cuve ne se vide pas plus vite que la gravité.",
-      "Réglez la boucle à 1 m puis à 0,2 m : la réponse change, car l'écoulement n'est pas linéaire.",
+      "Montez la consigne d’un coup : la pompe sature, et le niveau grimpe en ligne droite quel que soit le réglage.",
+      "Demandez un niveau bas : la pompe s’arrête, mais la cuve ne se vide pas plus vite que la gravité.",
+      "Réglez la boucle à 1 m puis à 0,2 m : la réponse change, car l’écoulement n’est pas linéaire.",
     ],
   },
   {
@@ -121,7 +121,7 @@ export const RIGS: Rig[] = [
     tries: [
       "Passez « À la main », laissez la force à zéro et lancez une bosse : la caisse oscille longtemps.",
       "Revenez au PID et relancez la bosse : le vérin absorbe le choc.",
-      "Appuyez sur la caisse avec la souris, puis lâchez : la remontée montre l'amortissement de la boucle.",
+      "Appuyez sur la caisse avec la souris, puis lâchez : la remontée montre l’amortissement de la boucle.",
     ],
   },
 ];

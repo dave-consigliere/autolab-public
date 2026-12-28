@@ -35,33 +35,33 @@ export function details(id: MeasureId, a: Analysis): Step[] {
       if (c?.order === 1) steps.push({ text: "Un premier ordre ne dépasse jamais." });
       if (c?.order === 2) {
         steps.push(c.zeta < 1 && c.zeta > 0
-          ? { text: `Pour un second ordre, il ne dépend que de l'amortissement, ici $ζ = ${n(c.zeta)}$ :`, math: ["D = 100·e^{−π·ζ/√{1 − ζ²}}"] }
-          : { text: `L'amortissement vaut $ζ = ${n(c.zeta)}$.${c.zeta >= 1 ? " À partir de 1, il n'y a plus de dépassement." : ""}` });
+          ? { text: `Pour un second ordre, il ne dépend que de l’amortissement, ici $ζ = ${n(c.zeta)}$ :`, math: ["D = 100·e^{−π·ζ/√{1 − ζ²}}"] }
+          : { text: `L’amortissement vaut $ζ = ${n(c.zeta)}$.${c.zeta >= 1 ? " À partir de 1, il n’y a plus de dépassement." : ""}` });
       }
       break;
     }
     case "rise":
       steps.push({ text: "Temps que met la sortie pour passer de 10 % à 90 % de sa valeur finale." });
       if (c?.order === 1) steps.push({ text: "Pour un premier ordre :", math: [`t_{m} = τ·ln(9) = 2,2 × ${n(c.tau)} = ${n(c.tau * Math.log(9))}\u202fs`] });
-      else if (m.riseTime !== null && m.finalValue !== null) steps.push({ text: `Sur votre courbe, c'est le temps pour aller de ${n(0.1 * m.finalValue)} à ${n(0.9 * m.finalValue)} :`, math: [`t_{m} = ${n(m.riseTime)}\u202fs`] });
+      else if (m.riseTime !== null && m.finalValue !== null) steps.push({ text: `Sur votre courbe, c’est le temps pour aller de ${n(0.1 * m.finalValue)} à ${n(0.9 * m.finalValue)} :`, math: [`t_{m} = ${n(m.riseTime)}\u202fs`] });
       break;
     case "settling":
       steps.push({ text: "Instant à partir duquel la sortie reste à moins de 5 % de sa valeur finale." });
       if (m.finalValue !== null) steps.push({ text: `Ici, la bande va de ${n(0.95 * m.finalValue)} à ${n(1.05 * m.finalValue)}.` });
       if (c?.order === 1) steps.push({ text: "Pour un premier ordre :", math: [`t_{r} = 3τ = 3 × ${n(c.tau)} = ${n(3 * c.tau)}\u202fs`] });
       if (c?.order === 2 && c.zeta > 0 && c.zeta < 0.7) {
-        steps.push({ text: "Pour un second ordre peu amorti, l'enveloppe des oscillations donne un ordre de grandeur :", math: [`t_{r} ≈ {3|ζ·ω_{n}} = ${n(3 / (c.zeta * c.wn))}\u202fs`] });
+        steps.push({ text: "Pour un second ordre peu amorti, l’enveloppe des oscillations donne un ordre de grandeur :", math: [`t_{r} ≈ {3|ζ·ω_{n}} = ${n(3 / (c.zeta * c.wn))}\u202fs`] });
       }
       break;
     case "error": {
       steps.push({ text: "Écart qui reste entre la consigne et la sortie en régime permanent. Il dépend du gain de la boucle ouverte à $s = 0$." });
-      if (stability.verdict !== "stable") steps.push({ text: "Elle n'a de sens que si la boucle est stable." });
+      if (stability.verdict !== "stable") steps.push({ text: "Elle n’a de sens que si la boucle est stable." });
       else if (type > 0) steps.push({ text: "Votre boucle ouverte contient un intégrateur : son gain est infini à $s = 0$.", math: ["ε = {1|1 + L(0)} = 0"] });
       else {
         const k = dcGain(open);
         steps.push({ text: "Sans intégrateur, il reste une erreur :", math: [`L(0) = ${n(k)}`, `ε = {1|1 + ${n(k)}} = ${n(100 / (1 + k))}\u202f%`] });
       }
-      if (saturation && m.finalValue !== null && type > 0 && Math.abs(m.finalValue - 1) > 1e-6) steps.push({ text: "La limite de commande empêche pourtant d'atteindre la consigne." });
+      if (saturation && m.finalValue !== null && type > 0 && Math.abs(m.finalValue - 1) > 1e-6) steps.push({ text: "La limite de commande empêche pourtant d’atteindre la consigne." });
       break;
     }
     case "final":
@@ -69,7 +69,7 @@ export function details(id: MeasureId, a: Analysis): Step[] {
       if (m.finalValue !== null) steps.push({ text: "On garde les termes constants :", math: [`G(0) = {${n(plant.num[plant.num.length - 1])}|${n(plant.den[plant.den.length - 1])}} = ${n(m.finalValue)}`] });
       break;
     case "gain-margin":
-      steps.push({ text: `Ce que l'on peut ajouter au gain de $${L}$ avant l'instabilité. On la lit où la phase vaut $−180°$.` });
+      steps.push({ text: `Ce que l’on peut ajouter au gain de $${L}$ avant l’instabilité. On la lit où la phase vaut $−180°$.` });
       if (margins.gain) {
         steps.push({
           text: `La phase vaut $−180°$ à $ω = ${n(margins.gain.w)}$ rad/s. Le gain y est de ${n(-margins.gain.value)} dB :`,
@@ -87,10 +87,10 @@ export function details(id: MeasureId, a: Analysis): Step[] {
           text: `Le gain vaut 0 dB à $ω_{c} = ${n(margins.phase.w)}$ rad/s :`,
           math: [`M_{φ} = 180° + (${n(margins.phase.value - 180)}°) = ${n(margins.phase.value)}°`],
         }, { text: "On vise en général au moins 45°. En dessous, la réponse oscille." });
-      } else steps.push({ text: "Ici, le gain ne passe jamais par 0 dB : il n'y a pas de limite de ce côté." });
+      } else steps.push({ text: "Ici, le gain ne passe jamais par 0 dB : il n’y a pas de limite de ce côté." });
       break;
     case "delay-margin": {
-      steps.push({ text: "Retard pur que l'on peut ajouter dans la boucle avant qu'elle devienne instable. Un retard $T$ enlève $ω·T$ radians de phase." });
+      steps.push({ text: "Retard pur que l’on peut ajouter dans la boucle avant qu’elle devienne instable. Un retard $T$ enlève $ω·T$ radians de phase." });
       const p = margins.phase;
       if (p && margins.delay !== null && Math.abs(p.value / deg / p.w - margins.delay) < 0.01 * margins.delay) {
         steps.push({ text: "On divise la marge de phase, en radians, par la pulsation de coupure :", math: [`T = {M_{φ}|ω_{c}} = {${n(p.value / deg)}|${n(p.w)}} = ${n(margins.delay)}\u202fs`] });
@@ -99,11 +99,11 @@ export function details(id: MeasureId, a: Analysis): Step[] {
     }
     case "modulus":
       steps.push({ text: `Plus courte distance entre la courbe de Nyquist de $${L}$ et le point −1.`, math: [`Δ = min |1 + ${L}(jω)|`] });
-      if (margins.modulus) steps.push({ text: `Elle est atteinte à $ω = ${n(margins.modulus.w)}$ rad/s. À partir de 0,5, la boucle est robuste : cela garantit une marge de gain d'au moins 6 dB.` });
+      if (margins.modulus) steps.push({ text: `Elle est atteinte à $ω = ${n(margins.modulus.w)}$ rad/s. À partir de 0,5, la boucle est robuste : cela garantit une marge de gain d’au moins 6 dB.` });
       break;
   }
   if (["gain-margin", "phase-margin", "delay-margin"].includes(id) && !wouldHold(a)) {
-    steps.push({ text: "Attention : cette boucle n'est pas stable. Une marge ne garantit quelque chose que pour une boucle stable." });
+    steps.push({ text: "Attention : cette boucle n’est pas stable. Une marge ne garantit quelque chose que pour une boucle stable." });
   }
   return steps;
 }
@@ -122,9 +122,9 @@ export function stabilityProof(a: Analysis): StabilityProof | null {
   const { scenario: { plant, pid }, open, stability } = a;
   if (pid && plant.delay > 0) {
     return {
-      steps: [{ text: "Avec un retard dans la boucle, l'équation caractéristique contient une exponentielle et a une infinité de racines. On compte celles à partie réelle positive avec le critère de Nyquist.", math: ["1 + C(s)·G(s) = 0"] }],
+      steps: [{ text: "Avec un retard dans la boucle, l’équation caractéristique contient une exponentielle et a une infinité de racines. On compte celles à partie réelle positive avec le critère de Nyquist.", math: ["1 + C(s)·G(s) = 0"] }],
       table: null,
-      conclusion: stability.verdict === "stable" ? "Aucune racine n'est à partie réelle positive." : "La courbe de Nyquist entoure ou touche le point −1.",
+      conclusion: stability.verdict === "stable" ? "Aucune racine n’est à partie réelle positive." : "La courbe de Nyquist entoure ou touche le point −1.",
     };
   }
   const p = pid ? characteristic(open) : plant.den;
@@ -132,7 +132,7 @@ export function stabilityProof(a: Analysis): StabilityProof | null {
   const poles = stability.poles.filter((q) => q.im >= -1e-9 * Math.max(1, Math.abs(q.re)));
   const steps: Step[] = [
     pid
-      ? { text: "Les pôles de la boucle fermée annulent l'équation caractéristique :", math: ["1 + C(s)·G(s) = 0", `${formatPoly(p)} = 0`] }
+      ? { text: "Les pôles de la boucle fermée annulent l’équation caractéristique :", math: ["1 + C(s)·G(s) = 0", `${formatPoly(p)} = 0`] }
       : { text: "Les pôles du procédé annulent son dénominateur :", math: [`${formatPoly(p)} = 0`] },
     { text: "Ses racines sont :", math: poles.map((q) => `p = ${root(q)}`) },
   ];
@@ -143,8 +143,8 @@ export function stabilityProof(a: Analysis): StabilityProof | null {
     table: table && table.rows.map((row, i) => ({ power: table.rows.length - 1 - i, row: row.slice(0, Math.floor((table.rows.length - 1 - i) / 2) + 1) })),
     conclusion: table
       ? table.changes === 0
-        ? "La première colonne ne change pas de signe : aucun pôle n'a de partie réelle positive."
+        ? "La première colonne ne change pas de signe : aucun pôle n’a de partie réelle positive."
         : `La première colonne change ${table.changes} fois de signe : il y a ${table.changes} pôle${table.changes > 1 ? "s" : ""} à partie réelle positive.`
-      : count > 0 ? "Au moins une partie réelle est positive." : stability.verdict === "stable" ? "Toutes les parties réelles sont négatives." : "Au moins un pôle est sur l'axe imaginaire.",
+      : count > 0 ? "Au moins une partie réelle est positive." : stability.verdict === "stable" ? "Toutes les parties réelles sont négatives." : "Au moins un pôle est sur l’axe imaginaire.",
   };
 }

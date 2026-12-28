@@ -64,7 +64,8 @@ export default function LearnHome({ curves }: { curves: Record<string, string> }
         {tab === "tp" && (
           <ol className={GRID}>
             {TPS.map((t, i) => (
-              <li key={t.id}><Card href={`/apprendre/tp/${t.id}`} title={`${i + 1}. ${t.title}`} text={t.text} done={done.has(tpKey(t.id))} image={<Curve d={curves[t.id]} />} foot={`${t.steps.length} étapes, environ ${t.minutes} min`} /></li>
+              // Une dernière carte seule sur sa ligne en prend toute la largeur.
+              <li key={t.id} className="sm:max-lg:last:odd:col-span-2 lg:[&:last-child:nth-child(3n+1)]:col-span-3"><Card href={`/apprendre/tp/${t.id}`} title={`${i + 1}. ${t.title}`} text={t.text} done={done.has(tpKey(t.id))} image={<Curve d={curves[t.id]} />} foot={`${t.steps.length} étapes, environ ${t.minutes} min`} /></li>
             ))}
           </ol>
         )}

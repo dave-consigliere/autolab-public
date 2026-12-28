@@ -37,7 +37,7 @@ function splitter(lines: string[]): (line: string) => string[] {
 export function readTable(text: string): Read<Table> {
   const lines = text.replace(/^\ufeff/, "").split(/\r\n|\n|\r/).filter((l) => l.trim() !== "" && !/^\s*(#|%|\/\/|sep=)/i.test(l));
   if (lines.length === 0) return fail("Ce fichier est vide.");
-  if (text.includes("\u0000") || text.startsWith("PK")) return fail("Ce fichier n'est pas du texte. Dans Excel, choisissez « Enregistrer sous », puis CSV.");
+  if (text.includes("\u0000") || text.startsWith("PK")) return fail("Ce fichier n’est pas du texte. Dans Excel, choisissez « Enregistrer sous », puis CSV.");
   const split = splitter(lines);
   const rows = lines.map((l) => split(l));
   const numbers = rows.map((r) => r.map(cell));
@@ -46,7 +46,7 @@ export function readTable(text: string): Read<Table> {
   if (first < 0) {
     return fail(numbers.some((r) => filled(r) === 1)
       ? "Une seule colonne de nombres a été trouvée. Il faut au moins le temps et la mesure."
-      : "Aucune colonne de nombres n'a été trouvée dans ce fichier.");
+      : "Aucune colonne de nombres n’a été trouvée dans ce fichier.");
   }
   const width = numbers[first].length;
   const usable = Array.from({ length: width }, (_, c) => c).filter((c) => Number.isFinite(numbers[first][c]));

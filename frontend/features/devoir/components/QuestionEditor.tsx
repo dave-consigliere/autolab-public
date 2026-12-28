@@ -32,7 +32,7 @@ export function QuestionEditor({ question, onSave, onDelete, onClose }: { questi
   // Les lignes laissées vides ne comptent pas.
   const kept = choices.map((c, i) => ({ text: c.trim(), right: i === right })).filter((c) => c.text);
   const missing = [
-    !text.trim() && "l'énoncé",
+    !text.trim() && "l’énoncé",
     kind === "number" && answer === null && "la réponse, en chiffres",
     kind === "number" && !(gap !== null && gap >= 0 && gap <= LIMITS.tolerance) && `un écart entre 0 et ${LIMITS.tolerance} %`,
     kind === "choice" && kept.length < 2 && "deux choix au moins",
@@ -82,13 +82,13 @@ export function QuestionEditor({ question, onSave, onDelete, onClose }: { questi
                   </div>
                 ))}
               </div>
-              {choices.length < LIMITS.choices && <button type="button" className={clsx("mt-3 rounded text-sm font-medium text-accent", FOCUS)} onClick={() => setChoices([...choices, ""])}>Ajouter un choix</button>}
+              {choices.length < LIMITS.choices && <button type="button" className={clsx("tap mt-3 rounded text-sm font-medium text-accent", FOCUS)} onClick={() => setChoices([...choices, ""])}>Ajouter un choix</button>}
             </fieldset>
           )}
         </div>
 
         <Labelled label="Explication" optional>
-          <textarea rows={2} value={explanation} maxLength={LIMITS.explanation} onChange={(e) => setExplanation(e.target.value)} placeholder="Montrée à l'étudiant avec le corrigé." className={clsx(FIELD, "resize-y py-2.5 leading-relaxed")} />
+          <textarea rows={2} value={explanation} maxLength={LIMITS.explanation} onChange={(e) => setExplanation(e.target.value)} placeholder="Montrée à l’étudiant avec le corrigé." className={clsx(FIELD, "resize-y py-2.5 leading-relaxed")} />
         </Labelled>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-2">

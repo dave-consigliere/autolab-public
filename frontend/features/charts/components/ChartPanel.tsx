@@ -2,6 +2,8 @@
 
 import { clsx } from "clsx";
 import { ReactNode } from "react";
+import { Icon } from "@/shared/components/Icon";
+import { FOCUS } from "@/shared/components/ui";
 import { downloadPng } from "../exporters/download";
 
 /** Cadre d'un graphique, avec son export PNG. */
@@ -26,10 +28,10 @@ export function ChartPanel({ title, file, heights, className, note, toggle, chil
               {toggle.label}
             </label>
           )}
-          <button type="button" title="Enregistrer en image" className="rounded px-1 text-ink-2 hover:text-accent" onClick={(e) => {
-            const svg = e.currentTarget.closest("section")?.querySelector<SVGSVGElement>("svg");
+          <button type="button" aria-label="Enregistrer en image PNG" title="Enregistrer en image" className={clsx("tap rounded text-ink-2 hover:text-accent", FOCUS)} onClick={(e) => {
+            const svg = e.currentTarget.closest("section")?.querySelector<SVGSVGElement>('svg[role="img"]');
             if (svg) downloadPng(svg, `autolab-${file}.png`, title);
-          }}>PNG</button>
+          }}><Icon name="picture" /></button>
         </span>
       </div>
       <div className={heights}>{children}</div>

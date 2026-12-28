@@ -103,7 +103,7 @@ function Study({ source: { table, settings }, patch }: { source: Source; patch: 
       <div aria-live="polite" aria-busy={busy} className={clsx("min-w-0 lg:col-start-2 xl:col-start-auto", found && busy && "opacity-45")}>
         {found && kind && !problem && !failed
           ? <ModelPanel found={found} kind={kind} onKind={(k) => setChoice({ of: found, kind: k })} />
-          : !problem && <p className={clsx(CARD, "text-sm", failed ? "text-bad" : "text-ink-2")}>{failed ? "Le calcul n'a pas abouti. Vérifiez les colonnes choisies." : "Recherche du modèle…"}</p>}
+          : !problem && <p className={clsx(CARD, "text-sm", failed ? "text-bad" : "text-ink-2")}>{failed ? "Le calcul n’a pas abouti. Vérifiez les colonnes choisies." : "Recherche du modèle…"}</p>}
       </div>
     </div>
   );

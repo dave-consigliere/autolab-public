@@ -125,6 +125,20 @@ export default function Plot(p: PlotProps) {
     p.onHover({ x: logX ? Math.pow(10, lx) : lx, y: y1 - ((b - M.top) / ih) * (y1 - y0), toPixels: (x, y) => [sx(x), sy(y)] });
   };
 
+  /** Première place libre le long du repère : à droite ou à gauche, au-dessus ou au-dessous. */
+  const place = (y: number, text: string) => {
+    const wide = text.length * 5.6 + 8;
+    const spots = [[1, -5], [0, -5], [1, 13], [0, 13]].map(([right, dy]) => ({ right, y: sy(y) + dy }));
+    const free = spots.find((s) => {
+      const [from, to] = s.right ? [M.left + iw - wide, M.left + iw] : [M.left, M.left + wide];
+      if (s.y - 9 < M.top || s.y + 3 > M.top + ih) return false;
+      return p.series.every((c) => c.x.every((v, i) => {
+        const a = sx(v);
+        return a < from || a > to || Math.abs(sy(c.y[i]) - (s.y - 3.5)) > (p.markers?.length ? 10 : 7);
+      }));
+    }) ?? spots[0];
+    return { x: free.right ? M.left + iw - 4 : M.left + 4, y: free.y, textAnchor: free.right ? "end" as const : "start" as const };
+  };
   const inside = (a: number, b: number) => a >= M.left - 1 && a <= M.left + iw + 1 && b >= M.top - 1 && b <= M.top + ih + 1;
   const anchor = p.cursor?.points[0];
   const tipX = p.cursor ? sx(p.cursor.x ?? anchor?.x ?? x0) : 0;
@@ -171,7 +185,6 @@ export default function Plot(p: PlotProps) {
             {p.hLines?.map((l, i) => (
               <g key={i}>
                 <line x1={M.left} x2={M.left + iw} y1={sy(l.y)} y2={sy(l.y)} stroke="var(--ink-2)" strokeDasharray="2 4" />
-                {l.label && <text x={M.left + iw - 4} y={sy(l.y) - 4} textAnchor="end" fill="var(--ink-2)" fontSize={10}>{l.label}</text>}
               </g>
             ))}
             {p.vLines?.map((l, i) => (
@@ -191,6 +204,7 @@ export default function Plot(p: PlotProps) {
               return <path key={i} d={d} stroke={s.color} strokeWidth={s.width ?? 2.25} strokeDasharray={s.dash} opacity={s.opacity} />;
             })}
           </g>
+          {p.hLines?.map((l, i) => l.label && <text key={i} {...place(l.y, l.label)} fill="var(--ink-2)" stroke="var(--surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke" fontSize={10.5}>{l.label}</text>)}
           {p.markers?.map((m, i) => {
             const a = sx(m.x);
             const b = sy(m.y);

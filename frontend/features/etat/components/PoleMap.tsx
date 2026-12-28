@@ -58,7 +58,7 @@ export function PoleMap({ open, closed, items, onChange }: { open: Complex[]; cl
         setDrag({ index, frame: view });
       }}
       onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
-      <Plot label="Pôles avant et après le retour d'état" equal draggable={Boolean(items)} xLabel="Partie réelle (1/s)" yLabel="Partie imaginaire (rad/s)" x={view.x} y={view.y}
+      <Plot label="Pôles avant et après le retour d’état" equal draggable={Boolean(items)} xLabel="Partie réelle (1/s)" yLabel="Partie imaginaire (rad/s)" x={view.x} y={view.y}
         shade={{ x0: 0, x1: 1e9, color: "var(--bad)" }} hLines={[{ y: 0 }]} vLines={[{ x: 0 }]} series={[]} onHover={hover}
         markers={[
           ...open.map((p) => ({ x: p.re, y: p.im, shape: "cross" as const, color: "var(--ink-2)" })),

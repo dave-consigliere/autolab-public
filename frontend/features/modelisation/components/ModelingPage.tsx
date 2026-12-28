@@ -6,7 +6,7 @@ import { AppNav } from "@/shared/components/AppNav";
 // Le schéma enregistré est lu dans le navigateur : l'atelier n'est pas rendu côté serveur.
 const ModelingWorkspace = dynamic(() => import("./ModelingWorkspace"), {
   ssr: false,
-  loading: () => <p className="p-8 text-sm text-ink-2">Chargement de l&apos;atelier…</p>,
+  loading: () => <p className="p-8 text-sm text-ink-2">Chargement de l’atelier…</p>,
 });
 
 export default function ModelingPage() {

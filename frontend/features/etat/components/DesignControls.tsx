@@ -13,18 +13,18 @@ import { join, PoleItem, split } from "../model/poles";
 import { Setup } from "../model/system";
 import { MatrixInput } from "./MatrixInput";
 
-const SMALL = `rounded text-xs font-medium text-accent hover:underline ${FOCUS}`;
+const SMALL = `tap rounded text-xs font-medium text-accent hover:underline ${FOCUS}`;
 
 /** Comment on commande, ce que l'on mesure, et l'essai simulé. */
 export function DesignControls({ s, study: { poles }, onChange }: { s: Setup; study: Study; onChange: (p: Partial<Setup>) => void }) {
   const order = s.model.a.length;
   const edit = (i: number, p: Partial<PoleItem>) => onChange({ poles: poles.map((q, j) => (j === i ? { ...q, ...p } : q)) });
   const reals = poles.filter((p) => !p.pair).length;
-  const weights = Array.from({ length: order }, (_, i) => `Poids de x${i + 1}${s.names[i] && ` (${s.names[i]})`}`).concat(s.integral ? ["Poids de l'intégrale"] : []);
+  const weights = Array.from({ length: order }, (_, i) => `Poids de x${i + 1}${s.names[i] && ` (${s.names[i]})`}`).concat(s.integral ? ["Poids de l’intégrale"] : []);
   return (
     <div className={clsx(CARD, "divide-y divide-line !py-0")}>
       <section className="py-4">
-        <SectionTitle title="Retour d'état" rightSlot={s.method === "place" && s.poles ? <button type="button" className={SMALL} onClick={() => onChange({ poles: null })}>Pôles proposés</button> : undefined} />
+        <SectionTitle title="Retour d’état" rightSlot={s.method === "place" && s.poles ? <button type="button" className={SMALL} onClick={() => onChange({ poles: null })}>Pôles proposés</button> : undefined} />
         <Choice label="Méthode" options={[["place", "Pôles"], ["lqr", "Optimal (LQR)"]]} value={s.method} onChange={(method) => onChange({ method })} />
         {s.method === "place" ? (
           <ul className="mt-3 grid gap-3">
@@ -44,7 +44,7 @@ export function DesignControls({ s, study: { poles }, onChange }: { s: Setup; st
           </div>
         )}
         <div className="mt-4">
-          <Check label="Action intégrale" text="Annule l'écart dû à une perturbation." checked={s.integral} onChange={(integral) => onChange({ integral, poles: null })} />
+          <Check label="Action intégrale" text="Annule l’écart dû à une perturbation." checked={s.integral} onChange={(integral) => onChange({ integral, poles: null })} />
         </div>
       </section>
       <section className="py-4">
@@ -53,7 +53,7 @@ export function DesignControls({ s, study: { poles }, onChange }: { s: Setup; st
         {s.speed !== null && (
           <div className="mt-3">
             <Field label="Fois plus rapide que la boucle" value={s.speed} above={0} min={1} max={12} step={0.5} onChange={(speed) => onChange({ speed })} />
-            <p className="mt-1 text-xs leading-relaxed text-ink-2">Seule la sortie est mesurée. L&apos;observateur part de zéro : donnez un état initial pour le voir se corriger.</p>
+            <p className="mt-1 text-xs leading-relaxed text-ink-2">Seule la sortie est mesurée. L’observateur part de zéro : donnez un état initial pour le voir se corriger.</p>
           </div>
         )}
       </section>
@@ -66,7 +66,7 @@ export function DesignControls({ s, study: { poles }, onChange }: { s: Setup; st
           <div className="flex items-center gap-2 overflow-x-auto pb-1"><Formula>{"x_{0} ="}</Formula><MatrixInput label="x0" value={s.x0.map((v) => [v])} onChange={(v) => onChange({ x0: v.map((r) => r[0]) })} hint={(i) => s.names[i] || undefined} />
             {s.names.some(Boolean) && <span className="grid gap-1 text-xs text-ink-2">{s.names.map((name, i) => <span key={i} className="flex h-8 items-center">{name}</span>)}</span>}</div>
         </div>
-        <Check label="Ajouter une perturbation" text="Sur la commande, à la moitié de l'essai." checked={s.disturbance !== null} onChange={(on) => onChange({ disturbance: on ? 1 : null })} />
+        <Check label="Ajouter une perturbation" text="Sur la commande, à la moitié de l’essai." checked={s.disturbance !== null} onChange={(on) => onChange({ disturbance: on ? 1 : null })} />
         {s.disturbance !== null && <NumberInput label="Amplitude" value={s.disturbance} onChange={(disturbance) => onChange({ disturbance })} />}
         </div>
       </section>

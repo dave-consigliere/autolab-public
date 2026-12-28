@@ -19,7 +19,7 @@ export function buildReport(a: Analysis, frozen: Run[], date = new Date()): stri
       ? `- Régulateur : Kp = ${n(pid.kp)}, Ki = ${n(pid.ki)}, Kd = ${n(pid.kd)}${pid.kd !== 0 ? `, Tf = ${n(pid.tf)} s` : ""}`
       : "- Structure : procédé seul, sans régulateur",
     saturation && `- Commande limitée entre ${n(saturation.min)} et ${n(saturation.max)}${saturation.antiWindup ? ", avec anti-emballement" : ""}`,
-    disturbance && `- Perturbation : ${n(disturbance.amplitude)} à l'entrée du procédé, à t = ${n(disturbance.time)} s`,
+    disturbance && `- Perturbation : ${n(disturbance.amplitude)} à l’entrée du procédé, à t = ${n(disturbance.time)} s`,
     `- Entrée : échelon unité, simulé sur ${n(duration)} s`,
   ].filter((l): l is string => Boolean(l));
 

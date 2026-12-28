@@ -25,7 +25,7 @@ describe("poser des blocs", () => {
     expect(runModel(edit.toSaved(f)).ok).toBe(true);
   });
 
-  it("n'empile jamais deux blocs", () => {
+  it("n’empile jamais deux blocs", () => {
     let f = empty;
     for (let i = 0; i < 6; i++) f = edit.addBlock(f, `g${i}`, "gain", { at: "center", point: origin });
     expect(collisions(f)).toEqual([]);
@@ -76,7 +76,7 @@ describe("tourner et renommer", () => {
     expect(collisions(f)).toEqual([]);
   });
 
-  it("déplace les entrées d'un sommateur avec sa rotation", () => {
+  it("déplace les entrées d’un sommateur avec sa rotation", () => {
     let f = edit.addBlock(click("sum"), "g", "gain", { at: "center", point: { x: 600, y: 600 } });
     f = edit.turnBlock(f, "sum", 2);
     const { x, y } = f.nodes[0].position;
@@ -84,7 +84,7 @@ describe("tourner et renommer", () => {
     expect(edit.pickInput(f, "g", "sum", { x: x + 40, y })).toBe(1);
   });
 
-  it("garde le sens et le nom à l'enregistrement, et relit les anciens blocs retournés", () => {
+  it("garde le sens et le nom à l’enregistrement, et relit les anciens blocs retournés", () => {
     const f = edit.renameBlock(edit.turnBlock(pid(), "g", 3), "g", "Moteur");
     const saved = readDiagram(JSON.stringify(edit.toSaved(f)))!;
     expect(saved.nodes.find((n) => n.id === "g")).toMatchObject({ turn: 3, label: "Moteur" });
@@ -96,7 +96,7 @@ describe("tourner et renommer", () => {
 });
 
 describe("relier", () => {
-  it("choisit l'entrée « − » pour fermer une boucle, la plus proche sinon", () => {
+  it("choisit l’entrée « − » pour fermer une boucle, la plus proche sinon", () => {
     const f = edit.removeBlocks(pid(), new Set(), new Set(["g>e:1"]));
     const sum = f.nodes.find((n) => n.id === "e")!.position;
     expect(edit.pickInput(f, "g", "e", sum)).toBe(1);
@@ -152,6 +152,6 @@ describe("rangement", () => {
   });
 });
 
-it("la largeur d'un bloc suit sa formule", () => {
+it("la largeur d’un bloc suit sa formule", () => {
   expect(sizeOf("transfer", { num: "1", den: "(s+1)^4" }).width).toBeGreaterThan(sizeOf("transfer", { num: "1", den: "s+1" }).width);
 });

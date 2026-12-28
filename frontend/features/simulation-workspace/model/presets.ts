@@ -17,9 +17,9 @@ const preset = (title: string, text: string, view: View, form: Partial<Form>): P
 });
 
 export const PRESETS: Preset[] = [
-  preset("Montée stable", "Réponse d'un 1er ordre et temps d'établissement.", "time",
+  preset("Montée stable", "Réponse d’un 1er ordre et temps de réponse.", "time",
     { kind: "first", K: 2, tau: 1.5 }),
-  preset("Résonance contrôlée", "Dépassement et oscillations d'un 2nd ordre sous-amorti.", "time",
+  preset("Résonance contrôlée", "Dépassement et oscillations d’un 2nd ordre sous-amorti.", "time",
     { kind: "second", K: 2, zeta: 0.4, wn: 5 }),
   preset("Régulation avec perturbation", "Le PI ramène la sortie à la consigne après une charge à 5 s.", "time",
     { kind: "first", K: 2, tau: 1.5, loop: true, kp: 2, ki: 1, kd: 0, disturb: true, distTime: 5, distAmp: -1, autoDuration: false, duration: 15 }),

@@ -27,12 +27,12 @@ export function EquilibriumPanel({ portrait: { points, continuum }, reading, cho
 }) {
   const [open, setOpen] = useState(false);
   const linear = chosen && linearModel(chosen, reading);
-  const LINK = clsx("group flex items-center gap-1.5 rounded text-sm font-medium text-accent", FOCUS);
+  const LINK = clsx("tap group flex items-center gap-1.5 rounded text-sm font-medium text-accent", FOCUS);
   const arrow = <Icon name="chevron" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />;
   return (
     <>
-      <section aria-label="Points d'équilibre" className={CARD}>
-        <SectionTitle title="Points d'équilibre" />
+      <section aria-label="Points d’équilibre" className={CARD}>
+        <SectionTitle title="Points d’équilibre" />
         {!points.length && <p className="text-sm leading-relaxed text-ink-2">Aucun dans ce cadre. Élargissez-le, ou changez la commande.</p>}
         <ul className="-mx-2 max-h-72 overflow-y-auto">
           {points.map((e) => {
@@ -61,7 +61,7 @@ export function EquilibriumPanel({ portrait: { points, continuum }, reading, cho
           <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={compare} onChange={(e) => onCompare(e.target.checked)} />Comparer au modèle linéarisé</label>
           <div className="mt-4 grid justify-items-start gap-2 border-t border-line pt-3">
             {linear && <Link href={linear.lab} className={LINK}>Régler autour de ce point{arrow}</Link>}
-            {linear && <Link href={linear.state} className={LINK}>Ouvrir en espace d&apos;état{arrow}</Link>}
+            {linear && <Link href={linear.state} className={LINK}>Ouvrir en espace d’état{arrow}</Link>}
             <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={LINK}>Voir le calcul<Icon name="chevron" className={clsx("h-3.5 w-3.5 transition-transform", open && "rotate-90")} /></button>
           </div>
           {open && <div className="explain mt-3 !mb-0"><Steps compact steps={linearSteps(reading.f, chosen, reading)} /></div>}

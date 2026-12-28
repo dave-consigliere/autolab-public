@@ -16,17 +16,17 @@ export function explain({ stability: s, scenario, margins, time, metrics }: Anal
       parts.push("La marge de phase dépasse 45°, ce qui est confortable.");
     }
     if (loop && metrics.finalValue !== null && Math.abs(metrics.finalValue - 1) > 1e-6) {
-      parts.push(scenario.pid!.ki === 0 ? "Il reste une erreur statique : une action intégrale l'annulerait." : "La commande limitée ne permet pas d'atteindre la consigne.");
+      parts.push(scenario.pid!.ki === 0 ? "Il reste une erreur statique : une action intégrale l’annulerait." : "La commande limitée ne permet pas d’atteindre la consigne.");
     }
   } else if (s.verdict === "marginal") {
-    parts.push(`Au moins un pôle ${what} est sur l'axe imaginaire : la réponse ne revient pas à l'équilibre d'elle-même.`);
+    parts.push(`Au moins un pôle ${what} est sur l’axe imaginaire : la réponse ne revient pas à l’équilibre d’elle-même.`);
   } else {
     parts.push(
       Number.isFinite(s.unstable) && s.unstable > 0
         ? `${s.unstable} pôle${s.unstable > 1 ? "s" : ""} ${what} ${s.unstable > 1 ? "ont" : "a"} une partie réelle positive : la réponse diverge.`
         : s.unstable === Infinity
           ? "Avec ce retard et un gain qui reste élevé en haute fréquence, une infinité de pôles sont instables."
-          : `Un pôle multiple ${what} est sur l'axe imaginaire : la réponse diverge.`,
+          : `Un pôle multiple ${what} est sur l’axe imaginaire : la réponse diverge.`,
     );
     if (scenario.saturation) parts.push("La limite de commande peut transformer cette divergence en oscillation entretenue.");
   }
@@ -61,7 +61,7 @@ export function measures(a: Analysis): Measures {
     time: [
       ["Dépassement", m.overshoot === null ? outside : `${fmt(m.overshoot)} %`, "overshoot"],
       ["Montée 10-90\u00a0%", m.riseTime === null ? outside : `${fmt(m.riseTime)} s`, "rise"],
-      ["Établissement à\u00a05\u00a0%", m.settlingTime === null ? outside : `${fmt(m.settlingTime)} s`, "settling"],
+      ["Réponse à\u00a05\u00a0%", m.settlingTime === null ? outside : `${fmt(m.settlingTime)} s`, "settling"],
       loop
         ? ["Erreur statique", error === null ? "–" : `${fmt(Math.abs(error) < 1e-9 ? 0 : error * 100)} %`, "error"]
         : ["Valeur finale", final === null ? "–" : formatNumber(final, 4), "final"],
@@ -72,6 +72,6 @@ export function measures(a: Analysis): Measures {
       ["Retard admissible", !marginsApply || margins.delay === null ? (marginsApply ? "infini" : "–") : `${fmt(margins.delay)} s`, "delay-margin"],
       ["Distance à −1", margins.modulus ? fmt(margins.modulus.value) : "–", "modulus"],
     ],
-    robustTitle: loop ? `Robustesse de la boucle (classe ${type})` : "Robustesse si l'on boucle G avec un retour unitaire",
+    robustTitle: loop ? `Robustesse de la boucle (classe ${type})` : "Robustesse si l’on boucle G avec un retour unitaire",
   };
 }

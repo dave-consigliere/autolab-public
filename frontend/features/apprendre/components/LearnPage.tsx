@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppNav } from "@/shared/components/AppNav";
+import Footer from "@/shared/components/Footer";
 import { PageHead } from "@/shared/components/PageHead";
 
 /** Cadre commun aux pages d'exercice et de système. Le retour mène à l'onglet d'où l'on vient. */
@@ -11,6 +12,7 @@ export function LearnPage({ title, text, tab, actions, children }: { title: stri
         <PageHead title={title} text={text} back={{ href: `/apprendre#${tab[0]}`, name: tab[1] }}>{actions}</PageHead>
         {children}
       </main>
+      <Footer />
     </>
   );
 }

@@ -8,12 +8,12 @@ import type { ModelingActions } from "../hooks/useModelingWorkspace";
 import { ADVANCED_TEMPLATES, TEMPLATES } from "../model/templates";
 
 const HELP: [string, string][] = [
-  ["Poser", "Glissez un bloc sur le canevas, ou cliquez dessus pour l'ajouter à la suite du bloc choisi. Un double-clic dans le vide ouvre aussi la liste."],
-  ["Relier", "Tirez depuis le point de sortie d'un bloc et lâchez n'importe où sur le suivant. Dans le vide, la liste des blocs s'ouvre. Vous pouvez aussi cliquer le point, puis le bloc."],
-  ["Insérer", "Lâchez un bloc sur une liaison : il s'y place tout seul."],
-  ["Boucler", "Ramenez la sortie sur un sommateur : l'entrée « − » est choisie pour vous. Un clic sur un signe le change."],
-  ["Regrouper", "Choisissez plusieurs blocs, puis Regrouper (Ctrl+G) : ils entrent dans un sous-système, déjà relié. Un double-clic l'ouvre."],
-  ["Comparer", "« Garder » fige la courbe en pointillés. Changez un réglage : l'ancienne et la nouvelle se superposent."],
+  ["Poser", "Glissez un bloc sur le canevas, ou cliquez dessus pour l’ajouter à la suite du bloc choisi. Un double-clic dans le vide ouvre aussi la liste."],
+  ["Relier", "Tirez depuis le point de sortie d’un bloc et lâchez n’importe où sur le suivant. Dans le vide, la liste des blocs s’ouvre. Vous pouvez aussi cliquer le point, puis le bloc."],
+  ["Insérer", "Lâchez un bloc sur une liaison : il s’y place tout seul."],
+  ["Boucler", "Ramenez la sortie sur un sommateur : l’entrée « − » est choisie pour vous. Un clic sur un signe le change."],
+  ["Regrouper", "Choisissez plusieurs blocs, puis Regrouper (Ctrl+G) : ils entrent dans un sous-système, déjà relié. Un double-clic l’ouvre."],
+  ["Comparer", "« Garder » fige la courbe en pointillés. Changez un réglage : l’ancienne et la nouvelle se superposent."],
   ["Tourner", "Le bouton ↻ du bloc ou la touche R donne un quart de tour. Les quatre flèches des réglages choisissent le sens."],
   ["Supprimer", "Corbeille près du bloc, croix sur la liaison, ou touche Suppr."],
   ["Revenir", "Ctrl+Z annule, Ctrl+Y rétablit, Ctrl+D duplique. Le cadre en pointillés de la barre, ou Maj et glisser, entoure plusieurs blocs."],

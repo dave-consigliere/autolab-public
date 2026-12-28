@@ -162,7 +162,7 @@ export function grade(copy: Copy): Grade {
     const marks = p.fields.map((field, k): Mark => {
       const given = answers[i][k].trim();
       const v = readNumber(given);
-      return { field, given, feedback: !given ? null : v === null ? { ok: false, message: "Ce n'est pas un nombre." } : correct(field, v) };
+      return { field, given, feedback: !given ? null : v === null ? { ok: false, message: "Ce n’est pas un nombre." } : correct(field, v) };
     });
     // Les questions d'un même exercice comptent autant.
     return { points: (homework.items[i].points * marks.filter((m) => m.feedback?.ok).length) / marks.length, marks };

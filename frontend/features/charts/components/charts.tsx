@@ -320,7 +320,7 @@ export function LocusChart({ runs, zoom, onPick }: ChartProps & { zoom: boolean;
   const wn = z ? Math.hypot(z.re, z.im) : 0;
   return (
     <Plot
-      label="Lieu d'Evans : pôles de la boucle fermée quand le gain varie" equal
+      label="Lieu d’Evans : pôles de la boucle fermée quand le gain varie" equal
       xLabel="Partie réelle (rad/s)" yLabel="Partie imaginaire (rad/s)" x={x} y={y}
       shade={{ x0: 0, x1: far, color: "var(--bad)" }} vLines={[{ x: 0 }]}
       background={[{ x: [-far, 0, -far], y: [far * c, 0, -far * c], color: "var(--ink-2)", dash: "2 4", label: "ζ = 0,7", labelAt: labelOnRay(x, y, c) }]}

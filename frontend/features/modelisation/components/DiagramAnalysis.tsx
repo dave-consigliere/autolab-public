@@ -26,7 +26,7 @@ export function DiagramAnalysis({ result, shown, kept, computed, duration, onDur
       <SectionTitle title="Analyse du schéma" />
       {result.ok && (
         <div className="mb-4 grid gap-3 leading-6">
-          <p className="text-ink-2">{result.behaviour ? OBSERVED[result.behaviour] : explain(result.stability, result.delayed)}{!result.behaviour && result.saturates && " Ce verdict vaut tant qu'aucune saturation n'est atteinte."}</p>
+          <p className="text-ink-2">{result.behaviour ? OBSERVED[result.behaviour] : explain(result.stability, result.delayed)}{!result.behaviour && result.saturates && " Ce verdict vaut tant qu’aucune saturation n’est atteinte."}</p>
           {h && (
             <div>
               <p className="text-xs text-ink-2">Transfert de la consigne vers « {scope!.label} »</p>
@@ -52,10 +52,10 @@ export function DiagramAnalysis({ result, shown, kept, computed, duration, onDur
 }
 
 const OBSERVED: Record<Behaviour, string> = {
-  settles: "La boucle contient un bloc non linéaire : elle n'a pas de pôles. Sur la durée simulée, toutes les sorties se posent.",
-  oscillates: "La boucle contient un bloc non linéaire : elle n'a pas de pôles. Elle oscille d'elle-même, toujours avec la même amplitude : c'est un cycle limite.",
-  diverges: "La boucle contient un bloc non linéaire : elle n'a pas de pôles. Un signal grandit sans limite et la simulation s'arrête.",
-  moving: "La boucle contient un bloc non linéaire : elle n'a pas de pôles. Les sorties bougent encore à la fin ; allongez la durée pour voir la suite.",
+  settles: "La boucle contient un bloc non linéaire : elle n’a pas de pôles. Sur la durée simulée, toutes les sorties se posent.",
+  oscillates: "La boucle contient un bloc non linéaire : elle n’a pas de pôles. Elle oscille d’elle-même, toujours avec la même amplitude : c’est un cycle limite.",
+  diverges: "La boucle contient un bloc non linéaire : elle n’a pas de pôles. Un signal grandit sans limite et la simulation s’arrête.",
+  moving: "La boucle contient un bloc non linéaire : elle n’a pas de pôles. Les sorties bougent encore à la fin ; allongez la durée pour voir la suite.",
 };
 
 /** Mesures du schéma actuel et des essais gardés, pour la sortie choisie. */
@@ -90,8 +90,8 @@ function explain({ verdict, unstable, poles: p }: Stability, delayed: boolean): 
   if (p.length === 0 && unstable === 0 && !delayed) return "Le schéma ne contient aucun bloc dynamique.";
   if (verdict === "stable") return "Tous les pôles ont une partie réelle négative.";
   if (unstable === Infinity) return "Le signal retardé revient trop fort : une infinité de pôles sont instables.";
-  if (verdict === "marginal") return "Au moins un pôle est sur l'axe imaginaire : la réponse ne revient pas à l'équilibre d'elle-même.";
-  if (unstable === 0) return "Un pôle multiple est sur l'axe imaginaire : la réponse diverge.";
+  if (verdict === "marginal") return "Au moins un pôle est sur l’axe imaginaire : la réponse ne revient pas à l’équilibre d’elle-même.";
+  if (unstable === 0) return "Un pôle multiple est sur l’axe imaginaire : la réponse diverge.";
   return `${unstable} pôle${unstable > 1 ? "s ont" : " a"} une partie réelle positive : la réponse diverge.`;
 }
 

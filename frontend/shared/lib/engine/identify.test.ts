@@ -40,13 +40,13 @@ describe("identification", () => {
     expect(models.first.fit).toBeGreaterThan(99.9);
   });
 
-  it("n'invente pas de retard quand le bruit seul en suggère un", () => {
+  it("n’invente pas de retard quand le bruit seul en suggère un", () => {
     const { models } = identify(essai([8], [0.35, 1], 0, 2.6, 260, { to: 12, at: 0.2, sigma: 0.9 }));
     expect(models.first.delay).toBe(0);
     expect(Math.abs(models.first.tau - 0.35)).toBeLessThan(0.01);
   });
 
-  it("retrouve un four mesuré autour d'un point de fonctionnement, avec du bruit", () => {
+  it("retrouve un four mesuré autour d’un point de fonctionnement, avec du bruit", () => {
     const r = identify(essai([3], [120, 1], 25, 900, 450, { from: 20, to: 35, at: 60, y0: 48, sigma: 0.5 }));
     expect(r.best).toBe("first");
     expect(Math.abs(r.models.first.K - 3)).toBeLessThan(0.05);
@@ -77,7 +77,7 @@ describe("identification", () => {
     expect(r.models.first.tau).toBeCloseTo(2, 1);
   });
 
-  it("prévient quand l'essai est trop court", () => {
+  it("prévient quand l’essai est trop court", () => {
     const { warnings } = identify(essai([2], [10, 1], 0, 9, 200, { sigma: 0.002 }));
     expect(warnings.some((w) => w.includes("prolongez"))).toBe(true);
   });

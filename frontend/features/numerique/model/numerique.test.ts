@@ -42,7 +42,7 @@ describe("programme Arduino", () => {
     }
   });
 
-  it("n'écrit que ce qui sert", () => {
+  it("n’écrit que ce qui sert", () => {
     const code = arduinoCode({ kp: 2, ki: 0, kd: 0, tf: 0.05 }, { period: 0.01, method: "tustin", late: false }, null);
     expect(code).toContain("const float KP = 2.0;");
     expect(code).toContain("TE_US = 10000;");
@@ -84,7 +84,7 @@ describe("conseil de période", () => {
 });
 
 describe("page", () => {
-  it("le lien redonne le réglage et l'échantillonnage", () => {
+  it("le lien redonne le réglage et l’échantillonnage", () => {
     const form = { ...DEFAULT_FORM, ...EXAMPLE };
     const s: Sampling = { period: 0.035, method: "backward", late: true };
     const hash = digitalLink(form, s).replace("/numerique", "");

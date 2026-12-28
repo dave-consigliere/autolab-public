@@ -28,7 +28,7 @@ function compute(key: string): ModelResult {
     return runModel(JSON.parse(key) as Model);
   } catch (e) {
     console.error(e);
-    return { ok: false, error: "Ce schéma n'a pas pu être calculé. Vérifiez les ordres de grandeur saisis." };
+    return { ok: false, error: "Ce schéma n’a pas pu être calculé. Vérifiez les ordres de grandeur saisis." };
   }
 }
 

@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx";
 import { KeyboardEvent, useRef, useState } from "react";
-import { readNumber } from "@/shared/lib/number";
+import { readNumber, writeNumber } from "@/shared/lib/number";
 import { parseMatrix } from "../model/system";
 
 interface Props {
@@ -36,7 +36,7 @@ export function MatrixInput({ label, value, onChange, onPaste, hint }: Props) {
     <span ref={box} role="group" aria-label={`Matrice ${label}`} className="matrix inline-grid gap-1 !px-2.5 !py-1.5" style={{ gridTemplateColumns: `repeat(${value[0].length}, auto)` }}>
       {value.map((row, i) => row.map((v, j) => {
         const at = `${i},${j}`;
-        const text = draft?.at === at ? draft.text : String(v).replace(".", ",");
+        const text = draft?.at === at ? draft.text : writeNumber(v);
         const invalid = draft?.at === at && readNumber(draft.text) === null;
         return (
           <input key={at} data-cell={at} type="text" inputMode="text" autoComplete="off" spellCheck={false} value={text} aria-invalid={invalid} title={hint?.(i, j)}
@@ -55,7 +55,7 @@ export function MatrixInput({ label, value, onChange, onPaste, hint }: Props) {
               onPaste(m);
             }}
             style={{ width: `${Math.min(12, Math.max(3, text.length + 1.4))}ch` }}
-            className={clsx("h-8 min-w-full rounded-md border text-center font-mono text-[13px] tabular-nums outline-none focus:ring-2 focus:ring-accent", invalid ? "border-bad" : "border-transparent hover:border-line",
+            className={clsx("h-8 min-w-full rounded-md border text-center font-sans text-sm tabular-nums outline-none focus:ring-2 focus:ring-accent", invalid ? "border-bad" : "border-transparent hover:border-line",
               v === 0 && !invalid ? "bg-transparent text-ink-2" : "bg-field")} />
         );
       }))}

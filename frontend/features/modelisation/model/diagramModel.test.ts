@@ -15,11 +15,11 @@ const ok = (m: Model) => {
 const final = (m: Model) => ok(m).scopes[0].metrics.finalValue;
 
 describe("schéma dessiné et résultat simulé", () => {
-  it("applique l'amplitude de l'échelon", () => {
+  it("applique l’amplitude de l’échelon", () => {
     expect(final(chain([n("r", "step-input", { amplitude: 5 }), n("g", "first-order"), n("y", "scope")]))).toBeCloseTo(10, 9);
   });
 
-  it("n'ignore aucun bloc de la chaîne", () => {
+  it("n’ignore aucun bloc de la chaîne", () => {
     expect(final(chain([n("r", "step-input"), n("a", "first-order"), n("b", "second-order"), n("y", "scope")]))).toBeCloseTo(4, 9);
   });
 
@@ -29,7 +29,7 @@ describe("schéma dessiné et résultat simulé", () => {
     expect(r.notices).toEqual([]);
   });
 
-  it("avertit quand un PID n'est pas bouclé ou qu'un bloc est ignoré", () => {
+  it("avertit quand un PID n’est pas bouclé ou qu’un bloc est ignoré", () => {
     const wired = [n("r", "step-input"), n("c", "pid"), n("g", "first-order"), n("y", "scope")];
     const r = ok(chain([...wired, n("d", "disturbance")], wired));
     expect(r.notices).toHaveLength(2);
@@ -45,7 +45,7 @@ describe("schéma dessiné et résultat simulé", () => {
 });
 
 describe("modèles fournis et enregistrement", () => {
-  it.each(TEMPLATES)("$title : stable, sans avertissement, relu à l'identique", ({ diagram }) => {
+  it.each(TEMPLATES)("$title : stable, sans avertissement, relu à l’identique", ({ diagram }) => {
     const r = ok(diagram);
     expect(r.stability.verdict).toBe("stable");
     expect(r.notices).toEqual([]);

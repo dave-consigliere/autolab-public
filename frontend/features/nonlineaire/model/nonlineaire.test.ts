@@ -41,7 +41,7 @@ describe("exemples", () => {
 });
 
 describe("modèle linéarisé", () => {
-  it("colle au vrai système pour un petit écart, et s'en éloigne pour un grand", () => {
+  it("colle au vrai système pour un petit écart, et s’en éloigne pour un grand", () => {
     const base = fresh(SYSTEMS[0]);
     const gap = (angle: number) => {
       const s: Setup = { ...base, starts: [[angle, 0]], duration: 5 };
@@ -53,7 +53,7 @@ describe("modèle linéarisé", () => {
     expect(gap(0.02)).toBeLessThan(1e-3);
     expect(gap(2)).toBeGreaterThan(0.1);
   });
-  it("s'ouvre dans le laboratoire avec le bon gain statique", () => {
+  it("s’ouvre dans le laboratoire avec le bon gain statique", () => {
     // Deux cuves : le niveau vaut (u/a)², donc dh/du = 2u/a².
     const x = SYSTEMS.find((q) => q.id === "cuves")!;
     const s: Setup = { ...fresh(x), u: 1.2, values: { a: 0.9, S: 2 } };
@@ -68,7 +68,7 @@ describe("modèle linéarisé", () => {
     expect(state.model.c).toEqual([0, 1]);
     expect(state.names).toEqual(["niveau 1", "niveau 2"]);
   });
-  it("n'existe pas quand la commande n'agit pas", () => {
+  it("n’existe pas quand la commande n’agit pas", () => {
     const { r, p } = study(fresh(SYSTEMS.find((q) => q.id === "proies")!));
     expect(linearModel(p.points[0], r)).toBeNull();
   });
@@ -81,7 +81,7 @@ describe("équations libres", () => {
     expect(r.input).not.toBeNull();
     expect(read(custom("x2", "-x1")).input).toBeNull();
   });
-  it("garde l'équation juste quand l'autre est fausse", () => {
+  it("garde l’équation juste quand l’autre est fausse", () => {
     const r = read(custom("x2", "-k*x1 +"));
     expect(r.f).toBeNull();
     expect(r.errors[0]).toBeNull();

@@ -99,13 +99,13 @@ export default function DigitalPage() {
               {base.ok && <PeriodControl period={state.period ?? period} advice={base.advice} onChange={(v) => change({ period: v })} />}
               <div className="mt-4">
                 <p id="methode" className="mb-1.5 text-sm">Écriture du PID</p>
-                <div role="group" aria-labelledby="methode" className="segmented !grid grid-cols-3">
-                  {METHODS.map(([id, name]) => <button key={id} type="button" aria-pressed={state.method === id} onClick={() => change({ method: id })} className={clsx("!text-[13px] px-1 py-1.5 leading-tight", FOCUS)}>{name}</button>)}
+                <div role="group" aria-labelledby="methode" className="segmented">
+                  {METHODS.map(([id, name]) => <button key={id} type="button" aria-pressed={state.method === id} onClick={() => change({ method: id })} className={clsx("grow px-1.5 py-1.5 !text-[13px] whitespace-nowrap", FOCUS)}>{name}</button>)}
                 </div>
               </div>
               <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm">
                 <input type="checkbox" className="mt-0.5 h-4 w-4 accent-accent" checked={state.late} onChange={(e) => change({ late: e.target.checked })} />
-                <span>Calcul lent<span className="block text-xs leading-relaxed text-ink-2">La commande ne sort qu&apos;à la mesure suivante.</span></span>
+                <span>Calcul lent<span className="block text-xs leading-relaxed text-ink-2">La commande ne sort qu’à la mesure suivante.</span></span>
               </label>
             </section>
             <section className="grid gap-3 py-4">
@@ -117,9 +117,9 @@ export default function DigitalPage() {
             </section>
           </div>
 
-          <div className="order-1 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:order-none">
+          <div className="order-1 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:order-none xl:h-full">
             {!result.ok && <p role="alert" className="rounded-xl border border-bad bg-surface px-4 py-3 text-sm text-bad">{result.error}</p>}
-            {result.ok && base.ok && <section aria-label="Réponses" className="panel min-w-0 p-3"><DigitalCharts a={base.a} d={result.d} period={result.sampling.period} /></section>}
+            {result.ok && base.ok && <section aria-label="Réponses" className="panel flex min-w-0 flex-col p-3"><DigitalCharts a={base.a} d={result.d} period={result.sampling.period} /></section>}
           </div>
 
           {result.ok && base.ok && (
@@ -156,7 +156,7 @@ export default function DigitalPage() {
 
 /** Une phrase sur l'effet de la période, tirée des grandeurs calculées. */
 function verdict(before: boolean, stable: boolean, cut: number | undefined, { period, late }: Sampling, advised: number | null): string {
-  if (!before) return stable ? "" : "La boucle continue l'est déjà : revoyez d'abord les gains dans le laboratoire.";
+  if (!before) return stable ? "" : "La boucle continue l’est déjà : revoyez d’abord les gains dans le laboratoire.";
   if (!stable) return `Avec une mesure toutes les ${duration(period)}, au moins un pôle sort du cercle unité.${advised === null ? "" : ` Essayez ${duration(advised)}.`}`;
   if (cut === undefined) return "Tous les pôles sont dans le cercle unité.";
   // Le bloqueur retarde la commande d'une demi-période en moyenne.

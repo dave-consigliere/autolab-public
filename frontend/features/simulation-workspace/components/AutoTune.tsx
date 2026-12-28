@@ -15,7 +15,7 @@ const PRIORITIES: [Priority, string][] = [["soft", "Doux"], ["balanced", "Équil
 const ABOUT: Record<Priority, string> = {
   soft: "Peu de dépassement et une commande ménagée.",
   balanced: "Un bon compromis pour commencer.",
-  fast: "Réponse vive, au prix d'une commande plus forte.",
+  fast: "Réponse vive, au prix d’une commande plus forte.",
 };
 
 /** Propose un PI ou un PID, le compare au réglage en cours et l'applique si on le veut. */
@@ -70,7 +70,7 @@ export function AutoTune({ form, a, onApply, onClose, reveal }: {
       </div>
       <div aria-live="polite" aria-busy={busy} className={clsx("grid gap-3 transition-opacity", busy && "opacity-45")}>
         {found === undefined && busy && <p className="py-4 text-center text-sm text-ink-2">Recherche du meilleur réglage…</p>}
-        {failed && <p className="text-sm text-bad">Le calcul n&apos;a pas abouti. Vérifiez les ordres de grandeur du système.</p>}
+        {failed && <p className="text-sm text-bad">Le calcul n’a pas abouti. Vérifiez les ordres de grandeur du système.</p>}
         {!busy && !failed && !proposal && <p className="text-sm leading-relaxed">{controller === "PI"
           ? "Aucun PI ne donne une boucle assez robuste sur ce système. Essayez un PID."
           : "Aucun PID ne donne une boucle assez robuste sur ce système. Essayez une priorité plus rapide, ou réduisez le retard."}</p>}
@@ -96,7 +96,7 @@ export function AutoTune({ form, a, onApply, onClose, reveal }: {
             {applied
               ? <p className="flex items-center justify-center gap-1.5 py-2 text-sm font-medium text-good"><Icon name="check" />Réglage appliqué</p>
               : <button type="button" disabled={busy} onClick={() => onApply(proposal.next)} className={clsx(PRIMARY, "justify-center")}>Appliquer</button>}
-            <button type="button" aria-expanded={why} onClick={() => setWhy(!why)} className={clsx(BUTTON, "!bg-transparent")}>{why ? "Masquer le calcul" : "D'où viennent ces valeurs ?"}</button>
+            <button type="button" aria-expanded={why} onClick={() => setWhy(!why)} className={clsx(BUTTON, "!bg-transparent")}>{why ? "Masquer le calcul" : "D’où viennent ces valeurs ?"}</button>
             {why && <Steps compact steps={tuningSteps(found, plant)} />}
           </>
         )}

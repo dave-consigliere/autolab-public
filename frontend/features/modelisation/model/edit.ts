@@ -395,8 +395,8 @@ const spanOf = (nodes: BlockNodeType[]) => {
 export function groupProblem(f: Flow, ids: string[]): string | null {
   const inside = new Set(ids);
   const nodes = f.nodes.filter((n) => inside.has(n.id));
-  if (nodes.length === 0) return "Choisissez d'abord des blocs.";
-  if (nodes.some((n) => isPort(n.data.kind))) return "Les entrées et sorties d'un sous-système ne se regroupent pas.";
+  if (nodes.length === 0) return "Choisissez d’abord des blocs.";
+  if (nodes.some((n) => isPort(n.data.kind))) return "Les entrées et sorties d’un sous-système ne se regroupent pas.";
   const deepest = Math.max(0, ...contentsOf(f, inside).filter((n) => n.data.kind === "subsystem").map((n) => trail(f, n.id).length - trail(f, nodes[0].data.parent).length));
   const own = nodes.some((n) => n.data.kind === "subsystem") ? 1 : 0;
   if (trail(f, nodes[0].data.parent).length + 1 + Math.max(own, deepest) > MAX_DEPTH) return `Pas plus de ${MAX_DEPTH} sous-systèmes emboîtés.`;

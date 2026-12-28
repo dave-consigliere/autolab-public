@@ -76,7 +76,7 @@ function Guide({ tp, step, ws, a, done, answer, feedback, help, onReached, onAns
   return (
     <section aria-label="Travaux pratiques" className={clsx(CARD, "!border-accent/40")}>
       <div className="mb-3 flex items-center gap-2">
-        <Link href="/apprendre" className={clsx("flex items-center gap-1 rounded text-xs font-medium text-ink-2 hover:text-accent", FOCUS)}><Icon name="back" className="h-3.5 w-3.5" />Apprendre</Link>
+        <Link href="/apprendre" className={clsx("tap flex items-center gap-1 rounded text-xs font-medium text-ink-2 hover:text-accent", FOCUS)}><Icon name="back" className="h-3.5 w-3.5" />Apprendre</Link>
         <span className="ml-auto text-xs text-ink-2 tabular-nums">Étape {step + 1} sur {tp.steps.length}</span>
       </div>
       <div className="mb-3 flex gap-1" aria-hidden>
@@ -123,9 +123,9 @@ function Guide({ tp, step, ws, a, done, answer, feedback, help, onReached, onAns
           {help ? (
             <>
               <p className="leading-relaxed text-ink-2"><strong className="font-medium text-ink">Indice.</strong> <RichText>{s.hint}</RichText></p>
-              {"goal" in s && <button type="button" className={clsx("mt-2 rounded font-medium text-accent", FOCUS)} onClick={() => ws.patch(s.solution)}>Appliquer une solution</button>}
+              {"goal" in s && <button type="button" className={clsx("tap mt-2 rounded font-medium text-accent", FOCUS)} onClick={() => ws.patch(s.solution)}>Appliquer une solution</button>}
             </>
-          ) : <button type="button" className={clsx("rounded font-medium text-accent", FOCUS)} onClick={onHelp}>Un indice ?</button>}
+          ) : <button type="button" className={clsx("tap rounded font-medium text-accent", FOCUS)} onClick={onHelp}>Un indice ?</button>}
         </div>
       )}
       {"goal" in s && (
@@ -135,7 +135,7 @@ function Guide({ tp, step, ws, a, done, answer, feedback, help, onReached, onAns
           {ok ? <><Icon name="check" className="mr-1.5 inline h-4 w-4 align-[-0.2em]" />Objectif atteint. Continuer</> : <><span className="text-ink-2">Objectif : </span>{s.goal}</>}
         </button>
       )}
-      {step > 0 && <button type="button" onClick={() => onGo(step - 1)} className={clsx("mt-3 rounded text-xs text-ink-2 hover:text-accent", FOCUS)}>Revoir l&apos;étape précédente</button>}
+      {step > 0 && <button type="button" onClick={() => onGo(step - 1)} className={clsx("tap mt-3 rounded text-xs text-ink-2 hover:text-accent", FOCUS)}>Revoir l’étape précédente</button>}
     </section>
   );
 }

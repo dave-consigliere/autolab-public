@@ -13,7 +13,7 @@ const system = (f: string, g: string, p: Record<string, number> = {}, u = 0) => 
 const near = (a: number, b: number, tol: number, label = "") => expect(Math.abs(a - b), `${label} ${a} au lieu de ${b}`).toBeLessThanOrEqual(tol);
 
 describe("expressions", () => {
-  it("lit l'écriture d'un étudiant", () => {
+  it("lit l’écriture d’un étudiant", () => {
     expect(value("-x1^2", 3)).toBe(-9);
     expect(value("2x1 + 3(x2 - 1)", 2, 4)).toBe(13);
     expect(value("0,5 x1 x2", 4, 3)).toBe(6);
@@ -30,7 +30,7 @@ describe("expressions", () => {
   it.each([
     ["", "Écrivez"], ["sin x1", "parenthèses après sin"], ["ax1", "a*x1"], ["sinx1", "sin(x1)"], ["x + 1", "x1 et x2"], ["cos(t)", "temps"], ["x3", "deux états"],
     ["(x1", "fermante"], ["x1)", "en trop"], ["x1 +", "manque"], ["foo(x1)", "inconnue"], ["x1 ; 2", "inattendu"], ["2 * * 3", "manque"],
-  ])("explique l'erreur dans « %s »", (text, message) => {
+  ])("explique l’erreur dans « %s »", (text, message) => {
     const r = parseExpr(text);
     expect(r.ok ? "" : r.error).toContain(message);
   });
@@ -101,7 +101,7 @@ describe("équilibres et destins", () => {
     expect(kind("-x1", "-x2")).toEqual(["node", true]);
   });
   it("ne prend pas une asymptote pour un équilibre", () => expect(equilibria(system("exp(-x1)", "-x2"), W).points).toHaveLength(0));
-  it("signale une ligne d'équilibres", () => {
+  it("signale une ligne d’équilibres", () => {
     const r = equilibria(system("x2", "-x2"), W);
     expect(r.continuum).toBe(true);
     expect(r.points).toHaveLength(1);
@@ -110,7 +110,7 @@ describe("équilibres et destins", () => {
     const s = system(f, g);
     return fate(s, x, equilibria(s, w).points, w, T);
   };
-  it("rejoint, tourne, diverge, s'arrête", () => {
+  it("rejoint, tourne, diverge, s’arrête", () => {
     expect(end("x2", "-x1 - 0,2*x2", [3, 0]).kind).toBe("settles");
     expect(end("x2", "-x1", [3, 0])).toMatchObject({ kind: "cycle", limit: false });
     expect(end("x1", "-x2", [1, 1])).toMatchObject({ kind: "escapes", undefined: false });

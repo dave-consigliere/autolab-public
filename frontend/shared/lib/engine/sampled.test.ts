@@ -67,7 +67,7 @@ describe("boucle numérique", () => {
     }
   });
 
-  it("trouve la période limite connue d'un premier ordre", () => {
+  it("trouve la période limite connue d’un premier ordre", () => {
     // P seul sur K/(τs+1) : instable quand Kp·K·(1−a) − a = 1.
     const pid = { kp: 3, ki: 0, kd: 0, tf: 0.05 };
     const limit = periodLimit(LAG, pid, { method: "tustin", late: false }, 0.01, 20)!;
@@ -104,7 +104,7 @@ describe("boucle numérique", () => {
     expect(loopRadius(LAG, pid, { period: 0.12, method: "backward", late: false })).toBeLessThan(1);
   });
 
-  it("respecte les limites de commande, avec moins de dépassement grâce à l'anti-emballement", () => {
+  it("respecte les limites de commande, avec moins de dépassement grâce à l’anti-emballement", () => {
     const pid = { kp: 2, ki: 4, kd: 0, tf: 0.05 };
     const peak = (antiWindup: boolean) => {
       const r = simulateSampled(scenario(LAG, pid, 10, { saturation: { min: 0, max: 0.8, antiWindup } }), tustin(0.05));

@@ -48,7 +48,7 @@ export const SYSTEMS: NonlinearSystem[] = [
     start: [0.3, 0], view: { x: [-4, 4], y: [-5, 5] }, duration: 30,
   },
   {
-    id: "duffing", name: "Deux positions", text: "Deux positions de repos : un rien au départ change celle qui l'emporte.",
+    id: "duffing", name: "Deux positions", text: "Deux positions de repos : un rien au départ change celle qui l’emporte.",
     equations: ["x2", "x1 - x1^3 - d*x2 + u"], states: [{ name: "position", unit: "" }, { name: "vitesse", unit: "" }],
     parameters: [{ name: "d", label: "Frottement d", value: 0.25, min: 0, max: 2, step: 0.05 }],
     input: { label: "Force u", value: 0, min: -1, max: 1, step: 0.05 }, output: 1,

@@ -37,13 +37,13 @@ describe("saisie", () => {
     expect(parseMatrix("bonjour")).toBeNull();
   });
 
-  it("change l'ordre sans perdre la saisie", () => {
+  it("change l’ordre sans perdre la saisie", () => {
     const s = resize(EXAMPLES[1].start, 3);
     expect(s.model).toEqual({ a: [[0, 1, 0], [-4, -0.4, 0], [0, 0, 0]], b: [0, 1, 0], c: [1, 0, 0], d: 0 });
     expect(resize(s, 2).model).toEqual(EXAMPLES[1].start.model);
   });
 
-  it("refuse avec une raison ce qui n'a pas de modèle d'état", () => {
+  it("refuse avec une raison ce qui n’a pas de modèle d’état", () => {
     expect(fromTransfer({ num: [1, 0], den: [1] })).toMatchObject({ ok: false });
     expect(fromTransfer({ num: [2], den: [1] })).toMatchObject({ ok: false });
     expect(fromTransfer({ num: [1], den: [1, 0, 0, 0, 0, 0, 0, 1] })).toMatchObject({ ok: false });
@@ -71,7 +71,7 @@ describe("pôles", () => {
     expect(countPoles(join(apart, 0))).toBe(3);
   });
 
-  it("colle une paire à l'axe réel et garde un pôle réel dessus", () => {
+  it("colle une paire à l’axe réel et garde un pôle réel dessus", () => {
     expect(dragged({ pair: true, re: -1, im: 1 }, { x: -2.03, y: -0.05 }, 10)).toEqual({ pair: true, re: -2, im: 0 });
     expect(dragged({ pair: false, re: -1, im: 0 }, { x: -2.03, y: 3 }, 10)).toEqual({ pair: false, re: -2, im: 0 });
   });

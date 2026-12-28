@@ -116,10 +116,10 @@ export default function Workspace({ start, guide }: { start?: Preset; guide?: (w
         <div className="contents min-w-0 lg:grid lg:gap-3">
           <div className="order-1 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 lg:order-none">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-              <div role="group" aria-label="Vue" className="segmented max-w-full overflow-x-auto">
+              <div role="group" aria-label="Vue" className="segmented max-w-full overflow-x-auto max-sm:w-full">
                 {VIEWS.map(([id, name]) => (
                   <button key={id} type="button" aria-pressed={view === id} onClick={() => ws.setView(id)}
-                    className={clsx("px-3 py-1.5 whitespace-nowrap lg:px-2.5 min-[97.5rem]:px-3", FOCUS)}>
+                    className={clsx("px-3 py-1.5 whitespace-nowrap max-sm:grow max-sm:px-1.5 max-sm:!text-[13px] lg:px-2.5 min-[97.5rem]:px-3", FOCUS)}>
                     {name}
                   </button>
                 ))}

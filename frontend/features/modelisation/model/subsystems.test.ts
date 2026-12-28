@@ -48,7 +48,7 @@ describe("regrouper et dégrouper", () => {
     sameCurves(edit.group(f, inner, "S", ids()), f);
   });
 
-  it("emboîte les sous-systèmes, jusqu'à une limite", () => {
+  it("emboîte les sous-systèmes, jusqu’à une limite", () => {
     const start = open("Boucle PID");
     let f = start;
     let names = ["c", "g"];
@@ -81,8 +81,8 @@ describe("regrouper et dégrouper", () => {
   });
 });
 
-describe("entrées et sorties d'un sous-système", () => {
-  it("garde les liaisons quand un port disparaît ou s'ajoute", () => {
+describe("entrées et sorties d’un sous-système", () => {
+  it("garde les liaisons quand un port disparaît ou s’ajoute", () => {
     const f = open("Moteur en sous-système");
     // Sans l'entrée Tension, la Charge devient la première entrée et garde son fil.
     const less = edit.settle(edit.atLevel(f, "m", (l) => edit.removeBlocks(l, new Set(["u"]))));
@@ -94,7 +94,7 @@ describe("entrées et sorties d'un sous-système", () => {
     expect(more.edges.length).toBe(f.edges.length);
   });
 
-  it("nomme les blocs d'après l'endroit où ils sont", () => {
+  it("nomme les blocs d’après l’endroit où ils sont", () => {
     const saved = edit.toSaved(edit.group(open("Systèmes en série"), ["a"], "S", ids("p")));
     expect(nameOf(saved.nodes, "p0")).toBe("Entrée 1");
     expect(run(open("Moteur en sous-système")).scopes.map((s) => s.label)).toEqual(["Vitesse", "Courant"]);

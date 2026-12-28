@@ -62,7 +62,7 @@ describe("exercices", () => {
     }
   });
 
-  it("le gain calculé donne l'erreur statique demandée", () => {
+  it("le gain calculé donne l’erreur statique demandée", () => {
     for (let k = 1; k <= 20; k++) {
       const p = EXERCISES.find((e) => e.id === "erreur-statique")!.make(random("erreur-statique", k));
       const target = Number(/de (\d+)\s%/.exec(p.fields[1].label)![1]);
