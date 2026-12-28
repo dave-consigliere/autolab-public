@@ -11,6 +11,7 @@ export type { Complex } from "./poly";
 export type { FrequencyResponse, Margins, Pid, Plant, RootLocus, Saturation, Scenario, Stability, StepMetrics, TimeResponse, TransferFunction };
 export { suggestDuration } from "./simulate";
 export * from "./diagram";
+export type { Op } from "./ops";
 export { degree, isZero } from "./poly";
 export { pidTransfer, series } from "./loop";
 export { characteristic, dcGain } from "./loop";

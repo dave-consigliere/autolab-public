@@ -4,14 +4,24 @@ import { clsx } from "clsx";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FOCUS } from "@/shared/components/ui";
-import { BlockDefinition, BlockKind, BLOCKS } from "../model/blockDefinitions";
+import { Icon } from "@/shared/components/Icon";
+import { BlockDefinition, BlockKind, BLOCKS, DEFINITIONS, isPort } from "../model/blockDefinitions";
 import { BlockChip, tint } from "./BlockNode";
 
-const GROUPS: [title: string, badges: BlockDefinition["badge"][]][] = [
-  ["Sources", ["Source"]], ["Signal", ["Opérateur", "Commande"]], ["Procédés", ["Procédé"]], ["Mesure", ["Mesure"]],
+interface Group {
+  title: string;
+  kinds: BlockKind[];
+  /** Replié tant qu'on ne l'ouvre pas : la palette reste courte pour un premier schéma. */
+  extra?: boolean;
+}
+const kindsOf = (...badges: BlockDefinition["badge"][]) => BLOCKS.filter((b) => badges.includes(b.badge)).map((b) => b.kind);
+const GROUPS: Group[] = [
+  { title: "Sources", kinds: kindsOf("Source") }, { title: "Signal", kinds: kindsOf("Opérateur", "Commande") }, { title: "Procédés", kinds: kindsOf("Procédé") },
+  { title: "Mesure et groupe", kinds: ["scope", "subsystem", "inport", "outport"] },
+  { title: "Maths", kinds: kindsOf("Maths"), extra: true }, { title: "Logique", kinds: kindsOf("Logique"), extra: true },
 ];
 
-export const TILE = "flex shrink-0 flex-col items-center gap-1.5 rounded-xl py-1.5 text-[11px] leading-none font-medium text-ink-2 select-none hover:bg-page hover:text-ink";
+export const TILE = "flex shrink-0 flex-col items-center gap-1.5 rounded-xl py-1.5 text-[11px] lg:gap-1 lg:py-1 leading-none font-medium text-ink-2 select-none hover:bg-page hover:text-ink";
 
 export function BlockTile({ kind, short }: { kind: BlockKind; short: string }) {
   return (
@@ -26,13 +36,16 @@ export function BlockTile({ kind, short }: { kind: BlockKind; short: string }) {
  * Un clic ajoute le bloc à la suite du bloc choisi. Un glissement le pose où l'on veut, à la souris comme au doigt :
  * les événements « pointer » remplacent le glisser-déposer du navigateur, absent des écrans tactiles.
  */
-export function Palette({ disabled, onAdd, onMove, onDrop }: {
+export function Palette({ inside, disabled, onAdd, onMove, onDrop }: {
+  /** Un sous-système est ouvert : on peut lui dessiner des entrées et des sorties. */
+  inside: boolean;
   disabled: (kind: BlockKind) => boolean;
   onAdd: (kind: BlockKind) => void;
   onMove: (kind: BlockKind, x: number, y: number) => void;
   /** Reçoit null quand le geste est abandonné. */
   onDrop: (kind: BlockKind, at: { x: number; y: number } | null) => void;
 }) {
+  const [opened, setOpened] = useState<string[]>([]);
   const [ghost, setGhost] = useState<{ kind: BlockKind; short: string; x: number; y: number } | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
@@ -74,13 +87,23 @@ export function Palette({ disabled, onAdd, onMove, onDrop }: {
 
   return (
     <div role="toolbar" aria-label="Blocs à ajouter"
-      className="panel flex min-w-0 gap-1 overflow-x-auto p-1.5 lg:flex-col lg:gap-2 lg:overflow-x-hidden lg:overflow-y-auto lg:p-2">
-      {GROUPS.map(([title, badges]) => (
-        <div key={title} role="group" aria-label={title} className="flex gap-0.5 lg:block">
-          <p className="px-1.5 pt-1 pb-1 text-[11px] font-medium text-ink-2/80 max-lg:hidden">{title}</p>
-          <div className="flex gap-0.5 lg:grid lg:grid-cols-2">{BLOCKS.filter((b) => badges.includes(b.badge)).map(tile)}</div>
-        </div>
-      ))}
+      className="panel flex min-w-0 gap-1 overflow-x-auto p-1.5 lg:flex-col lg:gap-1 lg:overflow-x-hidden lg:overflow-y-auto lg:p-2">
+      {GROUPS.map(({ title, kinds, extra }) => {
+        const open = !extra || opened.includes(title);
+        return (
+          <div key={title} role="group" aria-label={title} className="flex gap-0.5 lg:block">
+            {extra ? (
+              <button type="button" aria-expanded={open} onClick={() => setOpened(open ? opened.filter((t) => t !== title) : [...opened, title])}
+                style={tint(kinds[0])}
+                className={clsx("palette-more flex items-center gap-1.5 rounded-xl px-2 text-[11px] font-medium text-ink-2 hover:text-ink max-lg:w-[4.5rem] max-lg:flex-col max-lg:justify-center lg:h-8 lg:w-full", FOCUS)}>
+                <span className="block-chip h-2 w-2 shrink-0 rounded-full" />{title}
+                <Icon name="chevron" className={clsx("h-3 w-3 transition-transform lg:ml-auto", open && "rotate-180 lg:rotate-90")} />
+              </button>
+            ) : <p className="px-1.5 pt-1 pb-1 text-[11px] font-medium text-ink-2/80 max-lg:hidden">{title}</p>}
+            {open && <div className="flex gap-0.5 lg:grid lg:grid-cols-2">{kinds.filter((k) => inside || !isPort(k)).map((k) => tile(DEFINITIONS[k]))}</div>}
+          </div>
+        );
+      })}
       {ghost && createPortal(
         <div style={{ ...tint(ghost.kind), left: ghost.x, top: ghost.y }}
           className={clsx("block-face block-lifted pointer-events-none fixed z-[60] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 text-sm font-medium opacity-85",

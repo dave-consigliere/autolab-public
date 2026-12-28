@@ -78,10 +78,15 @@ Un pendule inversé, un moteur, une cuve et une suspension bougent à l'écran s
 - **Ranger** le schéma d'un clic. Il est gardé dans le navigateur.
 - **Partager** : menu Fichier, pour enregistrer le schéma ou copier un lien qui le contient en entier.
 - **Simuler ce qui est câblé** : boucles imbriquées, branches et systèmes en série, jusqu'à l'ordre 20.
+- **Calculer et décider** : produit, fonctions (|u|, u², √u, sin, cos, exp), min et max, zone morte, comparateur, porte logique, relais à hystérésis, commutateur, bascule, créneaux.
+- **Regrouper** des blocs dans un sous-système : les entourer, puis `Ctrl+G`. Un double-clic l'ouvre, `Ctrl+Maj+G` le dégroupe. Jusqu'à cinq niveaux, avec six entrées et six sorties au plus.
+- **Comparer** : « Garder » fige la réponse en pointillés, nommée d'après les réglages qui ont changé depuis (« Kp = 2 »). Trois essais au plus, avec leur tableau de mesures. Les sorties se tracent ensemble ou séparément.
 - **Lire** les pôles du schéma, sa stabilité, et pour chaque sortie son transfert et ses mesures.
-- **Être averti** d'un PID qui n'est pas bouclé, d'un bloc ignoré ou d'une boucle algébrique.
+- **Être averti** d'un PID qui n'est pas bouclé, d'une entrée libre, d'un bloc ignoré, d'une boucle algébrique ou d'une division par zéro.
 
 Avec un retard ou une saturation, la réponse est calculée pas à pas. La stabilité tient compte du retard exact ; avec une saturation, le verdict vaut tant que la limite n'est pas atteinte.
+
+Avec un bloc mathématique ou logique, le calcul est aussi pas à pas : chaque seuil franchi est daté et le pas s'y arrête. Si ce bloc est dans une boucle, il n'y a plus de pôles : le verdict décrit ce qui est observé sur la durée simulée (se stabilise, oscille, diverge), avec l'amplitude et la période d'un cycle limite.
 
 ## Conventions de calcul
 
@@ -139,11 +144,12 @@ cd frontend && npm test && npm run lint
 cd backend && pip install -r requirements-dev.txt && pytest
 ```
 
-Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`, à `sampled.fixtures.json` pour la commande numérique, à `state.fixtures.json` pour l'espace d'état et, pour les maquettes, à `frontend/features/maquettes/model/rigs.fixtures.json`. Ces fichiers sont produits par python-control et par une intégration numérique indépendante :
+Les tests du moteur le comparent à la théorie et à `frontend/shared/lib/engine/fixtures.json`, à `sampled.fixtures.json` pour la commande numérique, à `state.fixtures.json` pour l'espace d'état, à `hybrid.fixtures.json` pour les blocs mathématiques et logiques et, pour les maquettes, à `frontend/features/maquettes/model/rigs.fixtures.json`. Ces fichiers sont produits par python-control et par une intégration numérique indépendante :
 
 ```bash
 cd backend && python generate_fixtures.py
 python generate_sampled_fixtures.py  # commande numérique
 python generate_state_fixtures.py    # espace d'état
+python generate_hybrid_fixtures.py   # blocs mathématiques et logiques
 python generate_rig_fixtures.py      # maquettes animées
 ```

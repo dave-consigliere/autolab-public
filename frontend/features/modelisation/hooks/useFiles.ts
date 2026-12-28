@@ -63,5 +63,5 @@ export function useFiles(flow: Flow, actions: ModelingActions) {
     input.click();
   };
 
-  return { toast, share, saveFile, openFile };
+  return { toast, setToast, share, saveFile, openFile };
 }

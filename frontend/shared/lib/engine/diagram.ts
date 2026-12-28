@@ -1,26 +1,35 @@
 import { dcGain, polesStability, Stability, TransferFunction } from "./loop";
 import { StepMetrics, stepMetrics } from "./metrics";
-import { breakGrid, delayStability, Quasi, simulateStepwise, stepsForDelays } from "./nonlinear";
+import { breakGrid, delayStability, Quasi, simulateStepwise, StepwiseIssue, stepsForDelays } from "./nonlinear";
+import { formatNumber } from "./parse";
+import type { Op } from "./ops";
 import { degree, isZero, mul, Poly, trim } from "./poly";
 import { cut, grid, MAX_STEPS, niceDuration, stepCount, TimeResponse, transientSpan } from "./simulate";
 import { stepResponse } from "./statespace";
 
-/** Signal émis par un bloc source : échelon par défaut, rampe de pente `amplitude`, ou sinus de pulsation `omega`. */
+/** Signal émis par un bloc source : échelon par défaut, rampe de pente `amplitude`, sinus de pulsation `omega`, ou créneaux. */
 export interface DiagramSource {
   id: string;
   amplitude: number;
   time: number;
   /** Une consigne sert de référence aux mesures, une perturbation les interrompt. */
   role: "reference" | "disturbance";
-  wave?: "ramp" | "sine";
+  wave?: "ramp" | "sine" | "pulse";
   omega?: number;
+  /** Créneaux : période, et part de la période passée au niveau haut. */
+  period?: number;
+  duty?: number;
 }
 
-/** Sortie = H(s) × somme signée des entrées. Avec `delay` ou `limits`, H vaut 1 et le bloc retarde ou borne cette somme. */
+/**
+ * Sortie = H(s) × somme signée des entrées. Avec `delay` ou `limits`, H vaut 1 et le bloc retarde ou borne cette somme.
+ * Avec `op`, la sortie est l'opération appliquée aux entrées, distinguées par leur `port`.
+ */
 export interface DiagramBlock {
   id: string;
   h: TransferFunction;
-  inputs: { from: string; sign: 1 | -1 }[];
+  inputs: { from: string; sign: 1 | -1; port?: number }[];
+  op?: Op;
   delay?: number;
   limits?: [min: number, max: number];
 }
@@ -36,9 +45,20 @@ export interface ProbeResult {
   id: string;
   time: TimeResponse;
   metrics: StepMetrics;
-  /** Transfert de chaque source vers cette sortie. Vide avec un retard ou une saturation. */
+  /** Transfert de chaque source vers cette sortie. Vide avec un retard, une saturation ou une opération. */
   transfers: { source: string; h: TransferFunction }[];
+  /** Oscillation entretenue lue sur la fin de la courbe d'un schéma non linéaire. */
+  cycle: Cycle | null;
 }
+
+export interface Cycle {
+  /** De crête à crête. */
+  swing: number;
+  period: number;
+}
+
+/** Ce que l'on observe sur la durée simulée, quand la stabilité ne se lit plus sur des pôles. */
+export type Behaviour = "settles" | "oscillates" | "diverges" | "moving";
 
 export type DiagramResult =
   | {
@@ -46,11 +66,16 @@ export type DiagramResult =
       duration: number;
       /** Avec une saturation, stabilité du schéma tant qu'aucune butée n'est atteinte. */
       stability: Stability;
+      /** Non null si une opération se trouve dans une boucle : `stability` ne décrit alors que la partie linéaire. */
+      behaviour: Behaviour | null;
       probes: ProbeResult[];
     }
-  | { ok: false; error: string };
+  /** `at` : bloc en cause. */
+  | { ok: false; error: string; at?: string };
 
 export const MAX_DIAGRAM_ORDER = 20;
+/** Fronts d'un créneau sur la durée simulée. */
+const MAX_EDGES = 4000;
 const MAX_DELAYS = 5;
 const MAX_BLOCKS = 30; // une colonne par bit d'un entier
 
@@ -149,6 +174,7 @@ function shapeOf({ wave, omega = 1 }: DiagramSource): TransferFunction {
 }
 
 const isStep = (s: DiagramSource) => s.wave === undefined;
+const LOGIC = "Boucle logique : des blocs se contredisent au même instant. Ajoutez un relais à hystérésis, une bascule ou un bloc dynamique dans la boucle.";
 const ALGEBRAIC = "Boucle algébrique : un signal dépend instantanément de lui-même. Ajoutez un bloc dynamique dans la boucle ou modifiez un gain.";
 
 /** Chaque retard multiplie une ligne du déterminant : Δ se lit sur les schémas où chaque retard est soit coupé, soit immédiat. */
@@ -182,8 +208,12 @@ function quasiCharacteristic(blocks: DiagramBlock[]): Quasi {
  */
 export function simulateDiagram({ sources, blocks: all, probes }: Diagram, duration: number | null): DiagramResult {
   const byId = new Map(all.map((b) => [b.id, b]));
-  const blocks = upstream(byId, probes);
-  if (blocks.length > MAX_BLOCKS) return { ok: false, error: `Le schéma dépasse ${MAX_BLOCKS} blocs reliés.` };
+  const used = upstream(byId, probes);
+  // Les pôles, l'ordre et les retards se comptent sur la partie linéaire, où chaque opération est coupée.
+  const blocks = used.filter((b) => !b.op);
+  const hybrid = blocks.length < used.length;
+  if (blocks.length > MAX_BLOCKS) return { ok: false, error: `Le schéma dépasse ${MAX_BLOCKS} blocs linéaires reliés.` };
+  if (used.length > 3 * MAX_BLOCKS) return { ok: false, error: `Le schéma dépasse ${3 * MAX_BLOCKS} blocs reliés.` };
   if (order(blocks) > MAX_DIAGRAM_ORDER) return { ok: false, error: `L'ordre total du schéma dépasse ${MAX_DIAGRAM_ORDER}.` };
   const delays = blocks.filter((b) => b.delay);
   if (delays.length > MAX_DELAYS) return { ok: false, error: `Le schéma dépasse ${MAX_DELAYS} retards.` };
@@ -194,22 +224,38 @@ export function simulateDiagram({ sources, blocks: all, probes }: Diagram, durat
   if (isZero(characteristic) || degree(characteristic) < order(blocks)) return { ok: false, error: ALGEBRAIC };
   const stability = quasi ? delayStability(quasi, order(blocks)) : polesStability(characteristic);
 
-  const reached = new Set(blocks.flatMap((b) => b.inputs.map((i) => i.from)));
+  const reached = new Set(used.flatMap((b) => b.inputs.map((i) => i.from)));
   const active = sources.filter((s) => reached.has(s.id) && s.amplitude !== 0);
+  const pulsations = active.flatMap((s) => (s.wave === "sine" ? [s.omega!] : s.wave === "pulse" ? [(2 * Math.PI) / s.period!] : []));
   const last = Math.max(0, ...active.map((s) => s.time));
-  const fastest = Math.max(0, ...active.map((s) => (s.wave === "sine" ? s.omega! : 0)));
-  const slowest = Math.min(...active.map((s) => (s.wave === "sine" ? s.omega! : Infinity)));
+  const fastest = Math.max(0, ...pulsations);
+  const slowest = Math.min(...pulsations);
 
   // Avec des retards, l'ordre de grandeur des modes vient du même schéma sans retard.
   const undelayed = quasi ? determinant(equations(blocks)) : characteristic;
-  const modes = isZero(undelayed) ? characteristic : undelayed;
-  let span = transientSpan(polesStability(modes)) + 6 * delays.reduce((s, b) => s + b.delay!, 0);
+  let modes = isZero(undelayed) ? characteristic : undelayed;
+  let span = transientSpan(polesStability(modes));
+  if (hybrid && used.length <= MAX_BLOCKS) {
+    // Une boucle fermée par une opération a aussi l'ordre de grandeur de la même boucle où l'opération laisse tout passer.
+    const closed = determinant(equations(used));
+    if (!isZero(closed) && degree(closed) > 0) {
+      span = Math.max(span, transientSpan(polesStability(closed)));
+      modes = mul(modes, closed);
+    }
+  }
+  // Sans valeur finale connue d'avance, il faut voir la courbe se poser.
+  if (hybrid) span *= 1.6;
+  span += 6 * delays.reduce((s, b) => s + b.delay!, 0);
   if (slowest < Infinity) span = Math.max(span, (8 * Math.PI) / slowest);
   const T = duration ?? niceDuration(last > 0 ? Math.max(span, last) + span : span);
   const steps = Math.min(MAX_STEPS, Math.max(stepCount(modes, T, 8), Math.ceil(T * fastest * 12)));
+  const pulsed = active.filter((s) => s.wave === "pulse");
+  if (pulsed.some((s) => (2 * T) / s.period! > MAX_EDGES)) return { ok: false, error: `Les créneaux sont trop rapides pour une durée de ${T} s. Allongez leur période ou réduisez la durée.` };
   const context = { sources, byId, T, stability };
 
-  if (quasi || blocks.some((b) => b.limits)) return solveStepwise(context, blocks, probes, Math.max(steps, stepCount(modes, T, 20), 4000));
+  if (hybrid || quasi || pulsed.length > 0 || blocks.some((b) => b.limits)) {
+    return solveStepwise(context, used, probes, Math.max(steps, stepCount(modes, T, 20), hybrid ? 8000 : 4000));
+  }
 
   const t = grid(T, steps);
   const results = probes.map((id): ProbeResult => {
@@ -226,19 +272,21 @@ export function simulateDiagram({ sources, blocks: all, probes }: Diagram, durat
     });
     const { limit, final } = levels(sources, transfers, T);
     const time = cut({ t, y, u: null, diverged: false }, limit);
-    return { id, time, transfers, metrics: measure(sources, transfers, time, polesStability(den).verdict === "stable" ? final : null) };
+    const reaching = sources.filter((s, k) => s.amplitude !== 0 && !isZero(numerator(transfers, k)));
+    return { id, time, transfers, cycle: null, metrics: measure(reaching, time, polesStability(den).verdict === "stable" ? final : null) };
   });
-  return { ok: true, duration: T, stability, probes: results };
+  return { ok: true, duration: T, stability, behaviour: null, probes: results };
 }
 
 type Transfers = ProbeResult["transfers"];
+const numerator = (transfers: Transfers, k: number): Poly => transfers[k].h.num;
 
 /** Seuil de divergence, et valeur finale due aux seules consignes. */
 function levels(sources: DiagramSource[], transfers: Transfers, T: number): { limit: number; final: number } {
   let scale = 1;
   let final = 0;
   sources.forEach((s, k) => {
-    if (s.amplitude === 0 || isZero(transfers[k].h.num)) return;
+    if (s.amplitude === 0 || isZero(numerator(transfers, k))) return;
     const dc = dcGain(transfers[k].h) * s.amplitude;
     if (Number.isFinite(dc)) scale = Math.max(scale, Math.abs(dc) * (s.wave === "ramp" ? T : 1));
     if (s.role === "reference") final += dc;
@@ -247,10 +295,8 @@ function levels(sources: DiagramSource[], transfers: Transfers, T: number): { li
 }
 
 /** Dépassement, montée et établissement n'ont de sens que pour une réponse à un échelon. */
-function measure(sources: DiagramSource[], transfers: Transfers, time: TimeResponse, final: number | null): StepMetrics {
-  const hit = sources.filter((s, k) => s.amplitude !== 0 && !isZero(transfers[k].h.num));
-  const steps = hit.every(isStep);
-  return stepMetrics(time, steps ? final : null, Math.min(Infinity, ...hit.filter((s) => s.role === "disturbance").map((s) => s.time)));
+function measure(reaching: DiagramSource[], time: TimeResponse, final: number | null): StepMetrics {
+  return stepMetrics(time, reaching.every(isStep) ? final : null, Math.min(Infinity, ...reaching.filter((s) => s.role === "disturbance").map((s) => s.time)));
 }
 
 function solveStepwise(
@@ -261,30 +307,49 @@ function solveStepwise(
   const kept = blocks.map((b) => (b.delay && b.delay < (4 * T) / MAX_STEPS ? { ...b, delay: undefined } : b));
   const steps = Math.min(MAX_STEPS, Math.max(wanted, stepsForDelays(kept, T)));
   const times = breakGrid({ sources, blocks: kept }, T, steps);
-  // Sans retard, un gain statique et une valeur finale sont ceux du schéma linéaire ; un retard ne les change pas.
-  const linear = probes.map((id) => {
+  const outcomes = probes.map((id) => {
     const own = upstream(byId, [id]);
+    if (own.some((b) => b.op)) {
+      const from = new Set(own.flatMap((b) => b.inputs.map((i) => i.from)));
+      const reaching = sources.filter((s) => s.amplitude !== 0 && from.has(s.id));
+      const size = reaching.reduce((m, s) => Math.max(m, Math.abs(s.amplitude) * (s.wave === "ramp" ? T : 1)), 1);
+      return { reaching, limit: 1e5 * size, final: null };
+    }
+    // Sans retard, un gain statique et une valeur finale sont ceux du schéma linéaire ; un retard ne les change pas.
     const den = determinant(equations(own));
-    return sources.map((s) => ({ source: s.id, h: isZero(den) ? { num: [0], den: [1] } : transferTo(own, id, s.id, den) }));
+    const transfers = sources.map((s) => ({ source: s.id, h: isZero(den) ? { num: [0], den: [1] } : transferTo(own, id, s.id, den) }));
+    return { reaching: sources.filter((s, k) => s.amplitude !== 0 && !isZero(numerator(transfers, k))), ...levels(sources, transfers, T) };
   });
-  const reached = linear.map((transfers) => levels(sources, transfers, T));
-  const limit = Math.max(...reached.map((l) => l.limit));
+  const limit = Math.max(...outcomes.map((o) => o.limit));
   const run = simulateStepwise(sources, kept, times, limit);
-  if (!run) return { ok: false, error: ALGEBRAIC };
-  const saturates = blocks.some((b) => b.limits);
+  if (!run.ok) return failure(run.issue);
+  const bends = blocks.some((b) => b.limits || b.op);
   const disturbed = sources.some((s) => s.role === "disturbance" && s.amplitude !== 0);
   // Une butée peut fixer la sortie ailleurs que prévu : la valeur finale est alors lue sur la réponse à la consigne seule.
-  const calm = saturates && disturbed ? simulateStepwise(sources.filter((s) => s.role === "reference"), kept, times, limit) : run;
+  const calm = bends && disturbed ? simulateStepwise(sources.filter((s) => s.role === "reference"), kept, times, limit) : run;
+  const looped = blocks.some((b) => b.op && b.inputs.some((i) => upstream(byId, [i.from]).includes(b)));
+  const diverged = run.t[run.t.length - 1] < T;
 
   const results = probes.map((id, k): ProbeResult => {
     const at = kept.findIndex((b) => b.id === id);
-    const diverged = run.t[run.t.length - 1] < T;
+    const { reaching, final: expected } = outcomes[k];
     const time = cut({ t: run.t, y: run.y[at], u: null, diverged }, limit);
-    let final = stability.verdict === "stable" ? reached[k].final : null;
-    if (saturates) final = calm && calm.t[calm.t.length - 1] === T ? settled(calm.t, calm.y[at], T, final) : null;
-    return { id, time, transfers: [], metrics: measure(sources, linear[k], time, final) };
+    let final = stability.verdict === "stable" ? expected : null;
+    if (bends) final = calm.ok && calm.t[calm.t.length - 1] === T ? settled(calm.t, calm.y[at], T, final) : null;
+    return { id, time, transfers: [], cycle: looped && !diverged ? cycleOf(run.t, run.y[at], T) : null, metrics: measure(reaching, time, final) };
   });
-  return { ok: true, duration: T, stability, probes: results };
+  let behaviour: Behaviour | null = null;
+  if (looped) {
+    if (diverged) behaviour = "diverges";
+    else if (probes.every((id) => settled(run.t, run.y[kept.findIndex((b) => b.id === id)], T, null) !== null)) behaviour = "settles";
+    else behaviour = results.some((r) => r.cycle) && outcomes.every((o) => o.reaching.every(isStep)) ? "oscillates" : "moving";
+  }
+  return { ok: true, duration: T, stability, behaviour, probes: results };
+}
+
+function failure(issue: StepwiseIssue): DiagramResult {
+  if (issue.type === "infinite") return { ok: false, at: issue.id, error: `division par zéro à t = ${formatNumber(issue.t)} s. Le diviseur ne doit pas s'annuler.` };
+  return { ok: false, error: issue.type === "logic" ? LOGIC : ALGEBRAIC };
 }
 
 /** Valeur où la courbe s'est posée, ou null si elle bouge encore sur le dernier dixième. */
@@ -293,5 +358,31 @@ function settled(t: number[], y: number[], T: number, expected: number | null): 
   const tail = y.slice(t.findIndex((v) => v >= 0.9 * T));
   const size = Math.max(Math.abs(end), 1e-9);
   if (expected !== null && Math.abs(end - expected) <= 0.02 * Math.max(Math.abs(expected), 1e-9)) return expected;
-  return Math.max(...tail) - Math.min(...tail) <= 2e-3 * size ? end : null;
+  return range(tail) <= 2e-3 * size ? end : null;
+}
+
+const range = (y: number[]) => y.reduce((m, v) => Math.max(m, v), -Infinity) - y.reduce((m, v) => Math.min(m, v), Infinity);
+
+/** Reconnaît un cycle limite : passé le premier tiers, au moins deux périodes égales et de même amplitude. */
+function cycleOf(t: number[], y: number[], T: number): Cycle | null {
+  const from = t.findIndex((v) => v >= T / 3);
+  const tail = y.slice(from);
+  const swing = range(tail);
+  const size = tail.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  if (!(swing > 5e-3 * size) || swing < 1e-9) return null;
+  const middle = tail.reduce((m, v) => Math.min(m, v), Infinity) + swing / 2;
+  const rises: number[] = [];
+  const starts: number[] = [];
+  for (let i = from + 1; i < y.length; i++) {
+    if (y[i - 1] < middle && y[i] >= middle) {
+      rises.push(t[i - 1] + ((middle - y[i - 1]) / (y[i] - y[i - 1])) * (t[i] - t[i - 1]));
+      starts.push(i);
+    }
+  }
+  if (rises.length < 3) return null;
+  const count = rises.length - 1;
+  const period = (rises[count] - rises[0]) / count;
+  const regular = rises.slice(1).every((r, i) => Math.abs(r - rises[i] - period) < 0.03 * period);
+  const swings = [range(y.slice(starts[0], starts[1])), range(y.slice(starts[count - 1], starts[count]))];
+  return regular && Math.abs(swings[0] - swings[1]) < 0.03 * swing ? { swing: swings[1], period } : null;
 }

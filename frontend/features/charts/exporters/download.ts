@@ -10,7 +10,7 @@ export function save(blob: Blob, name: string) {
 /** Une colonne plus courte que la première, comme une courbe coupée, laisse des cases vides. */
 export function downloadCsv(name: string, header: string[], columns: number[][]) {
   const rows = columns[0].map((_, i) => columns.map((c) => (i < c.length ? Number(c[i].toPrecision(10)) : "")).join(","));
-  save(new Blob(["\ufeff" + header.join(",") + "\n" + rows.join("\n") + "\n"], { type: "text/csv;charset=utf-8" }), name);
+  save(new Blob(["\ufeff" + header.map((h) => (/[",]/.test(h) ? `"${h.replaceAll('"', '""')}"` : h)).join(",") + "\n" + rows.join("\n") + "\n"], { type: "text/csv;charset=utf-8" }), name);
 }
 
 /** Exporte un graphique SVG en PNG, en figeant les couleurs du thème courant. */
