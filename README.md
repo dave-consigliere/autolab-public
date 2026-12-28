@@ -88,6 +88,10 @@ Avec un retard ou une saturation, la réponse est calculée pas à pas. La stabi
 
 Avec un bloc mathématique ou logique, le calcul est aussi pas à pas : chaque seuil franchi est daté et le pas s'y arrête. Si ce bloc est dans une boucle, il n'y a plus de pôles : le verdict décrit ce qui est observé sur la durée simulée (se stabilise, oscille, diverge), avec l'amplitude et la période d'un cycle limite.
 
+## Aperçu des liens partagés
+
+Un lien envoyé sur WhatsApp, Teams ou LinkedIn s'affiche avec une image, un titre et une phrase propres à la page. Les images sont dessinées à la construction du site : chaque page a son `opengraph-image.tsx`, sur le modèle commun de `shared/preview`, et les courbes viennent du moteur de calcul. Une nouvelle page sans ce fichier reprend l'image de l'accueil.
+
 ## Conventions de calcul
 
 - La consigne est un échelon unité. La perturbation s'ajoute à la commande, à l'entrée du procédé.
