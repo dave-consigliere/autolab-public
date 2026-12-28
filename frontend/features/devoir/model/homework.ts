@@ -1,10 +1,13 @@
 import { AnswerField, correct, Exercise, EXERCISES, Feedback, Problem, random } from "@/features/apprendre/model/exercises";
 import { readNumber } from "@/shared/lib/number";
+import { flatQuestion, Question, questionProblem, readQuestion, shorten } from "./question";
 
 export interface Item {
-  /** Identifiant de l'exercice. */
+  /** Identifiant de l'exercice, ou empreinte de la question. */
   id: string;
   points: number;
+  /** Question écrite par l'enseignant. */
+  question?: Question;
 }
 
 /** Ce que l'enseignant prépare. Tout tient dans le lien. */
@@ -35,7 +38,11 @@ const MAX_TITLE = 80;
 const MAX_NAME = 60;
 const MAX_ANSWER = 24;
 
-export const exerciseOf = (id: string): Exercise => EXERCISES.find((e) => e.id === id)!;
+const exerciseOf = (id: string): Exercise => EXERCISES.find((e) => e.id === id)!;
+export const titleOf = (i: Item): string => (i.question ? shorten(i.question.text) : exerciseOf(i.id).title);
+/** Au-dessus de l'énoncé, qui dit déjà la question. */
+export const headingOf = (i: Item): string => (i.question ? "Question" : exerciseOf(i.id).title);
+export const questionItem = (question: Question, points: number): Item => ({ id: `q:${digest(JSON.stringify(flatQuestion(question))).toString(36)}`, points, question });
 export const total = (h: Homework): number => h.items.reduce((sum, i) => sum + i.points, 0);
 
 /** « Awa  OUÉDRAOGO » et « awa ouedraogo » sont la même personne. */
@@ -50,7 +57,7 @@ function digest(text: string): number {
 /** Les énoncés d'un étudiant. Le tirage diffère de celui des exercices libres : leur corrigé n'aide pas. */
 export function problems(h: Homework, name: string): Problem[] {
   const number = h.own ? digest(`${h.number}:${personKey(name)}`) % MAX_NUMBER : h.number;
-  return h.items.map(({ id }) => exerciseOf(id).make(random(`devoir:${id}`, number)));
+  return h.items.map(({ id, question }) => (question ? questionProblem(question) : exerciseOf(id).make(random(`devoir:${id}`, number))));
 }
 
 /* ------------------------------------------------------------------ Liens */
@@ -73,7 +80,7 @@ const unpack = (code: string): unknown => {
   }
 };
 
-const flat = (h: Homework) => [1, h.title.trim().slice(0, MAX_TITLE), h.items.map((i) => [i.id, i.points]), h.number, h.own ? 1 : 0, h.reveal ? 1 : 0];
+const flat = (h: Homework) => [1, h.title.trim().slice(0, MAX_TITLE), h.items.map((i) => (i.question ? ["", i.points, ...flatQuestion(i.question)] : [i.id, i.points])), h.number, h.own ? 1 : 0, h.reveal ? 1 : 0];
 
 function readHomework(data: unknown): Homework | null {
   if (!Array.isArray(data) || data[0] !== 1) return null;
@@ -82,9 +89,16 @@ function readHomework(data: unknown): Homework | null {
   const items: Item[] = [];
   for (const entry of list as unknown[]) {
     if (!Array.isArray(entry)) return null;
-    const [id, points] = entry as unknown[];
-    if (!EXERCISES.some((e) => e.id === id) || items.some((i) => i.id === id)) return null;
+    const [id, points, ...rest] = entry as unknown[];
     if (typeof points !== "number" || !(points > 0 && points <= MAX_POINTS)) return null;
+    if (id === "") {
+      const question = readQuestion(rest);
+      const item = question && questionItem(question, points);
+      if (!item || items.some((i) => i.id === item.id)) return null;
+      items.push(item);
+      continue;
+    }
+    if (!EXERCISES.some((e) => e.id === id) || items.some((i) => i.id === id)) return null;
     items.push({ id: id as string, points });
   }
   return { title: title.slice(0, MAX_TITLE), items, number: number as number, own: own === 1, reveal: reveal === 1 };
@@ -94,7 +108,9 @@ export const encodeHomework = (h: Homework): string => pack(flat(h));
 /** Lit un devoir, même sans exercice : c'est le cas d'un brouillon. */
 export const decodeHomework = (code: string): Homework | null => readHomework(unpack(code));
 
-export const encodeCopy = (c: Copy): string => pack([flat(c.homework), c.name.trim().slice(0, MAX_NAME), c.answers.map((a) => a.map((v) => v.trim().slice(0, MAX_ANSWER))), c.at]);
+/** Une copie n'emporte que le début des questions : l'énoncé entier doublerait la longueur de son lien. */
+const slim = (h: Homework): Homework => ({ ...h, items: h.items.map((i) => (i.question ? questionItem({ ...i.question, text: shorten(i.question.text), formula: "", explanation: "" }, i.points) : i)) });
+export const encodeCopy = (c: Copy): string => pack([flat(slim(c.homework)), c.name.trim().slice(0, MAX_NAME), c.answers.map((a) => a.map((v) => v.trim().slice(0, MAX_ANSWER))), c.at]);
 
 export function decodeCopy(code: string): Copy | null {
   const data = unpack(code);
@@ -115,6 +131,13 @@ export const homeworkCode = (hash: string): string | null => /^#d=([\w-]+)$/.exe
 
 /** Toutes les copies d'un texte collé : une conversation entière convient. */
 export const copyCodes = (text: string): string[] => [...new Set([...text.matchAll(/#copie=([\w-]+)/g)].map((m) => m[1]))];
+
+/** Les questions de l'enseignant, gardées d'un devoir à l'autre. */
+export const encodeQuestions = (list: Question[]): string => (list.length ? pack(list.map(flatQuestion)) : "");
+export function decodeQuestions(code: string): Question[] {
+  const data = unpack(code);
+  return Array.isArray(data) ? data.flatMap((q: unknown) => (Array.isArray(q) ? readQuestion(q) ?? [] : [])) : [];
+}
 
 /* ------------------------------------------------------------------ Correction */
 
@@ -149,7 +172,7 @@ export function grade(copy: Copy): Grade {
 
 /** Range les copies reçues. Une nouvelle remise du même étudiant remplace la précédente. */
 export function collect(known: Copy[], received: Copy[]): { copies: Copy[]; added: number; replaced: number } {
-  const key = (c: Copy) => `${encodeHomework(c.homework)}/${personKey(c.name)}`;
+  const key = (c: Copy) => `${encodeHomework(slim(c.homework))}/${personKey(c.name)}`;
   const byKey = new Map(known.map((c) => [key(c), c]));
   let [added, replaced] = [0, 0];
   for (const c of received) {
@@ -163,6 +186,7 @@ export function collect(known: Copy[], received: Copy[]): { copies: Copy[]; adde
 }
 
 export interface QuestionStats {
+  /** Vide pour une question de l'enseignant : l'intitulé suffit. */
   exercise: string;
   label: string;
   /** Copies justes. */
@@ -175,7 +199,7 @@ export interface QuestionStats {
 /** Ce que la classe a réussi, question par question. */
 export function questionStats(grades: Grade[]): QuestionStats[] {
   if (!grades.length) return [];
-  return grades[0].copy.homework.items.flatMap(({ id }, i) => grades[0].items[i].marks.map((first, k) => {
+  return grades[0].copy.homework.items.flatMap((item, i) => grades[0].items[i].marks.map((first, k) => {
     const marks = grades.map((g) => g.items[i].marks[k]);
     const mistakes = new Map<string, { message: string; count: number }>();
     for (const { field, given, feedback } of marks) {
@@ -189,7 +213,7 @@ export function questionStats(grades: Grade[]): QuestionStats[] {
       mistakes.set(kind, entry);
     }
     return {
-      exercise: exerciseOf(id).title, label: first.field.label,
+      exercise: item.question ? "" : titleOf(item), label: item.question ? titleOf(item) : first.field.label,
       right: marks.filter((m) => m.feedback?.ok).length, blank: marks.filter((m) => !m.feedback).length,
       mistakes: [...mistakes.values()].sort((a, b) => b.count - a.count),
     };
@@ -204,7 +228,7 @@ export function classCsv(grades: Grade[]): string {
   const { homework } = grades[0].copy;
   // Un nom qui commence par « = » serait lu comme une formule.
   const cell = (text: string) => `"${(/^[=+\-@\t\r]/.test(text) ? "'" : "") + text.replaceAll('"', '""')}"`;
-  const header = ["Nom", "Remise", ...homework.items.map((i) => `${exerciseOf(i.id).title} (${decimal(i.points)})`), `Note (${decimal(total(homework))})`].map(cell);
+  const header = ["Nom", "Remise", ...homework.items.map((i) => `${titleOf(i)} (${decimal(i.points)})`), `Note (${decimal(total(homework))})`].map(cell);
   const rows = grades.map((g) => [
     cell(g.copy.name), cell(new Date(g.copy.at * 60000).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })), ...g.items.map((i) => decimal(i.points)), decimal(g.points),
   ]);

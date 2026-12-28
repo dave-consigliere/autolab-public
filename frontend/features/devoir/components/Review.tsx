@@ -5,7 +5,7 @@ import { Fragment, useMemo, useState } from "react";
 import { save } from "@/features/charts/exporters/download";
 import { Icon } from "@/shared/components/Icon";
 import { BUTTON, FOCUS } from "@/shared/components/ui";
-import { classCsv, Copy, encodeHomework, exerciseOf, grade, Grade, personKey, questionStats, total } from "../model/homework";
+import { classCsv, Copy, encodeHomework, grade, Grade, personKey, questionStats, titleOf, total } from "../model/homework";
 import { MarkedAnswers, points } from "./MarkedAnswers";
 
 /** Copies d'un même devoir, par nom. */
@@ -68,7 +68,7 @@ function Results({ title, copies, onRemove }: { title: string; copies: Copy[]; o
             <thead>
               <tr className="border-t border-line text-ink-2">
                 <th scope="col" className="px-5 py-2 text-left font-medium">Étudiant</th>
-                {homework.items.map((item, i) => <th key={item.id} scope="col" title={exerciseOf(item.id).title} className="px-2 py-2 text-right font-medium"><span aria-hidden>{i + 1}</span><span className="sr-only">{exerciseOf(item.id).title}</span></th>)}
+                {homework.items.map((item, i) => <th key={item.id} scope="col" title={titleOf(item)} className="px-2 py-2 text-right font-medium"><span aria-hidden>{i + 1}</span><span className="sr-only">{titleOf(item)}</span></th>)}
                 <th scope="col" className="py-2 pr-5 pl-3 text-right font-medium">Note</th>
               </tr>
             </thead>
@@ -103,7 +103,7 @@ function Results({ title, copies, onRemove }: { title: string; copies: Copy[]; o
               {weak.map((s) => (
                 <li key={`${s.exercise}/${s.label}`} className="text-sm leading-relaxed">
                   <p className="flex items-baseline justify-between gap-3"><span className="font-medium">{s.label}</span><span className="shrink-0 text-ink-2 tabular-nums">{s.right} sur {grades.length}</span></p>
-                  <p className="text-ink-2">{s.exercise}</p>
+                  {s.exercise && <p className="text-ink-2">{s.exercise}</p>}
                   <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-ink/8"><span className="block h-full rounded-full bg-accent" style={{ width: `${(100 * s.right) / grades.length}%` }} /></span>
                   {s.mistakes[0] && <p className="mt-2">{s.mistakes[0].count > 1 && <strong className="font-semibold">{s.mistakes[0].count} fois : </strong>}{s.mistakes[0].message}</p>}
                   {s.blank > 0 && <p className="mt-1 text-ink-2">{s.blank} sans réponse</p>}
@@ -134,7 +134,7 @@ function Detail({ g, onRemove }: { g: Grade; onRemove: () => void }) {
           const { id, points: max } = g.copy.homework.items[i];
           return (
             <div key={id} className="min-w-0">
-              <h3 className="mb-2.5 flex justify-between gap-3 text-sm font-semibold"><span>{i + 1}. {exerciseOf(id).title}</span><span className="shrink-0 font-normal text-ink-2 tabular-nums">{points(item.points)} / {points(max)}</span></h3>
+              <h3 className="mb-2.5 flex justify-between gap-3 text-sm font-semibold"><span>{i + 1}. {titleOf(g.copy.homework.items[i])}</span><span className="shrink-0 font-normal text-ink-2 tabular-nums">{points(item.points)} / {points(max)}</span></h3>
               <MarkedAnswers marks={item.marks} />
             </div>
           );

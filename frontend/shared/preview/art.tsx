@@ -127,7 +127,7 @@ export function RigArt() {
 /** Le cycle limite de Van der Pol, rejoint du dedans et du dehors. */
 export function PhaseArt() {
   const w: Window = { x: [-6.5, 6.5], y: [-3.4, 3.4] };
-  const [f, g] = ["x2", "0,6*(1 - x1^2)*x2 - x1"].map(parseExpr);
+  const [f, g] = ["x2", "0,6*(1 - x1^2)*x2 - x1"].map((e) => parseExpr(e));
   if (!f.ok || !g.ok) return <Frame>{null}</Frame>;
   const { field } = planar([f.expr, g.expr], {}, 0);
   const path = (start: Pair) => {

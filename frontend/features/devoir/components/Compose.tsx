@@ -9,8 +9,10 @@ import { NumberInput } from "@/shared/components/NumberInput";
 import { BUTTON, FOCUS, PRIMARY } from "@/shared/components/ui";
 import { store, useStored } from "../hooks/useStored";
 import { useShare } from "../hooks/useShare";
-import { decodeHomework, encodeHomework, exerciseOf, Homework, homeworkLink, MAX_POINTS, total } from "../model/homework";
+import { decodeHomework, encodeHomework, Homework, homeworkLink, Item, MAX_POINTS, titleOf, total } from "../model/homework";
 import { points } from "./MarkedAnswers";
+import { MyQuestions } from "./MyQuestions";
+import { PickRow } from "./PickRow";
 import { PrintHomework } from "./PrintHomework";
 
 const DRAFT = "autolab-devoir-brouillon";
@@ -27,35 +29,28 @@ export function Compose() {
   const [paper, setPaper] = useState<{ solved: boolean } | null>(null);
   const share = useShare();
   const set = (patch: Partial<Homework>) => store(DRAFT, encodeHomework({ ...h, title, ...patch }));
-  const toggle = (id: string) => {
-    const chosen = h.items.some((i) => i.id === id);
-    set({ items: chosen ? h.items.filter((i) => i.id !== id) : [...h.items, { id, points: 5 }], number: h.items.length ? h.number : draw() });
+  const toggle = (item: Item) => {
+    const chosen = h.items.some((i) => i.id === item.id);
+    set({ items: chosen ? h.items.filter((i) => i.id !== item.id) : [...h.items, item], number: h.items.length ? h.number : draw() });
   };
   const link = homeworkLink(h);
   const ready = h.items.length > 0;
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_23rem]">
-      <div className="gap-3 md:columns-2">
-        {THEMES.map((theme) => (
-          <section key={theme} className="panel mb-3 break-inside-avoid px-2 pt-4 pb-2">
-            <h2 className="mb-1 px-2 text-sm font-semibold tracking-tight">{theme}</h2>
-            {EXERCISES.filter((e) => e.theme === theme).map((e) => {
-              const rank = h.items.findIndex((i) => i.id === e.id);
-              return (
-                <button key={e.id} type="button" aria-pressed={rank >= 0} onClick={() => toggle(e.id)} className={clsx("flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors", FOCUS, rank < 0 && "hover:bg-field")}>
-                  <span aria-hidden className={clsx("grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums", rank >= 0 ? "bg-accent text-surface" : "border border-line text-ink-2")}>
-                    {rank >= 0 ? rank + 1 : <Icon name="plus" className="h-3.5 w-3.5" />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-medium">{e.title}</span>
-                    <span className="block text-sm text-ink-2">{e.text}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </section>
-        ))}
+      <div className="min-w-0">
+        <MyQuestions items={h.items} onToggle={toggle} onItems={(items) => set({ items, number: h.items.length ? h.number : draw() })} />
+        <div className="gap-3 md:columns-2">
+          {THEMES.map((theme) => (
+            <section key={theme} className="panel mb-3 break-inside-avoid px-2 pt-4 pb-2">
+              <h2 className="mb-1 px-2 text-sm font-semibold tracking-tight">{theme}</h2>
+              {EXERCISES.filter((e) => e.theme === theme).map((e) => {
+                const rank = h.items.findIndex((i) => i.id === e.id);
+                return <PickRow key={e.id} rank={rank} title={e.title} text={e.text} onToggle={() => toggle({ id: e.id, points: 5 })} />;
+              })}
+            </section>
+          ))}
+        </div>
       </div>
 
       <section aria-label="Le devoir" className="panel p-5 lg:sticky lg:top-4">
@@ -69,7 +64,7 @@ export function Compose() {
           <>
             <ol className="mt-4 grid gap-2.5">
               {h.items.map((item, i) => (
-                <li key={item.id}><NumberInput label={`${i + 1}. ${exerciseOf(item.id).title}`} value={item.points} unit="pts" above={0} atMost={MAX_POINTS} onChange={(v) => set({ items: h.items.with(i, { ...item, points: v }) })} /></li>
+                <li key={item.id}><NumberInput label={`${i + 1}. ${titleOf(item)}`} value={item.points} unit="pts" above={0} atMost={MAX_POINTS} onChange={(v) => set({ items: h.items.with(i, { ...item, points: v }) })} /></li>
               ))}
             </ol>
             <p className="mt-3 flex justify-between border-t border-line pt-3 text-sm font-semibold"><span>Total</span><span className="tabular-nums">{points(total(h))} pts</span></p>

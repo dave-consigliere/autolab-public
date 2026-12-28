@@ -6,7 +6,7 @@ import { ResponseChart, useAnalysis } from "./ResponseChart";
 export function Statement({ p, paper }: { p: Problem; paper?: boolean }) {
   return (
     <>
-      <p className="leading-relaxed"><RichText>{paper ? p.text.replace(/ Promenez le curseur[^.]*\./, "") : p.text}</RichText></p>
+      <p className="leading-relaxed break-words whitespace-pre-line"><RichText>{paper ? p.text.replace(/ Promenez le curseur[^.]*\./, "") : p.text}</RichText></p>
       {p.math?.map((m) => <p key={m} className="overflow-x-auto py-4 text-center text-xl"><Formula>{m}</Formula></p>)}
       {p.curve && <StatementCurve p={p} />}
     </>

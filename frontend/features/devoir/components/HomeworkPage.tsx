@@ -12,7 +12,7 @@ import { Steps } from "@/shared/components/Steps";
 import { BUTTON, PRIMARY } from "@/shared/components/ui";
 import { readStored, store } from "../hooks/useStored";
 import { useShare } from "../hooks/useShare";
-import { Copy, copyLink, decodeHomework, exerciseOf, grade, Homework, homeworkCode, personKey, problems, total } from "../model/homework";
+import { Copy, copyLink, decodeHomework, grade, headingOf, Homework, homeworkCode, personKey, problems, total } from "../model/homework";
 import { MarkedAnswers, points } from "./MarkedAnswers";
 
 const onHash = (listener: () => void) => {
@@ -109,7 +109,7 @@ function Questions({ homework, draft, onChange }: { homework: Homework; draft: D
         {list.map((p, i) => (
           <li key={homework.items[i].id} className="panel p-5 lg:p-6">
             <div className="mb-3 flex items-baseline justify-between gap-4">
-              <h2 className="text-[17px] font-semibold tracking-[-0.02em]">{i + 1}. {exerciseOf(homework.items[i].id).title}</h2>
+              <h2 className="text-[17px] font-semibold tracking-[-0.02em]">{i + 1}. {headingOf(homework.items[i])}</h2>
               <span className="shrink-0 text-sm text-ink-2 tabular-nums">{points(homework.items[i].points)} pts</span>
             </div>
             <Statement p={p} />
@@ -169,12 +169,12 @@ function Done({ copy, onResume }: { copy: Copy; onResume: () => void }) {
             {list.map((p, i) => (
               <li key={homework.items[i].id} className="panel p-5 lg:p-6">
                 <div className="mb-3 flex items-baseline justify-between gap-4">
-                  <h3 className="text-[17px] font-semibold tracking-[-0.02em]">{i + 1}. {exerciseOf(homework.items[i].id).title}</h3>
+                  <h3 className="text-[17px] font-semibold tracking-[-0.02em]">{i + 1}. {headingOf(homework.items[i])}</h3>
                   <span className="shrink-0 text-sm text-ink-2 tabular-nums">{points(g.items[i].points)} / {points(homework.items[i].points)}</span>
                 </div>
                 <Statement p={p} />
                 <div className="mt-5 border-t border-line pt-5"><MarkedAnswers marks={g.items[i].marks} /></div>
-                <div className="mt-5 border-t border-line pt-5"><Steps steps={p.solution} /></div>
+                {p.solution.length > 0 && <div className="mt-5 border-t border-line pt-5"><Steps steps={p.solution} /></div>}
               </li>
             ))}
           </ol>
