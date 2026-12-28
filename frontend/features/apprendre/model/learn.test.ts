@@ -28,6 +28,8 @@ const measured: Record<string, (a: Analysis, fields: number[], text: string) => 
   "marge-gain": (a) => [a.margins.gain?.w, a.margins.gain?.value],
   "marge-retard": (a, f) => [90 + a.margins.phase!.value, a.scenario.plant.delay + (Math.abs(a.margins.phase!.value) < 0.5 ? 0 : f[1])],
   "erreur-statique": (a, f) => [100 * (1 - a.metrics.finalValue!), f[1]],
+  "point-fonctionnement": (a, f) => [f[0], a.metrics.finalValue, a.metrics.settlingTime! / Math.log(20)],
+  "nature-equilibre": ({ stability: { poles, verdict } }) => [verdict === "unstable" ? 2 : poles[0].im !== 0 ? 1 : 0],
   "regler-pi": (a) => [a.scenario.pid?.kp, a.scenario.pid?.ki],
 };
 

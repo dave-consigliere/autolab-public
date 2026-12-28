@@ -21,6 +21,8 @@ export * from "./identify";
 export * from "./tune";
 export * from "./sampled";
 export * from "./state";
+export * from "./expression";
+export * from "./phase";
 export { formatNumber, formatPoly, parsePoly } from "./parse";
 
 export interface Analysis {

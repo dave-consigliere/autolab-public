@@ -19,7 +19,7 @@ export interface Series {
 export interface Marker {
   x: number;
   y: number;
-  shape: "dot" | "cross" | "ring" | "square" | "handle";
+  shape: "dot" | "cross" | "ring" | "square" | "handle" | "halo";
   color: string;
   label?: string;
 }
@@ -202,6 +202,7 @@ export default function Plot(p: PlotProps) {
                 {m.shape === "ring" && <circle cx={a} cy={b} r={5} />}
                 {m.shape === "dot" && <circle cx={a} cy={b} r={4.5} fill={m.color} stroke="var(--surface)" />}
                 {m.shape === "handle" && <><circle cx={a} cy={b} r={11} fill={m.color} stroke="none" opacity={0.18} /><circle cx={a} cy={b} r={6} fill={m.color} stroke="var(--surface)" /></>}
+                {m.shape === "halo" && <circle cx={a} cy={b} r={12} fill={m.color} stroke="none" opacity={0.2} />}
                 {m.shape === "square" && <rect x={a - 4.5} y={b - 4.5} width={9} height={9} fill={m.color} stroke="var(--surface)" />}
                 {m.label && <text x={a + (near ? -8 : 8)} y={b - 7} textAnchor={near ? "end" : "start"} stroke="none" fill="var(--ink)" fontSize={11}>{m.label}</text>}
               </g>

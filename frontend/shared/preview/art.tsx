@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { orbit, Pair, parseExpr, planar, Window } from "@/shared/lib/engine";
 import { SIGNAL } from "./card";
 
 const GRID = "#23272f";
@@ -106,6 +107,26 @@ export function RigArt() {
       <path d="M900 262 912 34" stroke="#cfd5df" strokeWidth={12} />
       <circle cx={912} cy={34} r={28} fill={SIGNAL} />
       <path d="M860 262a40 40 0 0 1 80 0Z" fill="#8d97a8" />
+    </Frame>
+  );
+}
+
+/** Le cycle limite de Van der Pol, rejoint du dedans et du dehors. */
+export function PhaseArt() {
+  const w: Window = { x: [-6.5, 6.5], y: [-3.4, 3.4] };
+  const [f, g] = ["x2", "0,6*(1 - x1^2)*x2 - x1"].map(parseExpr);
+  if (!f.ok || !g.ok) return <Frame>{null}</Frame>;
+  const { field } = planar([f.expr, g.expr], {}, 0);
+  const path = (start: Pair) => {
+    const { x, y } = orbit(field, start, 26, w);
+    return x.map((v, i) => `${i ? "L" : "M"}${(((v - w.x[0]) / 13) * W).toFixed(1)} ${(H - ((y[i] - w.y[0]) / 6.8) * H).toFixed(1)}`).join("");
+  };
+  return (
+    <Frame>
+      <path d="M0 150H1200M600 0V300" stroke="#343a45" strokeWidth={3} />
+      <path d={path([-6, 2.6])} stroke={FAINT} strokeWidth={4} />
+      <path d={path([6, -2.6])} stroke={FAINT} strokeWidth={4} />
+      <path d={path([0.1, 0])} stroke={SIGNAL} strokeWidth={5} />
     </Frame>
   );
 }

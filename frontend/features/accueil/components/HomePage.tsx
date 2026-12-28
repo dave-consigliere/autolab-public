@@ -18,7 +18,7 @@ const DOORS: { id: string; want: string; art: ReactNode }[] = [
 ];
 const MORE: { id: string; want: string }[] = [
   { id: "measures", want: "Partir d'un essai réel" }, { id: "digital", want: "Programmer une carte Arduino" },
-  { id: "state", want: "Passer aux matrices" }, { id: "rigs", want: "Voir bouger une maquette" },
+  { id: "state", want: "Passer aux matrices" }, { id: "phase", want: "Explorer le non-linéaire" }, { id: "rigs", want: "Voir bouger une maquette" },
 ];
 
 export function HomePage() {
@@ -44,7 +44,7 @@ export function HomePage() {
             </li>
           ))}
         </ul>
-        <ul className="panel mt-3 grid overflow-hidden !rounded-3xl sm:grid-cols-2 lg:mt-4 lg:grid-cols-4">
+        <ul className="panel mt-3 grid overflow-hidden !rounded-3xl sm:grid-cols-2 lg:mt-4 lg:grid-cols-5">
           {MORE.map(({ id, want }) => (
             <li key={id} className="border-line not-first:max-sm:border-t sm:max-lg:nth-[n+3]:border-t sm:max-lg:even:border-l lg:not-first:border-l">
               <Link href={space(id).href} className={clsx("flex h-full gap-4 p-5 transition-colors hover:bg-field lg:flex-col lg:p-6", FOCUS)}>
