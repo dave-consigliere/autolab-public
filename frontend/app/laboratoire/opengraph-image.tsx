@@ -8,7 +8,6 @@ export const alt = "Laboratoire AutoLab Pro";
 export default function Image() {
   return card({
     title: "Laboratoire",
-    text: "Réglez un système et son PID, la réponse suit.",
     art: <CurveArt points={response({ zeta: 0.35 })} />,
   });
 }

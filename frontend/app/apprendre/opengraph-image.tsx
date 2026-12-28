@@ -8,7 +8,6 @@ export const alt = "Apprendre l'automatique avec AutoLab Pro";
 export default function Image() {
   return card({
     title: "Apprendre l'automatique",
-    text: "TP guidés, exercices corrigés et systèmes réels.",
     art: <CurveArt points={response({ kind: "first" })} />,
   });
 }

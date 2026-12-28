@@ -6,5 +6,5 @@ export { contentType, size } from "@/shared/preview/card";
 export const alt = "Espace enseignant d'AutoLab Pro";
 
 export default function Image() {
-  return card({ title: "Espace enseignant", text: "Un devoir par lien, les copies corrigées d'un coup.", art: <CurveArt points={response({ kind: "first" })} /> });
+  return card({ title: "Espace enseignant", art: <CurveArt points={response({ kind: "first" })} /> });
 }
