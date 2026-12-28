@@ -110,7 +110,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: "forme-second-ordre", title: "Reconnaître un second ordre", theme: "Réponse temporelle", text: "Tirer K, ωn et ζ d'une fonction de transfert.",
+    id: "forme-second-ordre", title: "Reconnaître un second ordre", theme: "Réponse temporelle", text: "Tirer le gain, la pulsation et l'amortissement d'une fonction de transfert.",
     make: ({ pick }) => {
       const wn = pick([2, 3, 4, 5, 8, 10]);
       const zeta = pick([0.2, 0.3, 0.4, 0.5, 0.6, 0.8]);
@@ -158,7 +158,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: "lire-second-ordre", title: "Identifier un second ordre", theme: "Réponse temporelle", text: "Du dépassement lu sur la courbe à ζ et ωn.",
+    id: "lire-second-ordre", title: "Identifier un second ordre", theme: "Réponse temporelle", text: "Du dépassement lu sur la courbe à l'amortissement et à la pulsation.",
     make: ({ pick }) => {
       const zeta = pick([0.2, 0.25, 0.3, 0.4, 0.5]);
       const wn = pick([1, 2, 3, 4, 5]);

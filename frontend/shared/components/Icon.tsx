@@ -1,78 +1,78 @@
-/** Pictogrammes au trait, sur une grille de 24. */
-const PATHS = {
-  undo: "M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2",
-  redo: "m15 7 5 5-5 5M20 12H10a5 5 0 0 0 0 10h2",
-  tidy: "M3 5h7v5H3zM14 5h7v5h-7zM14 15h7v5h-7zM10 7.5h4M17.5 10v5",
-  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
-  copy: "M9 9h11v11H9zM15 9V4H4v11h5",
-  chevron: "M9 5l7 7-7 7",
-  check: "M5 12.5l4.5 4.5L19 7.5",
-  rotate: "M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6",
-  file: "M6 3h8l5 5v13H6zM14 3v5h5",
-  measures: "M4 4v16h16M8 15l3-4 3 2 5-7M8 15v.1M11 11v.1M14 13v.1",
-  wand: "M5 19 15 9M17 3v4M15 5h4M8 4v3M6.5 5.5h3M19 12v3M17.5 13.5h3",
-  upload: "M12 16V5M7 9l5-5 5 5M4 20h16",
-  chip: "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
-  play: "M7 4v16l13-8z",
-  pause: "M8 5v14M16 5v14",
-  reset: "M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5",
-  tools: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6",
-  rig: "M4 20h16M12 20 9.2 9.8M8.5 9.8a3 3 0 1 1 .1 0",
-  matrix: "M7 4H4v16h3M17 4h3v16h-3M9.5 9v.1M14.5 9v.1M9.5 15v.1M14.5 15v.1",
-  link: "M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1-1",
-  help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8v.2",
-  theme: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 3v18M12 7h6M12 12h9M12 17h6",
-  down: "m6 9 6 6 6-6",
-  close: "M6 6l12 12M18 6 6 18",
-  export: "M12 4v11M7 11l5 5 5-5M4 20h16",
-  freeze: "M3 17c4 0 4-10 8-10s4 10 10 10M3 21h18",
-  history: "M4 12a8 8 0 1 1 2.5 5.8M4 12l-2-2M4 12l2.5-2M12 8v4l3 2",
-  examples: "M4 5h16M4 12h16M4 19h10",
-  "step-input": "M3 18h7V6h11",
-  ramp: "M3 19h5L19 6",
-  sine: "M3 12c3-10 6-10 9 0s6 10 9 0",
-  saturation: "M3 18h5l8-12h5",
-  delay: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16M12 9v4l2.5 2M9.5 2h5",
-  disturbance: "M3 7h8v11h10M15 7l3-3M18 7V4h-3",
-  sum: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v10M7 12h10",
-  gain: "M5 4v16l15-8z",
-  pid: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
-  "first-order": "M3 20c3-11 7-13 18-13",
-  "second-order": "M3 20C6 1 9 3 11 9s4 1 5 0 3 0 5 0",
-  integrator: "M16 5c-3-3-5 0-4 7s-1 10-4 7",
-  transfer: "M5 12h14M9 7h6M8 17h8",
-  scope: "M3 5h18v14H3zM6 14c2-8 4-8 6-3s4 2 6 0",
-  constant: "M3 12h18M7 8v8",
-  pulse: "M3 18h4V6h5v12h5V6h4",
-  product: "M6 6l12 12M18 6 6 18",
-  function: "M4 5c2 16 14 16 16 0",
-  minmax: "M4 18 12 6l8 12M4 6h16",
-  "dead-zone": "M3 20l5-8h8l5-8",
-  compare: "M7 5l10 7-10 7",
-  gate: "M5 5h6a7 7 0 0 1 0 14H5zM2 9h3M2 15h3M18 12h4",
-  relay: "M3 18h11V6h7M10 18V6h4",
-  switch: "M3 6h6M3 18h6M9 6l7 6h5M9 18v.1",
-  latch: "M5 4h14v16H5zM9 9h6M9 15h6",
-  subsystem: "M3 5h18v14H3zM7 10h4v4H7zM11 12h6M14.5 9.5 17 12l-2.500 2.500",
-  inport: "M3 12h10M9 8l4 4-4 4M17 5v14",
-  outport: "M7 5v14M11 12h10M17 8l4 4-4 4",
-  group: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z",
-  ungroup: "M4 4h9v9H4zM16 11h4v9h-9v-4",
-  open: "M14 4h6v6M20 4l-8 8M10 5H5v14h14v-5",
-  back: "M19 12H5M11 6l-6 6 6 6",
-  select: "M4 8V4h4M12 4h.1M16 4h4v4M20 12v.1M20 16v4h-4M12 20h.1M8 20H4v-4M4 12v.1",
-  pin: "M12 21v-6M7 15h10l-2-4V4H9v7z",
-  split: "M4 4h16v6H4zM4 14h16v6H4z",
-  expand: "M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6",
-  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16 16l5 5",
+import type { Icon as Drawing } from "@phosphor-icons/react";
+import {
+  ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowLeftIcon, ArrowRightIcon, ArrowsOutSimpleIcon, ArrowSquareOutIcon, ArrowUUpLeftIcon, ArrowUUpRightIcon,
+  BoundingBoxIcon, BracketsSquareIcon, CaretDownIcon, CaretRightIcon, ChartScatterIcon, CheckIcon, CircleHalfIcon, ClockCounterClockwiseIcon, CopyIcon,
+  CpuIcon, ExportIcon, FileIcon, FlaskIcon, FlowArrowIcon, GraduationCapIcon, HouseIcon, ImageSquareIcon, LinkSimpleIcon, MagicWandIcon,
+  MagnifyingGlassIcon, MetronomeIcon, PauseIcon, PlayIcon, PushPinIcon, QuestionIcon, RowsIcon, SelectionPlusIcon, SelectionSlashIcon, SnowflakeIcon,
+  SquaresFourIcon, StackIcon, TrashIcon, TreeStructureIcon, UploadSimpleIcon, WarningIcon, XIcon,
+} from "@phosphor-icons/react/dist/ssr";
+
+/** Pictogrammes de l'interface, tirés de Phosphor (licence MIT). */
+const INTERFACE = {
+  home: HouseIcon, lab: FlaskIcon, blocks: FlowArrowIcon, learn: GraduationCapIcon, measures: ChartScatterIcon, chip: CpuIcon, matrix: BracketsSquareIcon,
+  rig: MetronomeIcon, tools: SquaresFourIcon, theme: CircleHalfIcon,
+  undo: ArrowUUpLeftIcon, redo: ArrowUUpRightIcon, tidy: TreeStructureIcon, trash: TrashIcon, copy: CopyIcon, rotate: ArrowClockwiseIcon, file: FileIcon,
+  chevron: CaretRightIcon, down: CaretDownIcon, back: ArrowLeftIcon, direction: ArrowRightIcon, ArrowRightIcon, check: CheckIcon, close: XIcon, warning: WarningIcon, search: MagnifyingGlassIcon, help: QuestionIcon,
+  wand: MagicWandIcon, upload: UploadSimpleIcon, play: PlayIcon, pause: PauseIcon, reset: ArrowCounterClockwiseIcon, link: LinkSimpleIcon,
+  export: ExportIcon, picture: ImageSquareIcon, freeze: SnowflakeIcon, history: ClockCounterClockwiseIcon, examples: StackIcon,
+  group: BoundingBoxIcon, ungroup: SelectionSlashIcon, open: ArrowSquareOutIcon, select: SelectionPlusIcon, pin: PushPinIcon, split: RowsIcon, expand: ArrowsOutSimpleIcon,
 } as const;
 
-export type IconName = keyof typeof PATHS;
+/**
+ * Pictogrammes des blocs, dessinés sur une grille de 24 comme de petites courbes.
+ * Le second tracé, s'il existe, est la surface sous la courbe ou le corps du bloc : il est posé en transparence.
+ */
+const SIGNALS = {
+  "step-input": ["M3 18h7V7h11", "M10 18V7h11v11z"],
+  constant: ["M3 9h18", "M3 9h18v9H3z"],
+  ramp: ["M3 18h4L20 6", "M7 18 20 6v12z"],
+  sine: ["M3 12c3-9 6-9 9 0s6 9 9 0", "M3 12c3-9 6-9 9 0s6 9 9 0z"],
+  pulse: ["M3 18h3.500V7H12v11h5.500V7H21", "M6.500 18V7H12v11zM17.500 18V7H21v11z"],
+  disturbance: ["M3 8h8v9h10M18 8V3.500M15.700 5.700 18 8l2.300-2.300", "M3 8h8v9H3z"],
+  sum: ["M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17M12 8.500v7M8.500 12h7", "M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17"],
+  gain: ["M6 4.500v15L19.500 12z", "M6 4.500v15L19.500 12z"],
+  saturation: ["M3 17.500h4.500l9-11H21", "M7.500 17.500l9-11H21v11z"],
+  pid: ["M4 7.500h7.500M16.500 7.500H20M4 16.500h3.500M12.500 16.500H20M14 10a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5M10 19a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5", "M14 10a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5M10 19a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5"],
+  "first-order": ["M3 19C6 10 10 7 21 7", "M3 19C6 10 10 7 21 7v12z"],
+  "second-order": ["M3 19C6 2 9 3.500 11 9s4 1.500 5 .500 3-.500 5-.500", "M3 19C6 2 9 3.500 11 9s4 1.500 5 .500 3-.500 5-.500v10z"],
+  integrator: ["M16.500 5.500c-3-3-5 0-4.200 6.500s-1.300 9.500-4.300 6.500", ""],
+  transfer: ["M5 12h14M9 7h6M7.500 17h9", ""],
+  delay: ["M12 20.500a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15M12 9v4l2.500 1.500M9.500 2.500h5", "M12 20.500a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15"],
+  scope: ["M5 4.500h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2M6 14.500c2-7.500 4-7.500 6-3s4 2 6 .500", "M5 4.500h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2"],
+  product: ["M6.500 6.500l11 11M17.500 6.500l-11 11", ""],
+  function: ["M4 5c2 16 14 16 16 0", "M4 5c2 16 14 16 16 0z"],
+  minmax: ["M4 18 12 7l8 11M4 5.500h16", "M4 18 12 7l8 11z"],
+  "dead-zone": ["M3 19.500 8 12h8l5-7.500", ""],
+  compare: ["M7 5l10 7-10 7", "M7 5l10 7-10 7z"],
+  gate: ["M6 5h5a7 7 0 0 1 0 14H6zM2.500 9H6M2.500 15H6M18 12h3.500", "M6 5h5a7 7 0 0 1 0 14H6z"],
+  relay: ["M3 18h11V6h7M10 18V6h4", "M10 18V6h4v12z"],
+  switch: ["M3 6h5M3 18h5M9.500 6.800 16 12h5", ""],
+  latch: ["M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M9 9h6M9 15h6", "M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"],
+  subsystem: ["M10 9h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2M16 5.500V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2", "M10 9h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2"],
+  inport: ["M3 12h10M9 8l4 4-4 4M17.500 5v14", ""],
+  outport: ["M6.500 5v14M11 12h10M17 8l4 4-4 4", ""],
+} as const;
 
-export function Icon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
+export type IconName = keyof typeof INTERFACE | keyof typeof SIGNALS;
+
+/** `duo` : deux tons, pour les grands pictogrammes et l'espace courant. */
+export function Icon({ name, className = "h-[18px] w-[18px]", duo = false }: { name: IconName; className?: string; duo?: boolean }) {
+  if (name in INTERFACE) {
+    const Shape: Drawing = INTERFACE[name as keyof typeof INTERFACE];
+    return <Shape aria-hidden weight={duo ? "duotone" : "regular"} className={`shrink-0 ${className}`} />;
+  }
+  const [line, body] = SIGNALS[name as keyof typeof SIGNALS];
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d={PATHS[name]} />
+    <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      {body && <path d={body} fill="currentColor" stroke="none" opacity={0.24} />}
+      <path d={line} />
     </svg>
   );
 }
+
+/** Le signe d'AutoLab : une réponse qui dépasse, puis se pose. */
+export const Mark = ({ className = "h-7 w-7" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 20C6 1 9 3 11 9s4 1 5 0 3 0 5 0" />
+  </svg>
+);

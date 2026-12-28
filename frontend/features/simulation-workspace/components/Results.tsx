@@ -25,7 +25,7 @@ export default function Results({ a }: { a: Analysis }) {
           <button type="button" aria-expanded={open === id} title="Voir le calcul" onClick={() => toggle(id)}
             className={clsx("group flex w-full items-baseline gap-2 rounded-md py-2 text-left", FOCUS)}>
             <span className="text-sm text-ink-2 group-hover:text-accent">{name}</span>
-            <span className="ml-auto text-base font-semibold whitespace-nowrap tabular-nums">{value}</span>
+            <span className="ml-auto text-[17px] font-semibold tracking-[-0.02em] whitespace-nowrap">{value}</span>
             <Chevron open={open === id} />
           </button>
           {open === id && <div className="explain"><Steps compact steps={details(id, a)} /></div>}

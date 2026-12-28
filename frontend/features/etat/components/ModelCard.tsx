@@ -70,7 +70,7 @@ export function ModelCard({ s, study, onChange }: { s: Setup; study: Study; onCh
           <ul aria-label="Propriétés du modèle" className="divide-y divide-line" aria-live="polite">
             {facts(study).map((f) => (
               <li key={f.title} className="grid gap-x-3 py-2.5 first:pt-0 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
-                <span className={clsx("text-sm font-semibold", f.ok ? "text-good" : "text-warn")}>{f.ok ? "✓" : "!"} {f.badge}</span>
+                <span className={clsx("flex items-start gap-1.5 text-sm font-semibold", f.ok ? "text-good" : "text-warn")}><Icon name={f.ok ? "check" : "warning"} className="mt-0.5 h-4 w-4" />{f.badge}</span>
                 <span className="text-sm leading-relaxed text-ink-2"><span className="sr-only">{f.title}. </span>{f.text}</span>
               </li>
             ))}

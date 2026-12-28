@@ -3,7 +3,7 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { AppHeader } from "@/shared/components/AppHeader";
+import { AppNav } from "@/shared/components/AppNav";
 import { Choice } from "@/shared/components/Choice";
 import Field from "@/shared/components/Field";
 import { Icon } from "@/shared/components/Icon";
@@ -62,7 +62,7 @@ export default function RigsPage() {
 
   return (
     <>
-      <AppHeader space="rigs" />
+      <AppNav space="rigs" />
       <main className="mx-auto max-w-[1500px] px-4 py-5">
         <PageHead title="Maquettes animées" text={rig.text}>
           <div role="group" aria-label="Maquette" className="segmented max-sm:!grid max-sm:w-full max-sm:grid-cols-2">

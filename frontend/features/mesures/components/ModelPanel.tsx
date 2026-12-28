@@ -20,7 +20,7 @@ export function ModelPanel({ found, kind, onKind }: { found: Identification; kin
     <section aria-label="Modèle trouvé" className={CARD}>
       <SectionTitle title="Modèle trouvé" />
       <div className="flex items-baseline gap-2">
-        <span className="text-4xl font-semibold tracking-tight tabular-nums">{percent(m.fit)}</span>
+        <span className="title text-4xl">{percent(m.fit)}</span>
         <span className="text-sm text-ink-2">d&apos;accord avec les mesures</span>
       </div>
       <p className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 font-math text-[17px] whitespace-nowrap">

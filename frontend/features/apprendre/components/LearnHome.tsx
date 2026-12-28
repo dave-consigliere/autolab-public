@@ -5,8 +5,9 @@ import Link from "next/link";
 import { ReactNode, useSyncExternalStore } from "react";
 import { Materials, SCENES, VIEW } from "@/features/maquettes/components/scenes";
 import { initial, Rig, RIGS } from "@/features/maquettes/model/rigs";
-import { AppHeader } from "@/shared/components/AppHeader";
+import { AppNav } from "@/shared/components/AppNav";
 import { Icon } from "@/shared/components/Icon";
+import { Fade } from "@/shared/components/Fade";
 import { PageHead } from "@/shared/components/PageHead";
 import { FOCUS, PRIMARY } from "@/shared/components/ui";
 import { exerciseKey, tpKey, useProgress } from "../hooks/useProgress";
@@ -42,7 +43,8 @@ export default function LearnHome({ curves }: { curves: Record<string, string> }
   const themes = [...new Set(EXERCISES.map((e) => e.theme))];
   return (
     <>
-      <AppHeader space="learn" />
+      <AppNav space="learn" />
+      <svg aria-hidden className="absolute h-0 w-0"><Fade id="fondu" /></svg>
       <main className="mx-auto max-w-6xl px-4 py-5 lg:py-8">
         <PageHead title="Apprendre en manipulant" text="Des TP guidés, des exercices corrigés et des systèmes réels. Tout se calcule sous vos yeux.">
           {next && <Link href={`/apprendre/tp/${next.id}`} className={clsx(PRIMARY, "gap-2")}>{passed.tp![0] ? "Continuer" : "Commencer"} : TP {TPS.indexOf(next) + 1}<Icon name="chevron" /></Link>}
@@ -108,10 +110,10 @@ export default function LearnHome({ curves }: { curves: Record<string, string> }
 
 function Card({ href, title, text, foot, image, done }: { href: string; title: string; text: string; foot?: string; image: ReactNode; done?: boolean }) {
   return (
-    <Link href={href} className={clsx("panel group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-accent hover:shadow-float", FOCUS)}>
+    <Link href={href} className={clsx("panel group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-ink-2/50 hover:shadow-float", FOCUS)}>
       <span className="block border-b border-line">{image}</span>
-      <span className="flex grow flex-col p-4">
-        <span className="flex items-start gap-3"><span className="font-semibold tracking-tight group-hover:text-accent">{title}</span>{done && <Done />}</span>
+      <span className="flex grow flex-col p-5">
+        <span className="flex items-start gap-3"><span className="text-[17px] font-semibold tracking-[-0.02em]">{title}</span>{done && <Done />}</span>
         <span className="mt-1 text-sm leading-relaxed text-ink-2">{text}</span>
         {foot && <span className="mt-auto pt-3 text-xs text-ink-2">{foot}</span>}
       </span>
@@ -121,9 +123,9 @@ function Card({ href, title, text, foot, image, done }: { href: string; title: s
 
 /** Réponse à un échelon du système de la carte. */
 const Curve = ({ d }: { d: string }) => (
-  <svg viewBox={`0 0 ${SPARK.w} ${SPARK.h}`} preserveAspectRatio="none" aria-hidden className="rig-stage block h-20 w-full pt-3">
-    <path d={`${d}V${SPARK.h}H0Z`} fill="var(--s1)" opacity={0.08} />
-    <path d={d} fill="none" stroke="var(--s1)" strokeWidth={2.25} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+  <svg viewBox={`0 0 ${SPARK.w} ${SPARK.h}`} preserveAspectRatio="none" aria-hidden className="rig-stage block h-28 w-full pt-4">
+    <path d={`${d}V${SPARK.h}H0Z`} fill="url(#fondu)" />
+    <path d={d} fill="none" stroke="var(--s1)" strokeWidth={2.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
   </svg>
 );
 

@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx";
 import type { CSSProperties } from "react";
+import { Icon } from "@/shared/components/Icon";
 import { NumberInput } from "@/shared/components/NumberInput";
 import { FOCUS } from "@/shared/components/ui";
 import { duration, PeriodAdvice } from "../model/digital";
@@ -24,7 +25,7 @@ export function PeriodControl({ period, advice, onChange }: { period: number; ad
           <div className="flex items-center justify-between gap-2">
             <dt className="text-ink-2">Conseillée</dt>
             <dd><button type="button" onClick={() => onChange(advised)} disabled={period === advised} title="Utiliser cette période"
-              className={clsx("rounded-full px-2.5 py-0.5 font-medium tabular-nums", FOCUS, period === advised ? "bg-good/10 text-good" : "bg-accent-soft text-accent hover:brightness-95")}>{duration(advised)}{period === advised && " ✓"}</button></dd>
+              className={clsx("rounded-full px-2.5 py-0.5 font-medium tabular-nums", FOCUS, period === advised ? "bg-good/10 text-good" : "bg-accent-soft text-accent hover:brightness-95")}>{duration(advised)}{period === advised && <Icon name="check" className="ml-1 inline h-3.5 w-3.5 align-[-0.15em]" />}</button></dd>
           </div>
         )}
         {advised !== null && (

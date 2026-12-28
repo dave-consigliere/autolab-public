@@ -21,6 +21,8 @@ export async function downloadPng(svg: SVGSVGElement, name: string, title: strin
   const top = 28;
   const copy = svg.cloneNode(true) as SVGSVGElement;
   copy.querySelectorAll("[data-cursor]").forEach((n) => n.remove());
+  // Une image isolée n'a pas accès aux polices de la page.
+  copy.setAttribute("font-family", "system-ui, sans-serif");
   copy.setAttribute("width", String(width));
   copy.setAttribute("height", String(height));
   const inner = resolve(new XMLSerializer().serializeToString(copy));

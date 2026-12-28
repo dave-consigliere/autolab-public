@@ -3,10 +3,10 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { SystemLine } from "@/features/simulation-workspace/components/Workspace";
+import { SystemLine } from "@/features/simulation-workspace/components/SystemLine";
 import { buildScenario, DEFAULT_FORM, Form } from "@/features/simulation-workspace/model/form";
-import { labLink, readLabLink } from "@/features/simulation-workspace/model/link";
-import { AppHeader } from "@/shared/components/AppHeader";
+import { labLink, readLabLink, settingOf } from "@/features/simulation-workspace/model/link";
+import { AppNav } from "@/shared/components/AppNav";
 import { NumberInput } from "@/shared/components/NumberInput";
 import { PageHead } from "@/shared/components/PageHead";
 import { SectionTitle } from "@/shared/components/SectionTitle";
@@ -84,7 +84,7 @@ export default function DigitalPage() {
 
   return (
     <>
-      <AppHeader space="digital" setting={labLink(state.form).slice(1)} />
+      <AppNav space="digital" setting={settingOf(labLink(state.form))} />
       <main className="mx-auto max-w-[1500px] px-4 py-5">
         <PageHead title="Commande numérique" text="Votre PID tourne sur une carte qui mesure par instants. Voyez ce que cela change, puis emportez le programme.">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">

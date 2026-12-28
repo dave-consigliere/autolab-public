@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx";
 import Field from "@/shared/components/Field";
+import { Icon } from "@/shared/components/Icon";
 import { PolyInput } from "@/shared/components/PolyInput";
 import { BUTTON, FOCUS, PRIMARY } from "@/shared/components/ui";
 import type { ModelingActions } from "../hooks/useModelingWorkspace";
@@ -10,7 +11,8 @@ import type { BlockNodeType } from "../model/edit";
 import type { Turn } from "../model/layout";
 import { BlockChip, sumSideName } from "./BlockNode";
 
-const ARROWS = [["→", "Vers la droite"], ["↓", "Vers le bas"], ["←", "Vers la gauche"], ["↑", "Vers le haut"]];
+/** Dans l'ordre des quarts de tour. */
+const DIRECTIONS = ["Vers la droite", "Vers le bas", "Vers la gauche", "Vers le haut"];
 
 /** Réglages du bloc choisi. */
 export function BlockInspector({ node, name, actions }: { node: BlockNodeType; name: string; actions: ModelingActions }) {
@@ -51,9 +53,9 @@ export function BlockInspector({ node, name, actions }: { node: BlockNodeType; n
         <div className="flex items-center justify-between gap-2 text-sm">
           Sens du signal
           <div role="group" aria-label="Sens du signal" className="segmented">
-            {ARROWS.map(([arrow, title], i) => (
-              <button key={arrow} type="button" aria-label={title} title={title} aria-pressed={turn === i} onClick={() => actions.turn(node.id, i as Turn)}
-                className={clsx("h-7 w-8", FOCUS)}>{arrow}</button>
+            {DIRECTIONS.map((title, i) => (
+              <button key={title} type="button" aria-label={title} title={title} aria-pressed={turn === i} onClick={() => actions.turn(node.id, i as Turn)}
+                className={clsx("grid h-7 w-8 place-items-center", FOCUS)}><Icon name="direction" className={clsx("h-4 w-4", ["", "rotate-90", "rotate-180", "-rotate-90"][i])} /></button>
             ))}
           </div>
         </div>

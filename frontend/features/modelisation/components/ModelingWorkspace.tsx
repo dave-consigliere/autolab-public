@@ -87,7 +87,7 @@ function Content() {
 
   return (
     <EditorContext value={editor}>
-      <main className="grid grid-cols-[minmax(0,1fr)] gap-2.5 p-2.5 lg:h-[calc(100dvh-3.5rem)] lg:min-h-[34rem] lg:grid-cols-[9.5rem_minmax(0,1fr)]">
+      <main className="grid grid-cols-[minmax(0,1fr)] gap-2.5 p-2.5 lg:h-dvh lg:min-h-[34rem] lg:grid-cols-[9.5rem_minmax(0,1fr)]">
         <Palette inside={level !== undefined} disabled={disabled} onAdd={addNext}
           onMove={(kind, x, y) => setDropEdge(passes(kind) && inCanvas(x, y) ? wireAt(x, y)?.edgeId ?? null : null)}
           onDrop={(kind, at) => {

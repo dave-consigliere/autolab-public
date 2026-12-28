@@ -1,7 +1,8 @@
 import { DEFAULT_FORM, Form, PlantKind } from "./form";
 import { View, VIEWS } from "./presets";
 
-const PREFIX = "#reglage?";
+export const LAB = "/laboratoire";
+export const PREFIX = "#reglage?";
 const KINDS: PlantKind[] = ["first", "second", "integrator", "general"];
 
 /** Adresse du laboratoire avec un réglage donné. Seules les valeurs modifiées y figurent. */
@@ -13,8 +14,11 @@ export function labLink(form: Partial<Form>, view: View = "time", tune = false):
   if (view !== "time") q.set("vue", view);
   // Ouvre le réglage automatique à l'arrivée.
   if (tune) q.set("regler", "1");
-  return `/${PREFIX}${q}`;
+  return `${LAB}${PREFIX}${q}`;
 }
+
+/** Le réglage porté par un lien (`#reglage?…`), pour l'emmener vers une autre page. */
+export const settingOf = (link: string): string => (link.includes("#") ? link.slice(link.indexOf("#")) : "");
 
 /** Relit un lien. Une valeur inconnue ou du mauvais type est ignorée. */
 export function readLabLink(hash: string): { form: Form; view: View; tune: boolean } | null {

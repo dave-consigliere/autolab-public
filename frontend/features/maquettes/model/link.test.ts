@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readLabLink } from "@/features/simulation-workspace/model/link";
+import { readLabLink, settingOf } from "@/features/simulation-workspace/model/link";
 import { fresh, labOf, readRigLink, rigLink } from "./link";
 import { initial, RIGS } from "./rigs";
 
@@ -19,7 +19,7 @@ describe("liens des maquettes", () => {
   });
 
   it.each(RIGS)("$id : le laboratoire reçoit les mêmes gains", (rig) => {
-    const got = readLabLink(labOf(fresh(rig)).slice(1));
+    const got = readLabLink(settingOf(labOf(fresh(rig))));
     expect(got?.form).toMatchObject({ loop: true, kp: rig.gains.kp, ki: rig.gains.ki, kd: rig.gains.kd });
   });
 });
