@@ -20,15 +20,21 @@ function Frame({ children, grid }: { children: ReactNode; grid?: boolean }) {
 export type Point = [number, number];
 
 const TOP = 34;
-const place = ([t, y]: Point): string => `${(t * W).toFixed(1)} ${(H - 20 - y * (H - 20 - TOP)).toFixed(1)}`;
-const line = (points: Point[]) => points.map((p, i) => `${i ? "L" : "M"}${place(p)}`).join("");
+/** Le tracé occupe le carré central ; la sortie est nulle avant, et reste à sa valeur après. */
+const [LEFT, SPAN] = [250, 700];
+const place = ([t, y]: Point): string => `${(LEFT + t * SPAN).toFixed(1)} ${(H - 20 - y * (H - 20 - TOP)).toFixed(1)}`;
+const line = (points: Point[]) => {
+  // Une sortie qui diverge n'a pas de valeur finale à prolonger.
+  const settled = Math.abs(points[points.length - 1][1] - points[points.length - 2][1]) < 0.01;
+  return `M0 ${H - 20}${points.map((p) => `L${place(p)}`).join("")}${settled ? `H${W}` : ""}`;
+};
 
 /** La réponse calculée, aire comprise. */
 export function CurveArt({ points }: { points: Point[] }) {
   if (points.length === 0) return <Frame grid>{null}</Frame>;
   return (
     <Frame grid>
-      <path d={`${line(points)}L${W} ${H}L0 ${H}Z`} fill={SIGNAL} fillOpacity={0.14} />
+      <path d={`${line(points)}V${H}H0Z`} fill={SIGNAL} fillOpacity={0.14} />
       <path d={line(points)} stroke={SIGNAL} strokeWidth={7} />
     </Frame>
   );
@@ -37,7 +43,7 @@ export function CurveArt({ points }: { points: Point[] }) {
 /** La même réponse vue par une carte : des paliers, et une mesure à chaque instant. */
 export function SampledArt({ points }: { points: Point[] }) {
   const kept = points.filter((_, i) => i % 4 === 0);
-  const steps = kept.map((p, i) => (i ? `H${place(p).split(" ")[0]}V${place(p).split(" ")[1]}` : `M${place(p)}`)).join("") + `H${W}`;
+  const steps = kept.map((p, i) => `${i ? "" : `M0 ${H - 20}`}H${place(p).split(" ")[0]}V${place(p).split(" ")[1]}`).join("") + `H${W}`;
   return (
     <Frame grid>
       <path d={line(points)} stroke={FAINT} strokeWidth={4} strokeDasharray="4 12" />
@@ -69,12 +75,15 @@ export function DiagramArt() {
   );
   return (
     <Frame>
-      <path d="M0 114H1200M985 114V244H252V152" stroke={FAINT} strokeWidth={5} />
-      <circle cx={252} cy={114} r={38} fill="#1a1d23" stroke="#8d97a8" strokeWidth={4} />
-      <path d="M238 114H266M252 100V128" stroke="#dfe3ea" strokeWidth={5} />
-      <circle cx={985} cy={114} r={10} fill={SIGNAL} />
-      {box(380, "#f0923a", "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4")}
-      {box(690, "#35c08d", "M3 20C6 1 9 3 11 9s4 1 5 0 3 0 5 0")}
+      <path d="M0 130H1200" stroke={FAINT} strokeWidth={4} />
+      <g transform="translate(146 46) scale(.74)">
+        <path d="M200 114H1010M985 114V244H252V152" stroke={FAINT} strokeWidth={5} />
+        <circle cx={252} cy={114} r={38} fill="#1a1d23" stroke="#8d97a8" strokeWidth={4} />
+        <path d="M238 114H266M252 100V128" stroke="#dfe3ea" strokeWidth={5} />
+        <circle cx={985} cy={114} r={10} fill={SIGNAL} />
+        {box(380, "#f0923a", "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4")}
+        {box(690, "#35c08d", "M3 20C6 1 9 3 11 9s4 1 5 0 3 0 5 0")}
+      </g>
     </Frame>
   );
 }
@@ -84,13 +93,15 @@ export function PolesArt() {
   const cross = (x: number, y: number) => <path d={`M${x - 14} ${y - 14}l28 28M${x + 14} ${y - 14}l-28 28`} stroke={FAINT} strokeWidth={6} />;
   return (
     <Frame>
-      <rect x={860} y={0} width={340} height={H} fill="#ff6b6b" fillOpacity={0.1} />
-      <path d="M0 150H1200M860 0V300" stroke="#343a45" strokeWidth={3} />
-      <path d="M690 150C640 150 560 120 470 70M690 150C640 150 560 180 470 230" stroke={SIGNAL} strokeWidth={4} strokeDasharray="4 12" />
-      {cross(690, 150)}
-      {cross(860, 150)}
-      {cross(240, 150)}
-      {[[470, 70], [470, 230], [330, 150]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={15} fill={SIGNAL} />)}
+      <g transform="translate(-40 0)">
+        <rect x={860} y={0} width={380} height={H} fill="#ff6b6b" fillOpacity={0.1} />
+        <path d="M0 150H1240M860 0V300" stroke="#343a45" strokeWidth={3} />
+        <path d="M690 150C640 150 560 120 470 70M690 150C640 150 560 180 470 230" stroke={SIGNAL} strokeWidth={4} strokeDasharray="4 12" />
+        {cross(690, 150)}
+        {cross(860, 150)}
+        {cross(240, 150)}
+        {[[470, 70], [470, 230], [330, 150]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={15} fill={SIGNAL} />)}
+      </g>
     </Frame>
   );
 }
@@ -100,13 +111,15 @@ export function RigArt() {
   return (
     <Frame>
       <path d="M0 262H1200" stroke="#343a45" strokeWidth={6} />
-      <path d="M900 262 780 62" stroke={GRID} strokeWidth={10} />
-      <circle cx={780} cy={62} r={24} fill={GRID} />
-      <path d="M900 262 845 44" stroke="#343a45" strokeWidth={10} />
-      <circle cx={845} cy={44} r={24} fill="#343a45" />
-      <path d="M900 262 912 34" stroke="#cfd5df" strokeWidth={12} />
-      <circle cx={912} cy={34} r={28} fill={SIGNAL} />
-      <path d="M860 262a40 40 0 0 1 80 0Z" fill="#8d97a8" />
+      <g transform="translate(-270 0)">
+        <path d="M900 262 780 62" stroke={GRID} strokeWidth={10} />
+        <circle cx={780} cy={62} r={24} fill={GRID} />
+        <path d="M900 262 845 44" stroke="#343a45" strokeWidth={10} />
+        <circle cx={845} cy={44} r={24} fill="#343a45" />
+        <path d="M900 262 912 34" stroke="#cfd5df" strokeWidth={12} />
+        <circle cx={912} cy={34} r={28} fill={SIGNAL} />
+        <path d="M860 262a40 40 0 0 1 80 0Z" fill="#8d97a8" />
+      </g>
     </Frame>
   );
 }

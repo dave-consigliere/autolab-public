@@ -7,8 +7,7 @@ export const alt = "AutoLab Pro, le laboratoire d'automatique";
 
 export default function Image() {
   return card({
-    title: "L’automatique,\nsans une ligne de code",
-    text: "Réglez, observez, comprenez : la réponse suit chaque geste.",
+    title: "L’automatique, sans une ligne de code",
     art: <CurveArt points={response({ zeta: 0.22 })} />,
   });
 }

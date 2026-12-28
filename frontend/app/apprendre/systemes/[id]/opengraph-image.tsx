@@ -11,5 +11,5 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const { id } = await params;
   const system = SYSTEMS.find((x) => x.id === id);
   if (!system) return new Response(null, { status: 404 });
-  return card({ title: system.title, text: system.text, art: <CurveArt points={response(systemForm(system, defaults(system)))} /> });
+  return card({ title: system.title, art: <CurveArt points={response(systemForm(system, defaults(system)))} /> });
 }

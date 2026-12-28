@@ -8,7 +8,6 @@ export const alt = "Commande numérique avec AutoLab Pro";
 export default function Image() {
   return card({
     title: "Commande numérique",
-    text: "Échantillonnez un PID et emportez le programme Arduino.",
     art: <SampledArt points={response({ zeta: 0.4 })} />,
   });
 }
