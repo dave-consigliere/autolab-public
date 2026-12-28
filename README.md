@@ -75,6 +75,7 @@ Pendule, Van der Pol, Duffing, proies et prédateurs, deux cuves, ou vos propres
 ![Capture d'écran des notes d'une classe et des erreurs à reprendre en cours](docs/enseignant.png)
 
 - **Préparer** : choisir des exercices, un barème, et partager le lien du devoir. Les valeurs sont les mêmes pour tous, ou propres à chaque étudiant. Le sujet et le corrigé s'impriment.
+- **Écrire ses questions** : un énoncé, une formule tapée comme `G(s) = 3/(0,8s+1)` et mise en forme aussitôt, puis la bonne réponse, en nombre ou au choix. Elles se corrigent comme les exercices et resservent d'un devoir à l'autre.
 - **Répondre** (`/devoir`) : l'étudiant ouvre le lien, donne son nom et répond, sur ordinateur ou téléphone. Son travail est gardé sur son appareil. Sa copie tient dans un lien qu'il envoie à l'enseignant.
 - **Corriger** : coller les liens reçus, ou toute une conversation. Les notes, le détail de chaque copie et les erreurs les plus fréquentes apparaissent, avec un export pour Excel.
 

@@ -5,7 +5,7 @@ import { formatNumber } from "@/shared/lib/engine";
 import type { Mark } from "../model/homework";
 
 export const points = (v: number) => formatNumber(Math.round(v * 100) / 100, 5);
-const say = (field: AnswerField, value: number) => ("choices" in field ? field.choices[value] ?? "?" : `${formatNumber(value, 3)}${field.unit ? `\u202f${field.unit}` : ""}`);
+export const say = (field: AnswerField, value: number) => ("choices" in field ? field.choices[value] ?? "?" : `${formatNumber(value, 3)}${field.unit ? `\u202f${field.unit}` : ""}`);
 
 /** Réponses d'un exercice, justes ou non, avec la réponse attendue. */
 export function MarkedAnswers({ marks }: { marks: Mark[] }) {

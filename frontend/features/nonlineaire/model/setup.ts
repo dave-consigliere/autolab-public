@@ -42,7 +42,7 @@ export interface Reading {
 /** Lit les équations. Un paramètre inconnu reçoit un curseur, et la commande n'apparaît que si elle sert. */
 export function read(s: Pick<Setup, "id" | "equations">): Reading {
   const known = systemOf(s);
-  const parsed = s.equations.map(parseExpr);
+  const parsed = s.equations.map((e) => parseExpr(e));
   const errors = parsed.map((r) => (r.ok ? null : r.error)) as Reading["errors"];
   const f = parsed.every((r) => r.ok) ? (parsed.map((r) => r.expr) as [Expr, Expr]) : null;
   if (known) return { f, errors, parameters: known.parameters, input: known.input ?? null, states: known.states, output: known.output };

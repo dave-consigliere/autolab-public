@@ -21,13 +21,17 @@ const GREEK: Record<string, string> = { alpha: "α", beta: "β", gamma: "γ", de
 
 export type ExprResult = { ok: true; expr: Expr } | { ok: false; error: string };
 
-/** Lit « -9,81/l*sin(x1) - d x2 ». Le signe × peut être omis entre deux facteurs séparés. */
-export function parseExpr(text: string): ExprResult {
-  const src = text.trim().replace(/[−–]/g, "-").replace(/[·×]/g, "*").replace(/²/g, "^2").replace(/³/g, "^3").replace(/√/g, "sqrt").replace(/[₀-₉]/g, (c) => String(c.charCodeAt(0) - 0x2080));
+/**
+ * Lit « -9,81/l*sin(x1) - d x2 ». Le signe × peut être omis entre deux facteurs séparés.
+ * `free` : formule à afficher seulement. Tous les noms conviennent, et G(s) ou y(t) se lisent comme un tout.
+ */
+export function parseExpr(text: string, { free = false } = {}): ExprResult {
+  let src = text.trim().replace(/[−–]/g, "-").replace(/[·×]/g, "*").replace(/²/g, "^2").replace(/³/g, "^3").replace(/√/g, "sqrt").replace(/[₀-₉]/g, (c) => String(c.charCodeAt(0) - 0x2080));
+  if (free) src = src.replace(/(\p{L}+)_\{?(\w+)\}?/gu, (_, name: string, index: string) => (GREEK[name.toLowerCase()] ?? name) + index);
   if (!src) return { ok: false, error: "Écrivez une équation, par exemple -x1 + u." };
   if (src.length > 200) return { ok: false, error: "Équation trop longue : 200 caractères au plus." };
   try {
-    return { ok: true, expr: new Parser(src).parse() };
+    return { ok: true, expr: new Parser(src, free).parse() };
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }
@@ -35,7 +39,7 @@ export function parseExpr(text: string): ExprResult {
 
 class Parser {
   private i = 0;
-  constructor(private readonly src: string) {}
+  constructor(private readonly src: string, private readonly free: boolean) {}
 
   parse(): Expr {
     const e = this.sum();
@@ -93,6 +97,11 @@ class Parser {
     const c = this.peek();
     if (c === "(") return this.group();
     const rest = this.src.slice(this.i);
+    const signal = this.free && /^\p{L}\p{L}?\d*\([a-zω]\)/u.exec(rest);
+    if (signal) {
+      this.i += signal[0].length;
+      return { k: "sym", name: signal[0] };
+    }
     const digits = /^(\d+([.,]\d*)?|[.,]\d+)(e[+-]?\d+)?/i.exec(rest);
     if (digits) {
       this.i += digits[0].length;
@@ -106,11 +115,12 @@ class Parser {
     this.i += written.length;
     const name: string = ALIASES[written.toLowerCase()] ?? written.toLowerCase();
     if (Object.hasOwn(FUNCTIONS, name) && name !== "inside") {
-      if (this.peek() !== "(") throw new Error(`Mettez des parenthèses après ${written} : ${written}(x1).`);
+      if (this.peek() !== "(") throw new Error(`Mettez des parenthèses après ${written} : ${written}(${this.free ? "a" : "x1"}).`);
       return { k: "fn", name: name as FunctionName, a: this.group() };
     }
     if (name === "pi" || written === "π") return { k: "num", v: Math.PI };
     if ((VARIABLES as readonly string[]).includes(name)) return { k: "sym", name };
+    if (this.free) return { k: "sym", name: written };
     if (/^[xyt]$/.test(name)) throw new Error(name === "t" ? "Le temps n'apparaît pas dans ces équations : utilisez x1, x2 et u." : "Les deux états s'appellent x1 et x2.");
     if (/^x\d+$/.test(name)) throw new Error("Cette page étudie deux états : x1 et x2.");
     const glued = /^(.+)(x[12])$/.exec(name);
@@ -261,6 +271,8 @@ function slope(name: FunctionName, a: Expr, whole: Expr): Expr {
 }
 
 const symbol = (name: string): string => {
+  const signal = /^(.+)(\(.\))$/.exec(name);
+  if (signal) return symbol(signal[1]) + signal[2];
   const [, letters, index] = /^(\D+)(\d*)$/.exec(name)!;
   const base = GREEK[letters.toLowerCase()] ?? letters;
   // Un nom de plusieurs lettres se lit comme une grandeur : la première, puis le reste en indice.
