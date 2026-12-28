@@ -2,52 +2,77 @@
 
 import { clsx } from "clsx";
 import Link from "next/link";
-import { ReactNode } from "react";
+import { ReactNode, useSyncExternalStore } from "react";
+import { Materials, SCENES, VIEW } from "@/features/maquettes/components/scenes";
+import { initial, Rig, RIGS } from "@/features/maquettes/model/rigs";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { Icon } from "@/shared/components/Icon";
-import { FOCUS } from "@/shared/components/ui";
+import { PageHead } from "@/shared/components/PageHead";
+import { FOCUS, PRIMARY } from "@/shared/components/ui";
 import { exerciseKey, tpKey, useProgress } from "../hooks/useProgress";
-import { RIGS } from "@/features/maquettes/model/rigs";
 import { EXERCISES } from "../model/exercises";
+import { SPARK } from "../model/sparks";
 import { SYSTEMS } from "../model/systems";
 import { TPS } from "../model/tps";
 
-/** Sommaire : TP, exercices et systèmes réels. */
-export default function LearnHome() {
+const TABS = [["tp", "Travaux pratiques"], ["exercices", "Exercices"], ["systemes", "Systèmes réels"], ["maquettes", "Maquettes"]] as const;
+type Tab = (typeof TABS)[number][0];
+const GRID = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3";
+
+/** L'onglet est dans l'adresse : le retour en arrière et les liens y ramènent. */
+const onTab = (listener: () => void) => {
+  window.addEventListener("hashchange", listener);
+  return () => window.removeEventListener("hashchange", listener);
+};
+const readTab = (): Tab => TABS.find(([id]) => `#${id}` === window.location.hash)?.[0] ?? "tp";
+const showTab = (id: Tab) => {
+  window.history.replaceState(window.history.state, "", `#${id}`);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+};
+
+/** Sommaire : TP, exercices, systèmes réels et maquettes. `curves` : petites courbes, par identifiant. */
+export default function LearnHome({ curves }: { curves: Record<string, string> }) {
   const done = useProgress();
+  const tab = useSyncExternalStore(onTab, readTab, (): Tab => "tp");
   const count = (keys: string[]) => keys.filter((k) => done.has(k)).length;
+  const passed: Partial<Record<Tab, [number, number]>> = {
+    tp: [count(TPS.map((t) => tpKey(t.id))), TPS.length], exercices: [count(EXERCISES.map((e) => exerciseKey(e.id))), EXERCISES.length],
+  };
+  const next = TPS.find((t) => !done.has(tpKey(t.id)));
   const themes = [...new Set(EXERCISES.map((e) => e.theme))];
   return (
     <>
       <AppHeader space="learn" />
-      <main className="mx-auto grid max-w-6xl gap-12 px-4 py-8 lg:py-12">
-        <header className="max-w-2xl">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance lg:text-4xl">Apprendre en manipulant</h1>
-          <p className="mt-3 text-base leading-relaxed text-ink-2">Des TP guidés dans le laboratoire, des exercices corrigés et des systèmes réels. Tout se calcule sous vos yeux.</p>
-        </header>
+      <main className="mx-auto max-w-6xl px-4 py-5 lg:py-8">
+        <PageHead title="Apprendre en manipulant" text="Des TP guidés, des exercices corrigés et des systèmes réels. Tout se calcule sous vos yeux.">
+          {next && <Link href={`/apprendre/tp/${next.id}`} className={clsx(PRIMARY, "gap-2")}>{passed.tp![0] ? "Continuer" : "Commencer"} : TP {TPS.indexOf(next) + 1}<Icon name="chevron" /></Link>}
+        </PageHead>
 
-        <Part title="Travaux pratiques" text="Un objectif à la fois, validé en direct." progress={[count(TPS.map((t) => tpKey(t.id))), TPS.length]}>
-          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div role="group" aria-label="Rubriques" className="segmented mb-5 max-sm:!grid max-sm:grid-cols-2 sm:w-fit">
+          {TABS.map(([id, name]) => {
+            const p = passed[id];
+            return (
+              <button key={id} type="button" aria-pressed={tab === id} onClick={() => showTab(id)} className={clsx("px-3.5 py-1.5 whitespace-nowrap", FOCUS)}>
+                {name}{p && p[0] > 0 && <span className="ml-1.5 text-xs text-good tabular-nums" aria-label={`${p[0]} sur ${p[1]} réussis`}>{p[0]}/{p[1]}</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        {tab === "tp" && (
+          <ol className={GRID}>
             {TPS.map((t, i) => (
-              <li key={t.id}>
-                <Card href={`/apprendre/tp/${t.id}`} title={t.title} text={t.text} done={done.has(tpKey(t.id))} lead={<Number>{i + 1}</Number>} foot={`${t.steps.length} étapes, environ ${t.minutes} min`} />
-              </li>
+              <li key={t.id}><Card href={`/apprendre/tp/${t.id}`} title={`${i + 1}. ${t.title}`} text={t.text} done={done.has(tpKey(t.id))} image={<Curve d={curves[t.id]} />} foot={`${t.steps.length} étapes, environ ${t.minutes} min`} /></li>
             ))}
           </ol>
-        </Part>
+        )}
 
-        <Part title="Maquettes animées" text="Elles bougent selon votre réglage. Poussez-les pour voir la boucle réagir.">
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {RIGS.map((r) => <li key={r.id}><Card href={`/maquettes#${r.id}`} title={r.name} text={r.text} /></li>)}
-          </ul>
-        </Part>
-
-        <Part title="Exercices" text="De nouvelles valeurs à chaque essai, et une correction détaillée." progress={[count(EXERCISES.map((e) => exerciseKey(e.id))), EXERCISES.length]}>
-          <div className="grid gap-x-10 gap-y-7 md:grid-cols-2">
+        {tab === "exercices" && (
+          <div className="gap-3 md:columns-2">
             {themes.map((theme) => (
-              <section key={theme}>
-                <h3 className="mb-1 text-sm font-medium text-ink-2">{theme}</h3>
-                <ul className="divide-y divide-line">
+              <section key={theme} className="panel mb-3 break-inside-avoid px-4 pt-4 pb-1.5">
+                <h2 className="text-sm font-semibold tracking-tight">{theme}</h2>
+                <ul className="mt-1 divide-y divide-line">
                   {EXERCISES.filter((e) => e.theme === theme).map((e) => (
                     <li key={e.id}>
                       <Link href={`/apprendre/exercices/${e.id}`} className={clsx("group flex items-center gap-3 rounded-lg py-3", FOCUS)}>
@@ -63,43 +88,58 @@ export default function LearnHome() {
               </section>
             ))}
           </div>
-        </Part>
+        )}
 
-        <Part title="Systèmes réels" text="Des grandeurs physiques à la fonction de transfert.">
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {SYSTEMS.map((s) => <li key={s.id}><Card href={`/apprendre/systemes/${s.id}`} title={s.title} text={s.text} /></li>)}
+        {tab === "systemes" && (
+          <ul className={GRID}>
+            {SYSTEMS.map((s) => <li key={s.id}><Card href={`/apprendre/systemes/${s.id}`} title={s.title} text={s.text} image={<Curve d={curves[s.id]} />} /></li>)}
           </ul>
-        </Part>
+        )}
+
+        {tab === "maquettes" && (
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {RIGS.map((r) => <li key={r.id}><Card href={`/maquettes#${r.id}`} title={r.name} text={r.text} image={<Picture rig={r} />} /></li>)}
+          </ul>
+        )}
       </main>
     </>
   );
 }
 
-function Part({ title, text, progress, children }: { title: string; text: string; progress?: [number, number]; children: ReactNode }) {
+function Card({ href, title, text, foot, image, done }: { href: string; title: string; text: string; foot?: string; image: ReactNode; done?: boolean }) {
   return (
-    <section>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-          <p className="mt-0.5 text-sm text-ink-2">{text}</p>
-        </div>
-        {progress && progress[0] > 0 && <p className="text-sm text-ink-2 tabular-nums">{progress[0]} sur {progress[1]} réussis</p>}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function Card({ href, title, text, foot, lead, done }: { href: string; title: string; text: string; foot?: string; lead?: ReactNode; done?: boolean }) {
-  return (
-    <Link href={href} className={clsx("panel group flex h-full flex-col p-4 transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-accent hover:shadow-float", FOCUS)}>
-      {lead && <span className="mb-3 flex items-center">{lead}{done && <Done />}</span>}
-      <span className="font-semibold tracking-tight group-hover:text-accent">{title}</span>
-      <span className="mt-1 text-sm leading-relaxed text-ink-2">{text}</span>
-      {foot && <span className="mt-auto pt-3 text-xs text-ink-2">{foot}</span>}
+    <Link href={href} className={clsx("panel group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-accent hover:shadow-float", FOCUS)}>
+      <span className="block border-b border-line">{image}</span>
+      <span className="flex grow flex-col p-4">
+        <span className="flex items-start gap-3"><span className="font-semibold tracking-tight group-hover:text-accent">{title}</span>{done && <Done />}</span>
+        <span className="mt-1 text-sm leading-relaxed text-ink-2">{text}</span>
+        {foot && <span className="mt-auto pt-3 text-xs text-ink-2">{foot}</span>}
+      </span>
     </Link>
   );
 }
 
-const Number = ({ children }: { children: ReactNode }) => <span className="logo grid h-8 w-8 place-items-center rounded-[10px] text-sm font-semibold text-white tabular-nums">{children}</span>;
+/** Réponse à un échelon du système de la carte. */
+const Curve = ({ d }: { d: string }) => (
+  <svg viewBox={`0 0 ${SPARK.w} ${SPARK.h}`} preserveAspectRatio="none" aria-hidden className="rig-stage block h-20 w-full pt-3">
+    <path d={`${d}V${SPARK.h}H0Z`} fill="var(--s1)" opacity={0.08} />
+    <path d={d} fill="none" stroke="var(--s1)" strokeWidth={2.25} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+  </svg>
+);
+
+/** La maquette au repos, un peu écartée de sa consigne. */
+function Picture({ rig }: { rig: Rig }) {
+  const { Draw } = SCENES[rig.id];
+  const v = initial(rig);
+  const goal = rig.setpoint(v).value / rig.output.factor;
+  return (
+    <span className="rig-stage block overflow-hidden">
+      <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden className="mx-auto block h-44 w-full overflow-visible">
+        <Materials />
+        <Draw v={v} y={goal + (rig.id === "cuve" ? -0.25 : rig.id === "pendule" ? 1.4 : -0.35) * rig.typical(v)} r={goal} u={0} level={0} d={0} t={0} bump={null} />
+      </svg>
+    </span>
+  );
+}
+
 const Done = () => <span className="ml-auto flex shrink-0 items-center gap-1 text-xs font-medium text-good"><Icon name="check" className="h-4 w-4" />Réussi</span>;

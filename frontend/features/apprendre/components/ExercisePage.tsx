@@ -25,7 +25,7 @@ export default function ExercisePage({ id }: { id: string }) {
   // Le numéro est dans l'adresse : un enseignant peut donner le même énoncé à toute la classe.
   const number = useSyncExternalStore(onHash, readHash, () => 1);
   return (
-    <LearnPage title={ex.title} text={ex.text}>
+    <LearnPage title={ex.title} text={ex.text} tab={["exercices", "Exercices"]}>
       <Attempt key={number} ex={ex} number={number} />
     </LearnPage>
   );

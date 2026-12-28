@@ -122,12 +122,14 @@ body {
   .segmented > :hover {
     color: var(--ink);
   }
-  .segmented > :is([aria-pressed="true"], [aria-current="page"]) {
+  .segmented > :is([aria-pressed="true"], [aria-current="page"]),
+  .segmented .nav-current {
     background: var(--surface);
     color: var(--ink);
     box-shadow: 0 1px 3px rgb(20 23 42 / 0.14);
   }
-  :root[data-theme="dark"] .segmented > :is([aria-pressed="true"], [aria-current="page"]) {
+  :root[data-theme="dark"] .segmented > :is([aria-pressed="true"], [aria-current="page"]),
+  :root[data-theme="dark"] .segmented .nav-current {
     background: #2b3040;
   }
   /* Fond d'une maquette. */

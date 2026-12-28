@@ -4,7 +4,7 @@ Laboratoire virtuel d'automatique, en français et sans code. On règle un syst�
 
 ![Capture d'écran d'AutoLab Pro](docs/capture.png)
 
-Deux espaces partagent le même moteur de calcul, exécuté dans le navigateur.
+Trois espaces, **Laboratoire**, **Atelier de blocs** et **Apprendre**, et quatre outils, réunis dans le menu **Outils**, partagent le même moteur de calcul, exécuté dans le navigateur. Depuis le laboratoire, le menu ouvre la commande numérique et l'espace d'état avec le réglage en cours. En revenant, on retrouve son travail.
 
 ## Laboratoire principal (`/`)
 
@@ -17,7 +17,7 @@ Deux espaces partagent le même moteur de calcul, exécuté dans le navigateur.
 
 ## Apprendre (`/apprendre`)
 
-![Capture d'écran d'un TP guidé](docs/apprendre.png)
+![Capture d'écran du sommaire des TP, exercices, systèmes réels et maquettes](docs/apprendre.png)
 
 - **TP guidés** : 7 séances dans le laboratoire. Chaque objectif se valide en direct, avec un indice et une solution si besoin.
 - **Exercices corrigés** : 12 thèmes, avec de nouvelles valeurs à chaque essai. La correction reconnaît les erreurs classiques. Le numéro de l'énoncé est dans l'adresse (`#n12`) : toute une classe peut recevoir les mêmes valeurs.

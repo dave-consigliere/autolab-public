@@ -1,19 +1,15 @@
-import { clsx } from "clsx";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppHeader } from "@/shared/components/AppHeader";
-import { FOCUS } from "@/shared/components/ui";
+import { PageHead } from "@/shared/components/PageHead";
 
-/** Cadre commun aux pages d'exercice et de système. */
-export function LearnPage({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+/** Cadre commun aux pages d'exercice et de système. Le retour mène à l'onglet d'où l'on vient. */
+export function LearnPage({ title, text, tab, actions, children }: { title: string; text: string; tab: ["exercices" | "systemes", string]; actions?: ReactNode; children: ReactNode }) {
   return (
     <>
       <AppHeader space="learn" />
-      <main className="mx-auto max-w-6xl px-4 py-6 lg:py-8">
-        <Link href="/apprendre" className={clsx("rounded text-sm font-medium text-ink-2 hover:text-accent", FOCUS)}>← Apprendre</Link>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-balance lg:text-3xl">{title}</h1>
-        <p className="mt-1.5 max-w-2xl leading-relaxed text-ink-2">{text}</p>
-        <div className="mt-6">{children}</div>
+      <main className="mx-auto max-w-6xl px-4 py-5">
+        <PageHead title={title} text={text} back={{ href: `/apprendre#${tab[0]}`, name: tab[1] }}>{actions}</PageHead>
+        {children}
       </main>
     </>
   );

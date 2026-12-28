@@ -4,6 +4,7 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import { ReactNode, useEffect } from "react";
 import { Icon } from "./Icon";
+import { ToolsMenu } from "./ToolsMenu";
 import { FOCUS, TOOL } from "./ui";
 
 const SPACES = [
@@ -29,16 +30,18 @@ function useOpenAtTop() {
   }, []);
 }
 
-/** Titre du produit et passage direct d'un espace à l'autre. */
-export function AppHeader({ space, children }: { space: (typeof SPACES)[number]["id"]; children?: ReactNode }) {
+type Space = (typeof SPACES)[number]["id"] | "measures" | "digital" | "state" | "rigs";
+
+/** Titre du produit et passage direct d'un espace à l'autre. `setting` : réglage en cours (`#reglage?…`), repris par l'outil ouvert. */
+export function AppHeader({ space, setting, children }: { space: Space; setting?: string; children?: ReactNode }) {
   useOpenAtTop();
-  const Title = space === "learn" ? "p" : "h1";
+  const Title = space === "lab" || space === "blocks" ? "h1" : "p";
   return (
-    <header className="sticky top-0 z-50 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-3 backdrop-blur-xl lg:gap-6 lg:px-4">
+    <header className="sticky top-0 z-50 flex h-14 items-center gap-2 sm:gap-3 border-b border-line bg-surface/95 px-2.5 backdrop-blur-xl lg:gap-6 lg:px-4">
       <div className="flex items-center gap-2.5">
         <div aria-hidden className="logo grid h-8 w-8 place-items-center rounded-[10px] text-white"><Icon name="second-order" className="h-5 w-5" /></div>
-        {/* Les pages « Apprendre » ont leur propre titre. */}
-        <Title className="text-base font-semibold tracking-tight max-md:sr-only">AutoLab Pro</Title>
+        {/* Les autres pages ont leur propre titre. */}
+        <Title className={clsx("text-base font-semibold tracking-tight whitespace-nowrap", children ? "max-xl:sr-only" : "max-md:sr-only")}>AutoLab Pro</Title>
       </div>
       <nav aria-label="Espaces de travail" className="segmented">
         {SPACES.map((s) => (
@@ -47,6 +50,7 @@ export function AppHeader({ space, children }: { space: (typeof SPACES)[number][
             <span className="sm:hidden">{s.short}</span><span className="max-sm:hidden">{s.title}</span>
           </Link>
         ))}
+        <ToolsMenu space={space} setting={setting} />
       </nav>
       <div className="ml-auto flex items-center gap-1">
         {children}

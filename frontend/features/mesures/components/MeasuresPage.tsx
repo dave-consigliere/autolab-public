@@ -1,10 +1,10 @@
 "use client";
 
 import { clsx } from "clsx";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AppHeader } from "@/shared/components/AppHeader";
-import { BUTTON, CARD, FOCUS } from "@/shared/components/ui";
+import { PageHead } from "@/shared/components/PageHead";
+import { BUTTON, CARD } from "@/shared/components/ui";
 import { useJob } from "@/shared/hooks/useJob";
 import { checkRecord, ModelKind, resample } from "@/shared/lib/engine";
 import { guess, readTable, Settings, Table, toRecord } from "../model/table";
@@ -64,16 +64,11 @@ export default function MeasuresPage() {
 
   return (
     <>
-      <AppHeader space="lab" />
-      <main className={clsx("mx-auto px-4 py-6 lg:py-8", source ? "max-w-[1500px]" : "max-w-4xl")}>
-        <Link href="/" className={clsx("rounded text-sm font-medium text-ink-2 hover:text-accent", FOCUS)}>← Laboratoire</Link>
-        <div className="mt-3 mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0">
-            <h2 className="text-2xl font-semibold tracking-tight text-balance lg:text-3xl">Partir de vos mesures</h2>
-            <p className="mt-1.5 max-w-2xl leading-relaxed break-words text-ink-2">{source ? source.name : "Importez un essai réel. AutoLab en tire un modèle, que vous pouvez ensuite régler dans le laboratoire."}</p>
-          </div>
+      <AppHeader space="measures" />
+      <main className={clsx("mx-auto px-4 py-5", source ? "max-w-[1500px]" : "max-w-4xl")}>
+        <PageHead title="Partir de vos mesures" text={source ? source.name : "Importez un essai réel. AutoLab en tire un modèle, que vous pouvez ensuite régler dans le laboratoire."}>
           {source && <button type="button" onClick={close} className={clsx(BUTTON, "!rounded-xl !py-2")}>Changer de fichier</button>}
-        </div>
+        </PageHead>
         {error && !source && <p role="alert" className="mb-4 rounded-xl border border-bad bg-surface px-4 py-3 text-sm text-bad">{error}</p>}
         {source
           ? <Study source={source} patch={(p) => setSource({ ...source, settings: { ...source.settings, ...p } })} />

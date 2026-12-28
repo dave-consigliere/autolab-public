@@ -8,9 +8,10 @@ import { buildScenario, DEFAULT_FORM, Form } from "@/features/simulation-workspa
 import { labLink, readLabLink } from "@/features/simulation-workspace/model/link";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { NumberInput } from "@/shared/components/NumberInput";
+import { PageHead } from "@/shared/components/PageHead";
 import { SectionTitle } from "@/shared/components/SectionTitle";
 import { Steps } from "@/shared/components/Steps";
-import { CARD, FOCUS } from "@/shared/components/ui";
+import { BUTTON, CARD, FOCUS } from "@/shared/components/ui";
 import { VerdictBadge } from "@/shared/components/VerdictBadge";
 import { analyse, analyseSampled, checkSampling, formatNumber, Sampling } from "@/shared/lib/engine";
 import { arduinoCode } from "../model/arduino";
@@ -83,13 +84,15 @@ export default function DigitalPage() {
 
   return (
     <>
-      <AppHeader space="lab" />
-      <main className="mx-auto max-w-[1500px] px-4 py-6 lg:py-8">
-        <Link href={labLink(state.form)} className={clsx("rounded text-sm font-medium text-ink-2 hover:text-accent", FOCUS)}>← Laboratoire</Link>
-        <h2 className="mt-3 text-2xl font-semibold tracking-tight text-balance lg:text-3xl">Commande numérique</h2>
-        <p className="mt-1.5 mb-5 max-w-2xl leading-relaxed text-ink-2">Votre PID tourne sur une carte qui mesure par instants. Voyez ce que cela change, puis emportez le programme.</p>
-        {base.ok && <SystemLine a={base.a} />}
-        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_20rem]">
+      <AppHeader space="digital" setting={labLink(state.form).slice(1)} />
+      <main className="mx-auto max-w-[1500px] px-4 py-5">
+        <PageHead title="Commande numérique" text="Votre PID tourne sur une carte qui mesure par instants. Voyez ce que cela change, puis emportez le programme.">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {base.ok && <SystemLine a={base.a} />}
+            <Link href={labLink(state.form)} className={BUTTON}>Ouvrir dans le laboratoire</Link>
+          </div>
+        </PageHead>
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_20rem]">
           <div className={clsx(CARD, "order-2 divide-y divide-line !py-0 lg:order-none")}>
             <section className="py-4">
               <SectionTitle title="Échantillonnage" />
