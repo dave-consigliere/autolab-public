@@ -2,6 +2,7 @@
 
 import { ReactNode, useCallback, useId, useRef, useState } from "react";
 import { formatNumber } from "@/shared/lib/engine";
+import { Fade } from "@/shared/components/Fade";
 import { decades, Domain, niceTicks, ticksEvery } from "@/features/charts/lib/scale";
 
 export interface Series {
@@ -111,6 +112,8 @@ export default function Plot(p: PlotProps) {
     : niceTicks([y0, y1], ih / 38);
   const minor = logX ? xt.concat(x0 < xt[0] ? [xt[0] / 10] : []).flatMap((d) => [2, 3, 4, 5, 6, 7, 8, 9].map((m) => m * d)).filter((v) => v > x0 && v < x1) : [];
 
+  // Une seule courbe est remplie à la fois : un seul dégradé suffit.
+  const filled = p.series.find((s) => s.fill);
   const paths = size.w ? p.series.map(path) : [];
   const move = (e: React.PointerEvent) => {
     if (!p.onHover || !box.current) return;
@@ -137,8 +140,9 @@ export default function Plot(p: PlotProps) {
             setActive(false);
             p.onHover?.(null);
           }} onClick={p.onPick}
-          fontFamily="system-ui, sans-serif" fontSize={11}
+          fontSize={11}
         >
+          {filled && <Fade id={`${clip}-f`} color={filled.color} strength={0.2} />}
           <defs><clipPath id={clip}><rect x={M.left} y={M.top} width={iw} height={ih} /></clipPath></defs>
           {p.shade && (
             <rect clipPath={`url(#${clip})`} x={sx(Math.max(p.shade.x0, x0))} y={M.top} height={ih}
@@ -180,11 +184,11 @@ export default function Plot(p: PlotProps) {
               const s = p.series[i];
               if (!s.fill || !d || s.x.length === 0) return null;
               const zero = Math.min(1e5, Math.max(-1e5, sy(0)));
-              return <path key={`f${i}`} d={`${d}L${sx(s.x[s.x.length - 1]).toFixed(1)} ${zero.toFixed(1)}L${sx(s.x[0]).toFixed(1)} ${zero.toFixed(1)}Z`} fill={s.color} opacity={0.08} />;
+              return <path key={`f${i}`} d={`${d}L${sx(s.x[s.x.length - 1]).toFixed(1)} ${zero.toFixed(1)}L${sx(s.x[0]).toFixed(1)} ${zero.toFixed(1)}Z`} fill={`url(#${clip}-f)`} />;
             })}
             {paths.map((d, i) => {
               const s = p.series[i];
-              return <path key={i} d={d} stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash} opacity={s.opacity} />;
+              return <path key={i} d={d} stroke={s.color} strokeWidth={s.width ?? 2.25} strokeDasharray={s.dash} opacity={s.opacity} />;
             })}
           </g>
           {p.markers?.map((m, i) => {

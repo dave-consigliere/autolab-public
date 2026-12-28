@@ -35,18 +35,18 @@ export async function card({ title, text, art }: { title: string; text: string; 
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", position: "relative", background: INK, color: PAPER, fontFamily: "Texte" }}>
         <div style={{ position: "absolute", left: 0, bottom: 0, width: 1200, height: 300, display: "flex" }}>{art}</div>
-        <div style={{ display: "flex", flexDirection: "column", padding: "50px 72px" }}>
+        <div style={{ display: "flex", flexDirection: "column", padding: "44px 72px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28, color: PAPER }}>
             <svg width={38} height={38} viewBox="0 0 24 24" fill="none" stroke={SIGNAL} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 20C6 1 9 3 11 9s4 1 5 0 3 0 5 0" />
             </svg>
             AutoLab Pro
           </div>
-          <div style={{ marginTop: 34, fontFamily: "Titres", fontSize: title.length > 26 ? 66 : 82, lineHeight: 1.04, letterSpacing: "-0.025em" }}>{title}</div>
-          <div style={{ marginTop: 18, maxWidth: 960, fontSize: 31, lineHeight: 1.35, color: QUIET }}>{text}</div>
+          <div style={{ marginTop: 26, fontFamily: "Titres", fontSize: title.length > 26 && !title.includes("\n") ? 66 : 82, lineHeight: 1.04, letterSpacing: "-0.035em", whiteSpace: "pre-wrap" }}>{title}</div>
+          <div style={{ marginTop: 16, maxWidth: 960, fontSize: 31, lineHeight: 1.35, color: QUIET }}>{text}</div>
         </div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Titres", data: titres, weight: 700 }, { name: "Texte", data: texte, weight: 400 }] },
+    { ...size, fonts: [{ name: "Titres", data: titres, weight: 600 }, { name: "Texte", data: texte, weight: 400 }] },
   );
 }

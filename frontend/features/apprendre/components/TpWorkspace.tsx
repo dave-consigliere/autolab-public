@@ -76,13 +76,13 @@ function Guide({ tp, step, ws, a, done, answer, feedback, help, onReached, onAns
   return (
     <section aria-label="Travaux pratiques" className={clsx(CARD, "!border-accent/40")}>
       <div className="mb-3 flex items-center gap-2">
-        <Link href="/apprendre" className={clsx("text-xs font-medium text-ink-2 hover:text-accent", FOCUS)}>← Apprendre</Link>
+        <Link href="/apprendre" className={clsx("flex items-center gap-1 rounded text-xs font-medium text-ink-2 hover:text-accent", FOCUS)}><Icon name="back" className="h-3.5 w-3.5" />Apprendre</Link>
         <span className="ml-auto text-xs text-ink-2 tabular-nums">Étape {step + 1} sur {tp.steps.length}</span>
       </div>
       <div className="mb-3 flex gap-1" aria-hidden>
         {tp.steps.map((x, i) => <span key={x.title} className={clsx("h-1 flex-1 rounded-full", i < step || (i === step && ok) ? "bg-accent" : "bg-line")} />)}
       </div>
-      <h2 className="text-base font-semibold tracking-tight">{s.title}</h2>
+      <h2 className="title text-xl leading-snug">{s.title}</h2>
       <p className="mt-1.5 text-sm leading-relaxed text-ink-2"><RichText>{s.text}</RichText></p>
 
       {"goal" in s ? (
@@ -132,7 +132,7 @@ function Guide({ tp, step, ws, a, done, answer, feedback, help, onReached, onAns
         // Sur petit écran, les réglages sont loin de la consigne : l'objectif reste visible en bas.
         <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className={clsx("fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 lg:bottom-3 lg:left-24 rounded-2xl px-4 py-2.5 text-left text-sm shadow-float xl:hidden", FOCUS, ok ? "bg-good font-medium text-surface" : "border border-line bg-surface")}>
-          {ok ? "✓ Objectif atteint. Continuer" : <><span className="text-ink-2">Objectif : </span>{s.goal}</>}
+          {ok ? <><Icon name="check" className="mr-1.5 inline h-4 w-4 align-[-0.2em]" />Objectif atteint. Continuer</> : <><span className="text-ink-2">Objectif : </span>{s.goal}</>}
         </button>
       )}
       {step > 0 && <button type="button" onClick={() => onGo(step - 1)} className={clsx("mt-3 rounded text-xs text-ink-2 hover:text-accent", FOCUS)}>Revoir l&apos;étape précédente</button>}

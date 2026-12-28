@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono, STIX_Two_Text } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, STIX_Two_Text } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-/** Grands titres. */
-const display = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
+/** Textes et titres. Sans police de secours intégrée : les lettres grecques (ζ, ω) viennent ainsi de la police des formules. */
+const text = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"], adjustFontFallback: false });
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 /** Caractères mathématiques des formules. */
-const math = STIX_Two_Text({ variable: "--font-stix", subsets: ["latin", "greek"], style: ["normal", "italic"] });
+const math = STIX_Two_Text({ variable: "--font-stix", subsets: ["latin", "greek"], style: ["normal", "italic"], adjustFontFallback: false });
 
 /** Adresse publique du site, pour les liens absolus des aperçus. Vercel fournit ces variables. */
 const host = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL;
@@ -35,7 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${math.variable} ${display.variable} font-sans antialiased`}>{children}</body>
+      <body className={`${text.variable} ${mono.variable} ${math.variable} font-sans antialiased`}>{children}</body>
     </html>
   );
 }

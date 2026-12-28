@@ -2,6 +2,7 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppNav } from "@/shared/components/AppNav";
+import { Fade } from "@/shared/components/Fade";
 import { Icon } from "@/shared/components/Icon";
 import { MAIN, TOOLS } from "@/shared/components/spaces";
 import { FOCUS } from "@/shared/components/ui";
@@ -26,30 +27,30 @@ export function HomePage() {
       <AppNav space="home" />
       <main className="mx-auto max-w-[1240px] p-3 lg:p-6">
         <Hero />
-        <h2 className="mt-12 mb-5 px-1 font-display text-2xl font-bold tracking-tight lg:text-3xl">Que voulez-vous faire ?</h2>
+        <h2 className="title mt-14 mb-6 px-1 text-[1.75rem] lg:mt-20 lg:mb-8 lg:text-[2.5rem]">Que voulez-vous faire ?</h2>
         <ul className="grid gap-3 md:grid-cols-3 lg:gap-4">
           {DOORS.map(({ id, want, art }) => (
             <li key={id}>
-              <Link href={space(id).href} className={clsx("panel group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] hover:border-ink-2 hover:shadow-float", FOCUS)}>
+              <Link href={space(id).href} className={clsx("panel group flex h-full flex-col overflow-hidden !rounded-3xl transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-1 hover:border-ink-2/50 hover:shadow-float", FOCUS)}>
                 <span className="rig-stage block border-b border-line">{art}</span>
-                <span className="flex grow items-end gap-3 p-5">
+                <span className="flex grow items-end gap-3 p-6">
                   <span className="min-w-0">
-                    <span className="block text-lg font-semibold tracking-tight">{want}</span>
-                    <span className="mt-1 block text-sm leading-relaxed text-ink-2">{space(id).text}</span>
+                    <span className="title block text-[1.375rem] leading-tight">{want}</span>
+                    <span className="mt-1.5 block text-[15px] leading-relaxed text-ink-2">{space(id).text}</span>
                   </span>
-                  <Icon name="chevron" className="mb-1 ml-auto h-5 w-5 text-ink-2 transition-transform group-hover:translate-x-1 group-hover:text-ink" />
+                  <Icon name="direction" className="mb-1 ml-auto h-5 w-5 text-ink-2 transition-[translate,color] group-hover:translate-x-1 group-hover:text-ink" />
                 </span>
               </Link>
             </li>
           ))}
         </ul>
-        <ul className="panel mt-3 grid overflow-hidden sm:grid-cols-2 lg:mt-4 lg:grid-cols-4">
+        <ul className="panel mt-3 grid overflow-hidden !rounded-3xl sm:grid-cols-2 lg:mt-4 lg:grid-cols-4">
           {MORE.map(({ id, want }) => (
             <li key={id} className="border-line not-first:max-sm:border-t sm:max-lg:nth-[n+3]:border-t sm:max-lg:even:border-l lg:not-first:border-l">
-              <Link href={space(id).href} className={clsx("flex h-full gap-3.5 p-5 transition-colors hover:bg-field lg:flex-col", FOCUS)}>
-                <Icon name={space(id).icon} className="mt-0.5 h-6 w-6 text-accent" />
+              <Link href={space(id).href} className={clsx("flex h-full gap-4 p-5 transition-colors hover:bg-field lg:flex-col lg:p-6", FOCUS)}>
+                <span className="icon-tile h-12 w-12"><Icon duo name={space(id).icon} className="h-[26px] w-[26px]" /></span>
                 <span>
-                  <span className="block text-[15px] font-semibold tracking-tight">{want}</span>
+                  <span className="block text-base font-semibold tracking-[-0.015em]">{want}</span>
                   <span className="mt-1 block text-sm leading-relaxed text-ink-2">{space(id).text}</span>
                 </span>
               </Link>
@@ -61,45 +62,52 @@ export function HomePage() {
   );
 }
 
-const ART = "block h-36 w-full lg:h-44";
+const ART = "block h-40 w-full lg:h-52";
 
 function LabArt() {
   const curve = "M0 150C46 150 62 40 104 40S158 104 196 104 246 78 288 78 344 84 400 84";
   return (
     <svg viewBox="0 0 400 176" preserveAspectRatio="none" aria-hidden className={ART} fill="none">
       <path d="M0 84H400" stroke="var(--ink-2)" strokeOpacity={0.4} strokeDasharray="3 6" vectorEffect="non-scaling-stroke" />
-      <path d={`${curve}V176H0Z`} fill="var(--s1)" opacity={0.1} />
+      <Fade id="art-labo" />
+      <path d={`${curve}V176H0Z`} fill="url(#art-labo)" />
       <path d={curve} stroke="var(--s1)" strokeWidth={3} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
 
+/** Un schéma tel que l'atelier le dessine : blocs à pastille, liaisons et connecteurs. */
 function BlocksArt() {
+  const port = (x: number, y = 84) => <circle key={`${x},${y}`} cx={x} cy={y} r={4.5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />;
   return (
-    <svg viewBox="0 0 400 176" aria-hidden className={ART} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 78H388M346 78v62H74V96" stroke="var(--ink-2)" strokeOpacity={0.65} strokeWidth={2.5} />
-      <circle cx={74} cy={78} r={18} fill="var(--surface)" stroke="var(--tint-signal)" strokeWidth={2} />
-      <path d="M67 78h14M74 71v14" stroke="var(--ink)" strokeWidth={2} />
-      {([[122, "var(--tint-control)", "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"], [232, "var(--tint-plant)", "M3 20C6 1 9 3 11 9s4 1 5 0 3 0 5 0"]] as const).map(([x, color, d]) => (
-        <g key={x} stroke={color}>
-          <rect x={x} y={50} width={84} height={56} rx={14} fill="var(--surface)" strokeWidth={2} />
-          <path d={d} transform={`translate(${x + 24} 60) scale(1.5)`} strokeWidth={2} />
+    <svg viewBox="0 -24 400 224" preserveAspectRatio="xMidYMid slice" aria-hidden className={ART} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M0 84H400M352 84v44a12 12 0 0 1-12 12H80a12 12 0 0 1-12-12V104" stroke="var(--ink-2)" strokeOpacity={0.55} strokeWidth={2} />
+      <circle cx={68} cy={84} r={20} fill="var(--surface)" stroke="var(--line)" strokeWidth={1.5} />
+      <path d="M61 84h14M68 77v14" stroke="var(--ink)" strokeWidth={1.75} />
+      {([[116, "var(--tint-control)", "pid"], [236, "var(--tint-plant)", "second-order"]] as const).map(([x, color, name]) => (
+        <g key={x}>
+          <rect x={x} y={52} width={92} height={64} rx={16} fill="var(--surface)" stroke={color} strokeOpacity={0.45} strokeWidth={1.5} />
+          <rect x={x + 28} y={66} width={36} height={36} rx={11} fill={color} />
+          <svg x={x + 35} y={73} width={22} height={22} color="#fff"><Icon name={name} className="" /></svg>
         </g>
       ))}
-      <circle cx={346} cy={78} r={5} fill="var(--accent)" />
+      {[88, 116, 208, 236, 328].map((x) => port(x))}{port(68, 104)}
     </svg>
   );
 }
 
+/** Un parcours : deux étapes franchies, une en cours, deux à venir. */
 function LearnArt() {
+  const at = [[52, 126], [126, 98], [200, 104], [274, 72], [348, 50]] as const;
   return (
-    <svg viewBox="0 0 400 176" aria-hidden className={ART} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M70 88H330" stroke="var(--line)" strokeWidth={4} />
-      <path d="M70 88H200" stroke="var(--good)" strokeWidth={4} />
-      {[70, 135].map((x) => <g key={x}><circle cx={x} cy={88} r={17} fill="var(--good)" /><path d={`M${x - 7} 88.500l5 5 9-10`} stroke="var(--surface)" strokeWidth={3} /></g>)}
-      <circle cx={200} cy={88} r={24} fill="var(--surface)" stroke="var(--accent)" strokeWidth={3} />
-      <path d="M187 99c4-22 8-20 11-13s5 1 7 0 5 0 9 0" stroke="var(--accent)" strokeWidth={2.5} />
-      {[265, 330].map((x) => <circle key={x} cx={x} cy={88} r={16} fill="var(--surface)" stroke="var(--line)" strokeWidth={3} />)}
+    <svg viewBox="0 -24 400 224" preserveAspectRatio="xMidYMid slice" aria-hidden className={ART} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M-10 140C20 138 32 130 52 126S98 98 126 98 172 108 200 104 246 74 274 72 324 60 348 50 392 30 410 24" stroke="var(--line)" strokeWidth={3} />
+      <path d="M-10 140C20 138 32 130 52 126S98 98 126 98 172 108 200 104" stroke="var(--accent)" strokeWidth={3} />
+      {at.map(([x, y], i) => i < 2 ? (
+        <g key={x}><circle cx={x} cy={y} r={14} fill="var(--accent)" /><path d={`M${x - 5.5} ${y + 0.5}l4 4 7-8`} stroke="var(--surface)" strokeWidth={2.25} /></g>
+      ) : i === 2 ? (
+        <g key={x}><circle cx={x} cy={y} r={30} fill="var(--accent)" opacity={0.12} /><circle cx={x} cy={y} r={20} fill="var(--surface)" stroke="var(--accent)" strokeWidth={2.5} /><circle cx={x} cy={y} r={6} fill="var(--accent)" /></g>
+      ) : <circle key={x} cx={x} cy={y} r={13} fill="var(--surface)" stroke="color-mix(in srgb, var(--ink-2) 40%, var(--surface))" strokeWidth={2} />)}
     </svg>
   );
 }

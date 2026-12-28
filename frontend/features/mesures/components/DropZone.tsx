@@ -57,7 +57,7 @@ export function DropZone({ onText, onError }: { onText: (text: string, name: str
         }}
         className={clsx("panel grid justify-items-center gap-4 !border-2 !border-dashed px-5 py-10 text-center transition-colors lg:py-14", over && "!border-accent !bg-accent-soft")}
       >
-        <span aria-hidden className="grid h-12 w-12 place-items-center rounded-2xl bg-night text-signal"><Icon name="upload" className="h-6 w-6" /></span>
+        <span aria-hidden className="icon-tile h-14 w-14"><Icon duo name="upload" className="h-6 w-6" /></span>
         <div>
           <p className="text-lg font-semibold tracking-tight"><span className="max-sm:hidden">Déposez votre fichier CSV ici</span><span className="sm:hidden">Choisissez votre fichier CSV</span></p>
           <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-ink-2">Une colonne pour le temps, une pour la mesure, et si possible une pour la commande. Votre fichier reste sur votre appareil.</p>

@@ -7,11 +7,13 @@ import { tpKey, useProgress } from "@/features/apprendre/hooks/useProgress";
 import { TPS } from "@/features/apprendre/model/tps";
 import { buildScenario, DEFAULT_FORM, Form } from "@/features/simulation-workspace/model/form";
 import { labLink } from "@/features/simulation-workspace/model/link";
+import { Fade } from "@/shared/components/Fade";
 import Field from "@/shared/components/Field";
+import { Icon } from "@/shared/components/Icon";
 import { FOCUS } from "@/shared/components/ui";
 import { analyse, formatNumber } from "@/shared/lib/engine";
 
-const CALL = `inline-flex items-center rounded-xl px-4 py-3 text-[15px] font-semibold sm:px-5 ${FOCUS}`;
+const CALL = `inline-flex items-center gap-2 rounded-2xl px-5 py-3.5 text-[15px] font-semibold ${FOCUS}`;
 const W = 1200;
 const H = 320;
 const DURATION = 6;
@@ -43,25 +45,38 @@ export function Hero() {
   const goal = H - 6 - (H - 12) / TOP;
 
   return (
-    <section aria-label="Présentation" className="on-night relative isolate overflow-hidden rounded-[28px] border border-night-line bg-night text-night-ink">
-      <div className="p-6 pb-2 sm:p-10 sm:pb-72 lg:p-14 lg:pb-80">
-        <h1 className="max-w-4xl font-display text-[2.35rem] leading-[1.02] font-bold tracking-tight text-balance sm:text-6xl xl:text-7xl">L&apos;automatique, sans une ligne de code</h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-night-quiet sm:text-lg">Réglez, observez, comprenez : la réponse suit chaque geste.</p>
-        <div className="mt-6 flex flex-wrap gap-2.5 sm:mt-7">
-          <Link href={labLink(form)} className={clsx(CALL, "bg-night-ink text-night transition-opacity hover:opacity-85")}>Ouvrir le laboratoire</Link>
-          {next && <Link href={`/apprendre/tp/${next.id}`} className={clsx(CALL, "border border-night-line bg-night-2 transition-colors hover:border-night-quiet")}>{done.has(tpKey(TPS[0].id)) ? "Continuer" : "Commencer"} le TP {TPS.indexOf(next) + 1}</Link>}
+    <section aria-label="Présentation" className="on-night relative isolate overflow-hidden rounded-[32px] border border-night-line bg-night text-night-ink">
+      <div aria-hidden className="graticule absolute inset-0 -z-20 [--rule:var(--night-line)]" />
+      <div className="p-6 pt-9 pb-2 sm:p-10 sm:pb-72 lg:p-16 lg:pb-96">
+        <h1 className="title max-w-4xl text-[2.6rem] leading-[1] sm:text-6xl lg:text-[4.75rem] xl:text-[5.5rem]">L’automatique, <span className="block text-night-quiet">sans une ligne de code</span></h1>
+        <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-night-quiet sm:mt-6 sm:text-xl">Réglez, observez, comprenez : la réponse suit chaque geste.</p>
+        <div className="mt-7 flex flex-wrap gap-2.5 sm:mt-8">
+          <Link href={labLink(form)} className={clsx(CALL, "group bg-night-ink text-night transition-colors hover:bg-white")}>
+            Ouvrir le laboratoire<Icon name="direction" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+          {next && <Link href={`/apprendre/tp/${next.id}`} className={clsx(CALL, "border border-night-line bg-night-2/80 transition-colors hover:border-night-quiet")}>{done.has(tpKey(TPS[0].id)) ? "Continuer" : "Commencer"} le TP {TPS.indexOf(next) + 1}</Link>}
         </div>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden className="pointer-events-none block h-44 w-full sm:absolute sm:inset-x-0 sm:bottom-0 sm:-z-10 sm:h-72 lg:h-80">
-        <path d={`M0 ${goal}H${W}`} stroke="var(--night-quiet)" strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="3 7" vectorEffect="non-scaling-stroke" />
-        <path d={`${path}V${H}H0Z`} fill="var(--signal)" opacity={0.13} />
-        <path d={path} fill="none" stroke="var(--signal)" strokeWidth={3.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden className="pointer-events-none block h-44 w-full overflow-visible sm:absolute sm:inset-x-0 sm:bottom-0 sm:-z-10 sm:h-72 lg:h-96">
+        <Fade id="reponse" color="var(--signal)" strength={0.38} />
+        <defs>
+          <linearGradient id="trace" x1="0" x2="1">
+            <stop offset="0" stopColor="#2f7ff0" />
+            <stop offset="0.35" stopColor="#8cc2ff" />
+            <stop offset="1" stopColor="var(--signal)" />
+          </linearGradient>
+        </defs>
+        <path d={`M0 ${goal}H${W}`} stroke="var(--night-quiet)" strokeOpacity={0.5} strokeWidth={1.25} strokeDasharray="2 7" vectorEffect="non-scaling-stroke" />
+        <path d={`${path}V${H}H0Z`} fill="url(#reponse)" />
+        {/* Halo : le même tracé, large et presque transparent. */}
+        <path d={path} fill="none" stroke="var(--signal)" strokeOpacity={0.14} strokeWidth={14} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={path} fill="none" stroke="url(#trace)" strokeWidth={3} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
-      <div className="border-t border-night-line p-5 sm:absolute sm:right-8 sm:bottom-6 sm:w-80 sm:rounded-2xl sm:border sm:bg-night/85 sm:p-4 sm:backdrop-blur-md">
+      <div className="border-t border-night-line bg-night/70 p-5 sm:absolute sm:right-8 sm:bottom-8 sm:w-88 sm:rounded-3xl sm:border sm:shadow-float sm:backdrop-blur-xl">
         <Field label="Amortissement ζ" value={zeta} onChange={setZeta} min={0.05} max={1.5} step={0.05} above={0} />
-        <p className="mt-2 flex justify-between gap-3 text-sm text-night-quiet" aria-live="polite">
+        <p className="mt-3 flex items-baseline justify-between gap-3 text-sm text-night-quiet" aria-live="polite">
           <span className="font-medium text-night-ink">{character(zeta)}</span>
-          <span>Dépassement <strong className="ml-1 font-semibold text-night-ink tabular-nums">{formatNumber(overshoot, 2)} %</strong></span>
+          <span>Dépassement <strong className="ml-1 text-lg font-semibold tracking-tight text-night-ink">{formatNumber(overshoot, 2)} %</strong></span>
         </p>
       </div>
     </section>

@@ -94,6 +94,8 @@ Avec un bloc mathématique ou logique, le calcul est aussi pas à pas : chaque s
 
 Les couleurs sont des variables CSS en tête de `app/globals.css`, pour les thèmes clair et sombre. L'encre sert à la navigation et aux actions principales, le bleu au signal : courbes, curseurs, liens. Les autres teintes sont réservées aux familles de blocs et aux verdicts.
 
+Les textes et les titres sont en Instrument Sans, les formules et les lettres grecques en STIX Two. Les pictogrammes viennent de Phosphor (licence MIT) et passent tous par `shared/components/Icon.tsx` ; ceux des blocs y sont dessinés à la main, comme de petites courbes. Si la police change, remplacer aussi celles de `shared/preview/fonts`, que les images d'aperçu utilisent.
+
 Les liens envoyés avant la page d'accueil (`/#reglage?…`) ouvrent toujours le laboratoire.
 
 ## Aperçu des liens partagés

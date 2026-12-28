@@ -17,8 +17,8 @@ export interface Space {
 /** Les espaces où l'on revient le plus : ils tiennent dans la barre du téléphone. */
 export const MAIN: Space[] = [
   { id: "home", href: "/", icon: "home", title: "Accueil", short: "Accueil", text: "" },
-  { id: "lab", href: "/laboratoire", icon: "second-order", title: "Laboratoire", short: "Labo", text: "Réglez un système et lisez sa réponse." },
-  { id: "blocks", href: "/modelisation", icon: "blocks", title: "Atelier de blocs", short: "Atelier", text: "Dessinez une boucle, elle se calcule." },
+  { id: "lab", href: "/laboratoire", icon: "lab", title: "Laboratoire", short: "Labo", text: "Réglez un système et lisez sa réponse." },
+  { id: "blocks", href: "/modelisation", icon: "blocks", title: "Atelier de blocs", short: "Atelier", text: "Posez des blocs, reliez-les : tout se calcule." },
   { id: "learn", href: "/apprendre", icon: "learn", title: "Apprendre", short: "Apprendre", text: "TP guidés, exercices et systèmes réels." },
 ];
 

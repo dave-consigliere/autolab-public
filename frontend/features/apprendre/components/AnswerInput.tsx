@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx";
 import { useId } from "react";
+import { Icon } from "@/shared/components/Icon";
 import { FOCUS } from "@/shared/components/ui";
 import type { AnswerField, Feedback } from "../model/exercises";
 
@@ -9,7 +10,7 @@ import type { AnswerField, Feedback } from "../model/exercises";
 export function AnswerInput({ field, value, feedback, onChange }: { field: AnswerField; value: string; feedback: Feedback | null; onChange: (v: string) => void }) {
   const id = useId();
   const mark = feedback && (
-    <p id={`${id}-note`} className={clsx("text-sm", feedback.ok ? "font-medium text-good" : "text-bad")}>{feedback.ok ? "✓ Juste" : feedback.message}</p>
+    <p id={`${id}-note`} className={clsx("text-sm", feedback.ok ? "font-medium text-good" : "text-bad")}>{feedback.ok ? <><Icon name="check" className="mr-1 inline h-4 w-4 align-[-0.2em]" />Juste</> : feedback.message}</p>
   );
   if ("choices" in field) {
     return (

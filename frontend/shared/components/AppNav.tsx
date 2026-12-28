@@ -3,7 +3,7 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Icon } from "./Icon";
+import { Icon, Mark } from "./Icon";
 import { useDismiss } from "./Menu";
 import { MAIN, Space, SpaceId, TOOLS } from "./spaces";
 
@@ -26,7 +26,7 @@ function useOpenAtTop() {
 
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-signal";
 const ENTRY = `flex flex-col items-center justify-center gap-1 rounded-2xl text-[11px] leading-none font-medium transition-colors ${RING}`;
-const state = (on: boolean) => (on ? "bg-night-2 text-night-ink [&_svg]:text-signal" : "text-night-quiet hover:text-night-ink");
+const state = (on: boolean) => (on ? "bg-night-2 text-night-ink shadow-[inset_0_0_0_1px_var(--night-line)] [&_svg]:text-signal" : "text-night-quiet hover:text-night-ink");
 
 /**
  * Tous les espaces, toujours visibles : un rail à gauche sur grand écran, une barre en bas sur téléphone.
@@ -39,7 +39,7 @@ export function AppNav({ space, setting = "" }: { space: SpaceId; setting?: stri
   const link = (s: Space, className: string) => (
     <Link key={s.id} href={s.carries ? s.href + setting : s.href} aria-label={s.title} title={s.title} aria-current={s.id === space ? "page" : undefined}
       className={clsx(ENTRY, className, state(s.id === space))}>
-      <Icon name={s.icon} className="h-5 w-5" />{s.short}
+      <Icon duo={s.id === space} name={s.icon} className="h-[22px] w-[22px]" />{s.short}
     </Link>
   );
   const inTools = TOOLS.some((t) => t.id === space);
@@ -48,7 +48,7 @@ export function AppNav({ space, setting = "" }: { space: SpaceId; setting?: stri
       {/* Ces deux espaces n'affichent pas de titre : le schéma ou la courbe parle d'abord. */}
       {(space === "lab" || space === "blocks") && <h1 className="sr-only">{MAIN.find((s) => s.id === space)?.title}</h1>}
       <header className="rail fixed inset-y-0 left-0 z-50 flex w-21 flex-col items-center overflow-y-auto bg-night px-1.5 py-3 [scrollbar-width:none] max-lg:hidden">
-        <Link href="/" aria-label="AutoLab Pro, accueil" className={clsx("mb-3 grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-signal", RING)}><Icon name="second-order" className="h-7 w-7" /></Link>
+        <Link href="/" aria-label="AutoLab Pro, accueil" className={clsx("mb-3 grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-signal", RING)}><Mark /></Link>
         <nav aria-label="Espaces de travail" className="flex w-full flex-col gap-1">
           {MAIN.map((s) => link(s, "h-14"))}
           <span aria-hidden className="mx-4 my-1.5 border-t border-night-line" />
@@ -63,7 +63,7 @@ export function AppNav({ space, setting = "" }: { space: SpaceId; setting?: stri
             {TOOLS.map((t) => (
               <Link key={t.id} href={t.carries ? t.href + setting : t.href} aria-current={t.id === space ? "page" : undefined} onClick={() => setMore(false)}
                 className={clsx("flex items-center gap-3.5 rounded-2xl p-3", RING, t.id === space && "bg-night-2")}>
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-night-2 text-signal"><Icon name={t.icon} className="h-5 w-5" /></span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-night-2 text-signal"><Icon duo name={t.icon} className="h-[22px] w-[22px]" /></span>
                 <span className="min-w-0">
                   <span className="block text-[15px] font-medium text-night-ink">{t.title}</span>
                   <span className="block text-xs leading-relaxed text-night-quiet">{t.text}</span>
@@ -78,7 +78,7 @@ export function AppNav({ space, setting = "" }: { space: SpaceId; setting?: stri
         )}
         <nav aria-label="Espaces de travail" className="mx-auto grid h-16 max-w-lg grid-cols-5 gap-1 p-1.5">
           {MAIN.map((s) => link(s, ""))}
-          <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className={clsx(ENTRY, state(inTools || more))}><Icon name="tools" className="h-5 w-5" />Outils</button>
+          <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className={clsx(ENTRY, state(inTools || more))}><Icon duo={inTools || more} name="tools" className="h-[22px] w-[22px]" />Outils</button>
         </nav>
       </div>
     </>

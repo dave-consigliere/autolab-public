@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import { memo, ReactNode, useMemo, useState } from "react";
 import { downloadCsv, downloadPng } from "@/features/charts/exporters/download";
 import { nearestIndex } from "@/features/charts/lib/scale";
-import { Icon } from "@/shared/components/Icon";
+import { Icon, type IconName } from "@/shared/components/Icon";
 import { Menu, MenuItem } from "@/shared/components/Menu";
 import { FOCUS, TOOL } from "@/shared/components/ui";
 import { VerdictBadge } from "@/shared/components/VerdictBadge";
@@ -148,15 +148,15 @@ function Metrics({ scope: { metrics: m, cycle } }: { scope: ScopeResult }) {
   );
 }
 
-const BEHAVIOURS: Record<Behaviour, [mark: string, name: string, color: string]> = {
-  settles: ["✓", "Se stabilise", "text-good"], oscillates: ["∿", "Oscillation entretenue", "text-warn"],
-  diverges: ["✕", "Diverge", "text-bad"], moving: ["•", "Non linéaire", "text-ink"],
+const BEHAVIOURS: Record<Behaviour, [icon: IconName, name: string, color: string]> = {
+  settles: ["check", "Se stabilise", "text-good"], oscillates: ["sine", "Oscillation entretenue", "text-warn"],
+  diverges: ["close", "Diverge", "text-bad"], moving: ["function", "Non linéaire", "text-ink"],
 };
 
 /** Ce qui est observé sur la courbe, quand des pôles ne suffisent plus à conclure. */
 function BehaviourBadge({ behaviour }: { behaviour: Behaviour }) {
-  const [mark, name, color] = BEHAVIOURS[behaviour];
-  return <strong className={clsx("mr-1", color)}>{mark} {name}.</strong>;
+  const [icon, name, color] = BEHAVIOURS[behaviour];
+  return <strong className={clsx("mr-1 font-semibold", color)}><Icon name={icon} className="mr-1 inline h-4 w-4 align-[-0.2em]" />{name}.</strong>;
 }
 
 function exportCsv(scopes: ScopeResult[], trials: (Trial & { name: string })[]) {
