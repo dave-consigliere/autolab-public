@@ -26,6 +26,8 @@ function useOpenAtTop() {
 
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-signal";
 const ENTRY = `flex flex-col items-center justify-center gap-1 rounded-2xl text-[11px] leading-none font-medium transition-colors ${RING}`;
+/** Sur un écran peu haut, les entrées se resserrent pour rester toutes visibles. */
+const RAIL = "h-14 [@media(max-height:50rem)]:h-12 [@media(max-height:44rem)]:h-10";
 const state = (on: boolean) => (on ? "bg-night-2 text-night-ink shadow-[inset_0_0_0_1px_var(--night-line)] [&_svg]:text-signal" : "text-night-quiet hover:text-night-ink");
 
 /**
@@ -48,11 +50,11 @@ export function AppNav({ space, setting = "" }: { space: SpaceId; setting?: stri
       {/* Ces deux espaces n'affichent pas de titre : le schéma ou la courbe parle d'abord. */}
       {(space === "lab" || space === "blocks") && <h1 className="sr-only">{MAIN.find((s) => s.id === space)?.title}</h1>}
       <header className="rail fixed inset-y-0 left-0 z-50 flex w-21 flex-col items-center overflow-y-auto bg-night px-1.5 py-3 [scrollbar-width:none] max-lg:hidden">
-        <Link href="/" aria-label="AutoLab Pro, accueil" className={clsx("mb-3 grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-signal", RING)}><Mark /></Link>
-        <nav aria-label="Espaces de travail" className="flex w-full flex-col gap-1">
-          {MAIN.map((s) => link(s, "h-14"))}
+        <Link href="/" aria-label="AutoLab Pro, accueil" className={clsx("mb-3 grid h-11 w-11 [@media(max-height:44rem)]:mb-0 shrink-0 place-items-center rounded-2xl text-signal", RING)}><Mark /></Link>
+        <nav aria-label="Espaces de travail" className="flex w-full flex-col gap-1 [@media(max-height:44rem)]:gap-0.5">
+          {MAIN.map((s) => link(s, RAIL))}
           <span aria-hidden className="mx-4 my-1.5 border-t border-night-line" />
-          {TOOLS.map((s) => link(s, "h-14"))}
+          {TOOLS.map((s) => link(s, RAIL))}
         </nav>
         <button type="button" onClick={toggleTheme} aria-label="Changer de thème" title="Thème clair ou sombre" className={clsx(ENTRY, "mt-auto h-12 w-12 shrink-0", state(false))}><Icon name="theme" className="h-5 w-5" /></button>
       </header>

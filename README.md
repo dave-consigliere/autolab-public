@@ -4,7 +4,7 @@ Laboratoire virtuel d'automatique, en français et sans code. On règle un syst�
 
 ![Capture d'écran de l'accueil](docs/accueil.png)
 
-L'accueil (`/`) mène à trois espaces, **Laboratoire**, **Atelier de blocs** et **Apprendre**, et à cinq outils. Tous restent à portée d'un clic : un rail à gauche sur ordinateur, une barre en bas sur téléphone. Ils partagent le même moteur de calcul, exécuté dans le navigateur. La commande numérique et l'espace d'état s'ouvrent avec le réglage en cours du laboratoire. En revenant, on retrouve son travail.
+L'accueil (`/`) mène à trois espaces, **Laboratoire**, **Atelier de blocs** et **Apprendre**, et à six outils. Tous restent à portée d'un clic : un rail à gauche sur ordinateur, une barre en bas sur téléphone. Ils partagent le même moteur de calcul, exécuté dans le navigateur. La commande numérique et l'espace d'état s'ouvrent avec le réglage en cours du laboratoire. En revenant, on retrouve son travail.
 
 ## Laboratoire (`/laboratoire`)
 
@@ -69,6 +69,16 @@ Pendule, Van der Pol, Duffing, proies et prédateurs, deux cuves, ou vos propres
 - **Équilibres** : trouvés et classés dans le cadre affiché (nœud, foyer, col, centre). Les pointillés rouges passent par les cols et séparent les départs qui n'ont pas le même destin.
 - **Linéarisation** : autour de l'équilibre choisi, avec le calcul des pentes. Le modèle se superpose au vrai système, et s'ouvre dans le laboratoire ou en espace d'état.
 - **Vos équations** : elles s'écrivent `-k*x1 - c*x2 + u`, et chaque lettre inconnue devient un curseur. Les fonctions acceptées sont affichées sous la saisie. L'adresse de la page contient le réglage complet.
+
+## Espace enseignant (`/enseignant`)
+
+![Capture d'écran des notes d'une classe et des erreurs à reprendre en cours](docs/enseignant.png)
+
+- **Préparer** : choisir des exercices, un barème, et partager le lien du devoir. Les valeurs sont les mêmes pour tous, ou propres à chaque étudiant. Le sujet et le corrigé s'impriment.
+- **Répondre** (`/devoir`) : l'étudiant ouvre le lien, donne son nom et répond, sur ordinateur ou téléphone. Son travail est gardé sur son appareil. Sa copie tient dans un lien qu'il envoie à l'enseignant.
+- **Corriger** : coller les liens reçus, ou toute une conversation. Les notes, le détail de chaque copie et les erreurs les plus fréquentes apparaissent, avec un export pour Excel.
+
+Il n'y a ni compte ni serveur : les copies restent dans le navigateur de l'enseignant. Les réponses attendues se calculent donc aussi dans celui de l'étudiant, et rien ne prouve qui a répondu. C'est un outil d'entraînement et de travail à la maison, pas d'examen.
 
 ## Maquettes animées (`/maquettes`)
 
